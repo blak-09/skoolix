@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Migrations apply cleanly
+        run: npm run db:check
+      - name: Unit and database security tests (tenant isolation, roles, consent, audit, CSV)
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          SKOOLIX_DEMO: "1"
+      - name: Install test browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (accessibility, Hindi, join flow, role guards)
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
