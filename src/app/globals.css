@@ -135,3 +135,271 @@
   0% { transform: translateY(-100%); }
   100% { transform: translateY(400%); }
 }
+
+/* ───────────────────────── Public website ("site") theme ─────────────────────────
+   Only the marketing pages use these, inside <div class="site" data-site-theme>.
+   The logged-in app never sees them and stays light. Dark is the default.
+   Brand stays ours: navy, teal, orange; Space Grotesk, Inter, Caveat. */
+.site {
+  --s-bg: #070d1b;
+  --s-bg-2: #0b1426;
+  --s-bg-3: #14213d;
+  --s-text: #f5f7fa; /* 18.4:1 on --s-bg */
+  --s-muted: #a9b4c4; /* 9.3:1 on --s-bg, 8.5:1 on --s-bg-2 */
+  --s-accent: #2bb8c4; /* bright teal, for text, lines and glow on dark (8.5:1) */
+  --s-accent-2: #ffb347; /* light orange (11:1) */
+  --s-ok: #4cc38a; /* right answer */
+  --s-bad: #ff8070; /* wrong answer */
+  --s-orange: #f28c28;
+  --s-grad-from: #2bb8c4;
+  --s-grad-to: #f28c28;
+  --s-glass: rgb(255 255 255 / 0.05);
+  --s-glass-strong: rgb(11 20 38 / 0.88);
+  --s-border: rgb(255 255 255 / 0.1);
+  --s-border-strong: rgb(255 255 255 / 0.18);
+  --s-grid: rgb(255 255 255 / 0.045);
+  --s-aurora-1: rgb(43 184 196 / 0.22);
+  --s-aurora-2: rgb(242 140 40 / 0.14);
+  --s-glow-teal: 0 0 0 1px rgb(43 184 196 / 0.25), 0 10px 40px -10px rgb(43 184 196 / 0.45);
+  --s-glow-orange: 0 10px 36px -10px rgb(242 140 40 / 0.6);
+  --s-on-grad: #070d1b; /* text on the gradient button: 9:1 or better */
+  --s-focus: #ffb347;
+  --s-paper: #fbf8f0;
+  --s-red-pen: #d93a2b;
+  --s-green-tick: #2e9e5b;
+  color-scheme: dark;
+  background: var(--s-bg);
+  color: var(--s-muted);
+}
+[data-site-theme="light"] .site,
+.site .site-legacy {
+  --s-bg: #f4f2ea;
+  --s-bg-2: #fbfbf8;
+  --s-bg-3: #ffffff;
+  --s-text: #14213d; /* 14:1 */
+  --s-muted: #47536b; /* 7:1 */
+  --s-accent: #15707a; /* 5.4:1 on --s-bg */
+  --s-accent-2: #a4510a; /* 5.1:1 */
+  --s-ok: #1d7044;
+  --s-bad: #b3261e;
+  --s-grad-from: #15707a;
+  --s-grad-to: #b4560a; /* darker orange, so gradient text stays readable on cream */
+  --s-glass: rgb(255 255 255 / 0.7);
+  --s-glass-strong: rgb(251 251 248 / 0.82);
+  --s-border: rgb(20 33 61 / 0.1);
+  --s-border-strong: rgb(20 33 61 / 0.2);
+  --s-grid: rgb(20 33 61 / 0.05);
+  --s-aurora-1: rgb(21 112 122 / 0.14);
+  --s-aurora-2: rgb(242 140 40 / 0.12);
+  --s-glow-teal: 0 0 0 1px rgb(21 112 122 / 0.18), 0 10px 30px -12px rgb(21 112 122 / 0.35);
+  --s-glow-orange: 0 10px 30px -12px rgb(242 140 40 / 0.55);
+  --s-focus: #14213d;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-s-bg: var(--s-bg);
+  --color-s-bg-2: var(--s-bg-2);
+  --color-s-bg-3: var(--s-bg-3);
+  --color-s-text: var(--s-text);
+  --color-s-muted: var(--s-muted);
+  --color-s-accent: var(--s-accent);
+  --color-s-accent-2: var(--s-accent-2);
+  --color-s-ok: var(--s-ok);
+  --color-s-bad: var(--s-bad);
+  --color-s-glass: var(--s-glass);
+  --color-s-glass-strong: var(--s-glass-strong);
+  --color-s-border: var(--s-border);
+  --color-s-border-strong: var(--s-border-strong);
+  --color-s-paper: var(--s-paper);
+  --color-s-red-pen: var(--s-red-pen);
+  --color-s-green-tick: var(--s-green-tick);
+  --radius-glass: 14px;
+}
+
+@layer base {
+  .site :is(h1, h2, h3, h4) {
+    color: var(--s-text);
+  }
+  .site :focus-visible {
+    outline-color: var(--s-focus);
+  }
+  /* Old light sections (until each is redrawn) keep their light colours and focus ring. */
+  .site .site-legacy {
+    color: var(--color-body);
+  }
+  .site .site-legacy :is(h1, h2, h3, h4) {
+    color: var(--color-navy);
+  }
+  .site .site-legacy :focus-visible {
+    outline-color: var(--color-navy);
+  }
+  .site .site-legacy [data-on-dark] :focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+@layer components {
+  /* Last words of a headline, painted with the brand gradient. */
+  .s-grad-text {
+    background: linear-gradient(90deg, var(--s-grad-from), var(--s-grad-to));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* A faint grid, fading out towards the bottom. */
+  .s-grid {
+    background-image:
+      linear-gradient(var(--s-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--s-grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+  }
+  /* Soft light at the top of a section. Pure CSS gradients: cheap to paint. */
+  .s-aurora {
+    background:
+      radial-gradient(60% 55% at 30% 0%, var(--s-aurora-1), transparent 70%),
+      radial-gradient(45% 45% at 78% 6%, var(--s-aurora-2), transparent 70%);
+  }
+  .s-glass {
+    background: var(--s-glass);
+    border: 1px solid var(--s-border);
+    border-radius: 14px;
+  }
+  .s-grad-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--s-bg-2), var(--s-bg-2)) padding-box,
+      linear-gradient(90deg, var(--s-grad-from), var(--s-grad-to)) border-box;
+  }
+}
+
+/* Not in a layer: these must beat the sections' own padding utilities. */
+.site main > :first-child {
+  padding-top: 8.5rem;
+}
+@media (min-width: 640px) {
+  .site main > .s-stage:first-child {
+    padding-top: 10rem;
+  }
+}
+
+@layer base {
+  /* New dark sections inside the (still light) older page: their own colours win. */
+  .site .s-stage {
+    color: var(--s-muted);
+  }
+  .site .s-stage :is(h1, h2, h3, h4) {
+    color: var(--s-text);
+  }
+  .site .s-stage :focus-visible {
+    outline-color: var(--s-focus);
+  }
+}
+
+/* Slow sideways scroll for the trusted-by strip. Pauses on hover; still for less motion. */
+@keyframes s-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.s-marquee {
+  animation: s-marquee 40s linear infinite;
+  will-change: transform;
+}
+.s-marquee-mask:hover .s-marquee {
+  animation-play-state: paused;
+}
+.s-marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-marquee {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  .s-marquee > ul:not(:first-child),
+  .s-marquee li[aria-hidden] {
+    display: none;
+  }
+  .s-marquee > ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 1.25rem;
+  }
+  .s-marquee-mask {
+    mask-image: none;
+  }
+}
+
+/* The engine: a slowly turning gradient ring around the core, and light moving along the lines. */
+.s-core-ring {
+  background: conic-gradient(from 0deg, var(--s-grad-from), transparent 30%, var(--s-grad-to) 55%, transparent 80%, var(--s-grad-from));
+  animation: s-spin 14s linear infinite;
+}
+@keyframes s-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.s-flow {
+  position: relative;
+  overflow: hidden;
+  background: var(--s-border-strong);
+  border-radius: 9999px;
+}
+.s-flow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, var(--s-grad-from), var(--s-grad-to), transparent);
+  background-size: 100% 200%;
+  animation: s-flow-y 2.2s linear infinite;
+}
+@media (min-width: 1024px) {
+  .s-flow::after {
+    background: linear-gradient(90deg, transparent, var(--s-grad-from), var(--s-grad-to), transparent);
+    background-size: 200% 100%;
+    animation-name: s-flow-x;
+  }
+}
+@keyframes s-flow-y {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 -100%;
+  }
+}
+@keyframes s-flow-x {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-core-ring,
+  .s-flow::after {
+    animation: none;
+  }
+}
+
+/* A bar that fills from the left (keeps its own width). */
+@keyframes s-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Speed on cheap phones: sections far below the fold are not laid out or painted
+   until the visitor scrolls near them. Their size is remembered once seen, so nothing jumps. */
+.site main > .s-stage ~ .s-stage ~ .s-stage,
+.site > footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

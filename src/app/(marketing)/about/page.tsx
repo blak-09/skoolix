@@ -16,7 +16,7 @@ export default async function AboutPage() {
         <div className="max-w-3xl">
           <H2 id="story-title">{t("storyTitle")}</H2>
           {(t.raw("story") as string[]).map((p) => (
-            <p key={p} className="mt-4 text-lg leading-relaxed text-body">
+            <p key={p} className="mt-4 text-lg leading-relaxed text-s-muted">
               {p}
             </p>
           ))}
@@ -27,7 +27,7 @@ export default async function AboutPage() {
         <CardGrid items={t.raw("values") as TT[]} cols={2} />
         <div className="mt-12 max-w-3xl">
           <H2>{t("whereTitle")}</H2>
-          <p className="mt-3 text-lg text-body">{t("where")}</p>
+          <p className="mt-3 text-lg text-s-muted">{t("where")}</p>
         </div>
       </Section>
       <PageCta />

@@ -1,54 +1,62 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { MARKETING_LINKS } from "./nav-links";
 import { NavLink } from "./nav-link";
+import { ThemeToggle } from "./site-theme";
+import { pillClass } from "./stage";
 
+/**
+ * A floating glass pill, fixed near the top with a gap around it.
+ * It takes no height itself, so the page shows through underneath.
+ */
 export async function MarketingHeader() {
   const t = await getTranslations("mkt.nav");
   const locale = await getLocale();
   const links = MARKETING_LINKS.map((l) => ({ href: l.href, label: t(l.label) }));
+  const themeLabels = { toLight: t("themeToLight"), toDark: t("themeToDark") };
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/90 backdrop-blur supports-[backdrop-filter]:bg-cream/75">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 sm:px-8">
-        <Link href="/" aria-label={t("home")} className="rounded-[var(--radius-md)]">
-          <Logo />
-        </Link>
-        <nav aria-label={t("label")} className="ml-4 hidden xl:block">
-          <ul className="flex items-center gap-1">
-            {links.map((l) => (
-              <li key={l.href}>
-                <NavLink href={l.href}>{l.label}</NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <LanguageSwitch locale={locale} label={t("language")} className="hidden sm:inline-flex" />
-          <Link href="/sign-in" className="hidden min-h-11 items-center whitespace-nowrap rounded-[var(--radius-md)] px-3 font-semibold text-navy hover:bg-navy-50 md:inline-flex">
-            {t("signIn")}
+    <header className="pointer-events-none sticky top-0 z-40 h-0">
+      <div className="px-3 pt-3 sm:px-5 sm:pt-4">
+        <div className="pointer-events-auto relative mx-auto flex h-16 max-w-7xl items-center gap-2 rounded-full border border-s-border bg-s-glass-strong pl-4 pr-2 shadow-[0_8px_32px_-12px_rgb(0_0_0/0.45)] backdrop-blur-[24px] sm:pl-5">
+          <Link href="/" aria-label={t("home")} className="shrink-0 rounded-full">
+            <Logo site />
           </Link>
-          {/* Wrapped so "hidden" is not fought by the button's own inline-flex. */}
-          <span className="hidden sm:block">
-            <Link href="/contact" className={buttonVariants({ variant: "cta" })}>
-              {t("demo")}
+          <nav aria-label={t("label")} className="ml-2 hidden xl:block">
+            <ul className="flex items-center">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <NavLink href={l.href}>{l.label}</NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+            <LanguageSwitch locale={locale} label={t("language")} site className="hidden md:inline-flex" />
+            <Link href="/sign-in" className="hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold text-s-text hover:bg-s-glass 2xl:inline-flex">
+              {t("signIn")}
             </Link>
-          </span>
-          <MobileMenu
-            links={[...links, { href: "/about", label: t("about") }, { href: "/sign-in", label: t("signIn") }]}
-            labels={{ menu: t("menu"), close: t("close") }}
-            extra={
-              <>
-                <Link href="/contact" className={buttonVariants({ variant: "cta" })}>
-                  {t("demo")}
-                </Link>
-                <LanguageSwitch locale={locale} label={t("language")} />
-              </>
-            }
-          />
+            <ThemeToggle labels={themeLabels} />
+            <span className="hidden sm:block">
+              <Link href="/contact" className={pillClass("primary", "sm")}>
+                {t("demo")}
+              </Link>
+            </span>
+            <MobileMenu
+              links={[...links, { href: "/about", label: t("about") }, { href: "/contact", label: t("contact") }, { href: "/sign-in", label: t("signIn") }]}
+              labels={{ menu: t("menu"), close: t("close") }}
+              extra={
+                <>
+                  <Link href="/contact" className={pillClass("primary")}>
+                    {t("demo")}
+                  </Link>
+                  <LanguageSwitch locale={locale} label={t("language")} site />
+                </>
+              }
+            />
+          </div>
         </div>
       </div>
     </header>

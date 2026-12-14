@@ -27,16 +27,16 @@ export default async function SchoolsPage() {
       </Section>
       <Section labelledBy="shot-title">
         <H2 id="shot-title">{t("shotTitle")}</H2>
-        <SampleImage src={teacherReview} alt={t("shotAlt")} tag={tags("sample")} caption={t("shotCaption")} sizes="(min-width: 1152px) 72rem, 95vw" className="mt-6 [&>img]:rounded-[var(--radius-lg)] [&>img]:shadow-raised [&>img]:ring-1 [&>img]:ring-line" />
+        <SampleImage src={teacherReview} alt={t("shotAlt")} tag={tags("sample")} caption={t("shotCaption")} sizes="(min-width: 1152px) 72rem, 95vw" className="mt-6 [&>img]:rounded-[var(--radius-lg)] [&>img]:shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)] [&>img]:ring-1 [&>img]:ring-s-border" />
       </Section>
       <Section tone="paper" labelledBy="start-title">
         <H2 id="start-title">{t("startTitle")}</H2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {start.map((s, i) => (
-            <li key={s.title} className="rounded-[var(--radius-lg)] bg-paper p-6">
-              <span className="font-display text-4xl font-bold text-orange-600">{i + 1}</span>
-              <h3 className="mt-1 text-lg font-semibold text-navy">{s.title}</h3>
-              <p className="mt-1 text-body">{s.text}</p>
+            <li key={s.title} className="s-glass p-6">
+              <span className="s-grad-text font-display text-4xl font-bold">{i + 1}</span>
+              <h3 className="mt-1 text-lg font-semibold text-s-text">{s.title}</h3>
+              <p className="mt-1 text-s-muted">{s.text}</p>
             </li>
           ))}
         </ul>

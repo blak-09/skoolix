@@ -1,18 +1,17 @@
-import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { buttonVariants } from "@/components/ui/button";
-import { Section, SectionHeading } from "./section";
+import { SectionHeading } from "./section";
+import { PillLink } from "./stage";
 
 type TT = { title: string; text: string };
 
-/** Top of an inner marketing page. */
+/** Top of an inner marketing page: the website stage with grid and soft light. */
 export function PageHero({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead: string; children?: ReactNode }) {
   return (
-    <section aria-labelledby="page-title" className="relative overflow-hidden border-b border-line">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_24rem_at_90%_-20%,var(--color-teal-100),transparent_70%)]" />
-      <div className="relative mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+    <section aria-labelledby="page-title" className="s-stage relative isolate overflow-clip bg-s-bg pb-16 sm:pb-20">
+      <div aria-hidden className="s-aurora pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden className="s-grid pointer-events-none absolute inset-0 -z-10" />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading as="h1" id="page-title" eyebrow={eyebrow} title={title} lead={lead} />
         {children}
       </div>
@@ -23,12 +22,12 @@ export function PageHero({ eyebrow, title, lead, children }: { eyebrow: string; 
 /** Numbered steps in a vertical line. */
 export function StepList({ steps }: { steps: TT[] }) {
   return (
-    <ul className="relative mt-8 space-y-6 border-l-2 border-teal-200 pl-8">
+    <ul className="relative mt-8 space-y-6 border-l-2 border-s-accent/40 pl-8">
       {steps.map((s, i) => (
         <li key={s.title} className="relative">
-          <span className="absolute -left-[3.05rem] grid size-9 place-items-center rounded-full bg-teal-700 font-display font-bold text-white">{i + 1}</span>
-          <h3 className="text-lg font-semibold text-navy">{s.title}</h3>
-          <p className="mt-1 max-w-2xl text-[17px] text-body">{s.text}</p>
+          <span className="absolute -left-[3.05rem] grid size-9 place-items-center rounded-full border border-s-accent/50 bg-s-bg font-display font-bold text-s-text shadow-[var(--s-glow-teal)]">{i + 1}</span>
+          <h3 className="text-lg font-semibold text-s-text">{s.title}</h3>
+          <p className="mt-1 max-w-2xl text-lg text-s-muted">{s.text}</p>
         </li>
       ))}
     </ul>
@@ -40,9 +39,9 @@ export function CardGrid({ items, cols = 3 }: { items: TT[]; cols?: 2 | 3 }) {
   return (
     <ul className={`mt-8 grid gap-4 sm:grid-cols-2 ${cols === 3 ? "lg:grid-cols-3" : ""}`}>
       {items.map((f) => (
-        <li key={f.title} className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card">
-          <h3 className="text-lg font-semibold text-navy">{f.title}</h3>
-          <p className="mt-1 text-body">{f.text}</p>
+        <li key={f.title} className="s-glass p-6 transition-colors hover:border-s-accent/50">
+          <h3 className="text-lg font-semibold text-s-text">{f.title}</h3>
+          <p className="mt-1 text-s-muted">{f.text}</p>
         </li>
       ))}
     </ul>
@@ -51,7 +50,7 @@ export function CardGrid({ items, cols = 3 }: { items: TT[]; cols?: 2 | 3 }) {
 
 export function H2({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="font-display text-2xl font-bold text-navy sm:text-3xl">
+    <h2 id={id} className="font-display text-2xl font-bold text-s-text sm:text-3xl">
       {children}
     </h2>
   );
@@ -61,16 +60,19 @@ export function H2({ id, children }: { id?: string; children: ReactNode }) {
 export async function PageCta() {
   const t = await getTranslations("mkt.home.cta");
   return (
-    <Section tone="navy">
-      <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
-        <div className="flex-1">
-          <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">{t("title")}</h2>
-          <p className="mt-2 text-navy-100">{t("lead")}</p>
+    <section aria-labelledby="page-cta-title" className="s-stage bg-s-bg px-5 py-16 sm:px-8 sm:py-20">
+      <div className="s-grad-border relative mx-auto flex max-w-6xl flex-col items-start gap-6 overflow-hidden rounded-[2rem] p-8 sm:p-10 md:flex-row md:items-center">
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 size-72 rounded-full bg-[#2BB8C4]/20 blur-3xl" />
+        <div className="relative flex-1">
+          <h2 id="page-cta-title" className="font-display text-2xl font-bold text-s-text sm:text-3xl">
+            {t("titleMain")} <span className="s-grad-text">{t("titleAccent")}</span>
+          </h2>
+          <p className="mt-2 text-lg text-s-muted">{t("lead")}</p>
         </div>
-        <Link href="/contact" className={buttonVariants({ variant: "cta", size: "lg" })}>
-          {t("button")} <ArrowRight aria-hidden />
-        </Link>
+        <PillLink href="/contact" size="lg" className="relative">
+          {t("button")}
+        </PillLink>
       </div>
-    </Section>
+    </section>
   );
 }

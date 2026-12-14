@@ -11,7 +11,7 @@ export function SampleImage({ src, alt, tag, caption, className, imgClassName, p
     <figure className={cn("relative", className)}>
       <Image src={src} alt={alt} priority={priority} sizes={sizes ?? "(min-width: 1024px) 40vw, 90vw"} placeholder="blur" className={cn("h-auto w-full", imgClassName)} />
       <PlaceholderTag className="absolute left-3 top-3 shadow-soft">{tag}</PlaceholderTag>
-      {caption && <figcaption className="mt-3 text-sm text-muted">{caption}</figcaption>}
+      {caption && <figcaption className="mt-3 text-sm text-s-muted">{caption}</figcaption>}
     </figure>
   );
 }

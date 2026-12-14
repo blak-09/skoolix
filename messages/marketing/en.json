@@ -20,7 +20,9 @@
       "menu": "Menu",
       "close": "Close menu",
       "home": "Skoolix AI home",
-      "language": "Language"
+      "language": "Language",
+      "themeToLight": "Switch to light theme",
+      "themeToDark": "Switch to dark theme"
     },
     "footer": {
       "tagline": "Homework and tests checked with AI help. Teachers stay in charge. Parents stay informed.",
@@ -35,7 +37,9 @@
       "rights": "© {year} Skoolix AI. All rights reserved.",
       "noTrackers": "This website uses no advertising or tracking scripts.",
       "email": "Email",
-      "phone": "Phone"
+      "phone": "Phone",
+      "bigLine": "Fewer copies. More teaching.",
+      "whatsapp": "Chat on WhatsApp"
     },
     "home": {
       "metaTitle": "Skoolix AI: homework checked with AI help, for Indian schools",
@@ -56,7 +60,11 @@
         "queueItem2": "Kabir · AI not sure, 71%",
         "queueItem3": "Riya · please look: similar to another copy",
         "sheetAlt": "Sample: a handwritten Class 8 maths homework page. Answers 1, 2, 4 and 5 have red ticks; answer 3, x = 19, is circled with a cross and the note “subtract 7, don't add”.",
-        "phoneAlt": "Sample screenshot of the parent app: homework checked with AI help, 5 out of 5."
+        "phoneAlt": "Sample screenshot of the parent app: homework checked with AI help, 5 out of 5.",
+        "badgeLabel": "For schools and coaching centres",
+        "badgeText": "Homework checked with AI help",
+        "titleMain": "Teachers get their time back.",
+        "titleAccent": "Parents stay informed."
       },
       "trust": {
         "title": "Built for the places where children learn after the bell too",
@@ -108,7 +116,10 @@
             "title": "Parent informed",
             "text": "A short, calm update. No surprises at the PTM."
           }
-        ]
+        ],
+        "badgeText": "Why we built Skoolix",
+        "titleMain": "Checking copies",
+        "titleAccent": "eats the teaching day."
       },
       "modes": {
         "eyebrow": "Two kinds of checking",
@@ -135,6 +146,39 @@
             "AI marks and final marks are both saved for review."
           ],
           "badge": "Approved by teacher"
+        },
+        "badgeText": "One core, two sets of rules",
+        "titleMain": "Homework and tests follow different rules.",
+        "titleAccent": "On purpose.",
+        "engine": {
+          "tabsLabel": "Choose the kind of checking",
+          "inputs": "Inputs",
+          "outputs": "Outputs",
+          "core": "Skoolix checking core",
+          "photo": "Notebook photo",
+          "copy": "Test copy",
+          "parent": "Parent update",
+          "exceptions": "Teacher's exception list",
+          "marks": "Approved marks",
+          "homework": {
+            "core": "Reads the handwriting, checks against the answer key, scores how sure it is.",
+            "photo": "From the parent's phone or the scan corner",
+            "copy": "Not used for homework",
+            "parent": "Sent at once: “checked with AI help”",
+            "exceptions": "Only unclear or unsure copies",
+            "marks": "Not used for homework"
+          },
+          "tests": {
+            "core": "Suggests marks for each question, with the reason.",
+            "photo": "Not used for tests",
+            "copy": "Copies added in bulk by the teacher",
+            "parent": "Only after the teacher approves",
+            "exceptions": "Every copy, with AI's suggestions",
+            "marks": "Final marks, set by the teacher"
+          },
+          "locked": "Teacher approves",
+          "lockedText": "Nothing reaches parents before this step.",
+          "off": "Not used"
         }
       },
       "demo": {
@@ -178,13 +222,32 @@
         "resultApproved": "Approved by Ms. Meena · parent notified",
         "approve": "Approve",
         "total": "Total",
-        "sampleNote": "Sample sheet written for this demo. No real student's work."
+        "sampleNote": "Sample sheet written for this demo. No real student's work.",
+        "badgeText": "Sample sheet, runs in your browser",
+        "titleMain": "Watch one sheet",
+        "titleAccent": "get checked.",
+        "replay": "Replay",
+        "stepsLabel": "Steps of the check",
+        "checks": [
+          "Sharp",
+          "Bright enough",
+          "Whole page in view",
+          "1 page"
+        ],
+        "match": "Matches",
+        "noMatch": "Does not match",
+        "feedbackTitle": "Note for the student",
+        "feedback": "Q3: take 7 away from both sides, don't add it."
       },
       "hand": {
         "eyebrow": "Handwriting and languages",
         "title": "Real notebooks are messy. We plan for that.",
         "lead": "Neat, joined-up, rushed, equations, and Hindi. Every result carries a confidence score. When the AI is not sure, the copy goes to the teacher instead of guessing.",
-        "note": "Confidence scores shown here are examples."
+        "note": "Confidence scores shown here are examples.",
+        "badgeText": "Neat, joined-up, rushed, equations, Hindi",
+        "titleMain": "Real notebooks are messy.",
+        "titleAccent": "We plan for that.",
+        "toTeacher": "Goes to the teacher"
       },
       "parents": {
         "eyebrow": "For parents",
@@ -209,7 +272,10 @@
           "marksValue": "17 / 20",
           "copy": "See the checked copy",
           "remark": "Ms. Meena: Helped a classmate with fractions today."
-        }
+        },
+        "badgeText": "Calm, short updates",
+        "titleMain": "Everything about their child,",
+        "titleAccent": "on the phone they already use."
       },
       "teachers": {
         "eyebrow": "For teachers",
@@ -236,7 +302,10 @@
         "reviewTitle": "Unit test 3 · Diya Kapoor",
         "reviewQ": "Q3",
         "reviewReason": "AI: method right, unit missing",
-        "reviewApprove": "Approve and notify parent"
+        "reviewApprove": "Approve and notify parent",
+        "badgeText": "A few taps a day",
+        "titleMain": "Fewer copies tonight.",
+        "titleAccent": "Every decision still yours."
       },
       "admins": {
         "eyebrow": "For principals and centre owners",
@@ -267,7 +336,10 @@
             "title": "Audit log",
             "text": "Every mark change, approval and role change is recorded and cannot be edited."
           }
-        ]
+        ],
+        "badgeText": "Set up in an afternoon",
+        "titleMain": "Run it your way,",
+        "titleAccent": "in your colours."
       },
       "orgs": {
         "eyebrow": "Schools and coaching centres",
@@ -293,7 +365,10 @@
             "Class 8 Maths · Weekend"
           ],
           "link": "Skoolix for coaching centres"
-        }
+        },
+        "badgeText": "One product, two shapes",
+        "titleMain": "Sections or batches.",
+        "titleAccent": "Same product."
       },
       "analytics": {
         "eyebrow": "Reports",
@@ -321,7 +396,10 @@
           "8 B",
           "9 A",
           "9 B"
-        ]
+        ],
+        "badgeText": "Readable in ten seconds",
+        "titleMain": "See where a class is stuck,",
+        "titleAccent": "before the exam."
       },
       "phone": {
         "eyebrow": "Phone app",
@@ -341,7 +419,10 @@
             "text": "Calm updates in English or Hindi."
           }
         ],
-        "note": "Play Store and App Store versions may come later."
+        "note": "Play Store and App Store versions may come later.",
+        "badgeText": "Android and iPhone",
+        "titleMain": "Install it from the browser.",
+        "titleAccent": "No app store needed."
       },
       "how": {
         "eyebrow": "How it works",
@@ -364,7 +445,10 @@
             "text": "Feedback for the student, exceptions for the teacher, updates for the parent."
           }
         ],
-        "link": "See the full walkthrough"
+        "link": "See the full walkthrough",
+        "badgeText": "From signup to first check",
+        "titleMain": "Up and running",
+        "titleAccent": "in four steps."
       },
       "security": {
         "eyebrow": "Security and privacy",
@@ -388,7 +472,10 @@
           }
         ],
         "consent": "A parent or guardian gives consent before joining, after reading a plain privacy notice. We collect only what a screen needs: no student photos, home addresses, religion, caste or Aadhaar.",
-        "link": "Read how we protect data"
+        "link": "Read how we protect data",
+        "badgeText": "Private by design",
+        "titleMain": "Children's data,",
+        "titleAccent": "handled like it matters."
       },
       "impact": {
         "eyebrow": "Impact",
@@ -411,7 +498,10 @@
             "label": "test marks shown to parents without teacher approval"
           }
         ],
-        "note": "Placeholder figures. We will publish real numbers after our pilots, and show how we measured them."
+        "note": "Placeholder figures. We will publish real numbers after our pilots, and show how we measured them.",
+        "badgeText": "Our goals, not results yet",
+        "titleMain": "What we expect",
+        "titleAccent": "to change."
       },
       "testimonials": {
         "eyebrow": "From schools",
@@ -433,7 +523,12 @@
             "who": "Coaching centre owner",
             "where": "Delhi"
           }
-        ]
+        ],
+        "badgeText": "Layout only, no real quotes yet",
+        "titleMain": "What principals and teachers",
+        "titleAccent": "will say.",
+        "caseTitle": "Pilot case study",
+        "caseText": "After our first Delhi pilots we will publish what changed: hours saved, homework completion, and what teachers and parents told us. Nothing is shown here until it is real."
       },
       "faq": {
         "eyebrow": "Questions",
@@ -471,13 +566,60 @@
             "q": "How do we start?",
             "a": "Book a demo. We set up a pilot with one or two classes, import your students, and train teachers in a single session."
           }
-        ]
+        ],
+        "badgeText": "Straight answers",
+        "titleMain": "Questions?",
+        "titleAccent": "Honest answers."
       },
       "cta": {
         "title": "Give your teachers their evenings back",
         "lead": "See Skoolix with your own classes in a 20-minute demo. In English or Hindi, at your school or online.",
         "button": "Request a demo",
-        "secondary": "Talk about pricing"
+        "secondary": "Talk about pricing",
+        "titleMain": "Give your teachers",
+        "titleAccent": "their evenings back."
+      },
+      "showcase": {
+        "legendLabel": "How one homework page moves through Skoolix",
+        "legend": [
+          "Notebook",
+          "Photo",
+          "AI checks",
+          "Teacher looks at exceptions",
+          "Parent informed"
+        ],
+        "alt": "Sample: a handwritten Class 8 maths homework page being checked. It is photographed, the handwriting is read, answers 1, 2, 4 and 5 get red ticks, answer 3 (x = 19) gets a cross and the note “subtract 7, don't add”, the score is 4 out of 5, the teacher looks at question 3, and the parent is told the homework is checked.",
+        "photo": "Photo is clear",
+        "reading": "Reading the handwriting",
+        "read": "5 of 5 answers read",
+        "score": "4 / 5",
+        "scoreLabel": "Checked with AI help",
+        "teacher": "Teacher looks at Q3",
+        "approved": "Teacher approved",
+        "parent": "Parent informed: homework checked, 4 / 5",
+        "scrollHint": "Scroll to see the page get checked"
+      },
+      "answerKey": {
+        "eyebrow": "Answer key",
+        "badgeText": "Ticks, crosses and a short note",
+        "titleMain": "Your answer key.",
+        "titleAccent": "Red pen in seconds.",
+        "lead": "The teacher's key and marking rules decide every tick. The AI only applies them, and shows where each mark came from.",
+        "tableLabel": "Sample: student's answers compared with the answer key",
+        "colQ": "Question",
+        "colWrote": "Student wrote",
+        "colKey": "Answer key",
+        "colMark": "Mark",
+        "right": "Right",
+        "wrong": "Wrong",
+        "note": "subtract 7, don't add",
+        "total": "Total",
+        "points": [
+          "The teacher adds the key: typed, or a photo of the key.",
+          "Marking rules can give method marks where working is shown.",
+          "Each mistake gets a short note the student can act on.",
+          "Unsure about an answer? It goes to the teacher, never a guess."
+        ]
       }
     },
     "product": {

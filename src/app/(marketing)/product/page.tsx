@@ -28,16 +28,16 @@ export default async function ProductPage() {
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
             <H2 id="control-title">{t("controlTitle")}</H2>
-            <CheckList items={t.raw("control") as string[]} className="mt-6 text-[17px] text-ink" />
+            <CheckList items={t.raw("control") as string[]} className="mt-6 text-lg text-s-text" />
           </div>
           <div>
             <H2>{t("alertsTitle")}</H2>
-            <CheckList items={t.raw("alerts") as string[]} className="mt-6 text-[17px] text-ink" />
+            <CheckList items={t.raw("alerts") as string[]} className="mt-6 text-lg text-s-text" />
           </div>
         </div>
-        <div className="mt-12 rounded-[var(--radius-lg)] bg-surface p-6 shadow-card">
+        <div className="s-glass mt-12 p-6">
           <H2>{t("subjectsTitle")}</H2>
-          <p className="mt-3 max-w-3xl text-[17px] text-body">{t("subjectsText")}</p>
+          <p className="mt-3 max-w-3xl text-lg text-s-muted">{t("subjectsText")}</p>
         </div>
       </Section>
       <PageCta />

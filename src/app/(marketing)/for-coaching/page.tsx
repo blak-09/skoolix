@@ -22,7 +22,7 @@ export default async function CoachingPage() {
           <PlaceholderTag>{tags("sample")}</PlaceholderTag>
           <ul className="flex flex-wrap gap-2" aria-label={tags("sample")}>
             {(ex.raw("example") as string[]).map((e) => (
-              <li key={e} className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-base font-semibold text-teal-900">
+              <li key={e} className="rounded-full border border-s-accent/40 bg-s-accent/10 px-3 py-1.5 text-base font-semibold text-s-text">
                 {e}
               </li>
             ))}
@@ -36,16 +36,16 @@ export default async function CoachingPage() {
       <Section tone="paper" labelledBy="quote-title">
         <div className="grid items-center gap-10 md:grid-cols-[1.4fr_1fr]">
           <div>
-            <Quote className="size-8 text-teal-700" aria-hidden />
+            <Quote className="size-8 text-s-accent" aria-hidden />
             <H2 id="quote-title">{t("quoteTitle")}</H2>
-            <p className="mt-3 text-xl leading-relaxed text-ink">{t("quoteText")}</p>
+            <p className="mt-3 text-xl leading-relaxed text-s-text">{t("quoteText")}</p>
           </div>
           <div className="mx-auto w-full max-w-64">
-            <h3 className="mb-3 text-lg font-semibold text-navy">{t("shotTitle")}</h3>
-            <div className="rounded-[2rem] bg-navy p-2 shadow-raised">
+            <h3 className="mb-3 text-lg font-semibold text-s-text">{t("shotTitle")}</h3>
+            <div className="rounded-[2rem] bg-[#03060D] p-2 shadow-[0_40px_90px_-30px_rgb(43_184_196/0.45)] ring-1 ring-white/15">
               <SampleImage src={parentPhone} alt={t("shotAlt")} tag={tags("sample")} sizes="16rem" className="overflow-hidden rounded-[1.6rem]" />
             </div>
-            <p className="mt-3 text-sm text-muted">{t("shotCaption")}</p>
+            <p className="mt-3 text-sm text-s-muted">{t("shotCaption")}</p>
           </div>
         </div>
       </Section>

@@ -6,7 +6,7 @@ import { setLocale } from "@/app/actions";
 import { cn } from "@/lib/cn";
 
 /** English / हिन्दी. Saves the choice in a cookie and re-renders the page on the server. */
-export function LanguageSwitch({ locale, label, className, onDark }: { locale: string; label: string; className?: string; onDark?: boolean }) {
+export function LanguageSwitch({ locale, label, className, onDark, site }: { locale: string; label: string; className?: string; onDark?: boolean; site?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const choose = (l: string) =>
@@ -15,7 +15,7 @@ export function LanguageSwitch({ locale, label, className, onDark }: { locale: s
       router.refresh();
     });
   return (
-    <div role="group" aria-label={label} aria-busy={pending} className={cn("inline-flex rounded-full border p-0.5", onDark ? "border-white/25" : "border-line-strong bg-surface", className)}>
+    <div role="group" aria-label={label} aria-busy={pending} className={cn("inline-flex rounded-full border p-0.5", site ? "border-s-border-strong bg-s-glass" : onDark ? "border-white/25" : "border-line-strong bg-surface", className)}>
       {[
         { v: "en", t: "English" },
         { v: "hi", t: "हिन्दी" },
@@ -28,7 +28,17 @@ export function LanguageSwitch({ locale, label, className, onDark }: { locale: s
           onClick={() => locale !== o.v && choose(o.v)}
           className={cn(
             "min-h-11 min-w-11 rounded-full px-3 text-base font-semibold transition-colors",
-            locale === o.v ? (onDark ? "bg-white text-navy" : "bg-navy text-white") : onDark ? "text-white hover:bg-white/10" : "text-ink hover:bg-navy-50",
+            site
+              ? locale === o.v
+                ? "bg-s-text text-s-bg"
+                : "text-s-muted hover:text-s-text"
+              : locale === o.v
+                ? onDark
+                  ? "bg-white text-navy"
+                  : "bg-navy text-white"
+                : onDark
+                  ? "text-white hover:bg-white/10"
+                  : "text-ink hover:bg-navy-50",
           )}
         >
           {o.t}

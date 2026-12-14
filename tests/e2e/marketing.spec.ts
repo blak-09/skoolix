@@ -44,6 +44,29 @@ test.describe("marketing website", () => {
     await demo.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(demo).toContainText("Approved by Ms. Meena");
     await expect(demo).toContainText("4 / 5");
+    // Finished: the main button now replays from step 1.
+    await demo.getByRole("button", { name: "Replay", exact: true }).click();
+    await expect(demo.getByRole("button", { name: /Photo of the page/ })).toHaveAttribute("aria-current", "step");
+    await expect(demo).toContainText("Waiting for the teacher");
+  });
+
+  test("answer key: each sample answer is marked right or wrong against the key, with a note", async ({ page }) => {
+    await page.goto("/#answer-key");
+    const table = page.getByRole("table", { name: "Sample: student's answers compared with the answer key" });
+    await expect(table.getByRole("row")).toHaveCount(6);
+    await expect(table.getByRole("row", { name: /Q3/ })).toContainText("Wrong");
+    await expect(table.getByRole("row", { name: /Q3/ })).toContainText("subtract 7, don't add");
+    await expect(table.getByRole("row", { name: /Q1/ })).toContainText("Right");
+    await expect(page.locator("#answer-key").getByText("Sample", { exact: true })).toBeVisible();
+  });
+
+  test("reports: every sample chart says Sample and has its numbers as text", async ({ page }) => {
+    await page.goto("/");
+    const reports = page.getByRole("region", { name: /See where a class is stuck/ });
+    const charts = reports.getByRole("figure");
+    await expect(charts).toHaveCount(3);
+    for (const chart of await charts.all()) await expect(chart.getByText("Sample", { exact: true })).toBeVisible();
+    await expect(reports).toContainText("Mon 82%");
   });
 
   test("placeholder figures and quotes are labelled, never shown as real", async ({ page }) => {
@@ -51,7 +74,9 @@ test.describe("marketing website", () => {
     await expect(page.getByText("Placeholder", { exact: true }).first()).toBeVisible();
     expect(await page.getByText("Placeholder", { exact: true }).count()).toBeGreaterThanOrEqual(5);
     // Every sample picture (made from demo data) carries a visible "Sample" tag.
-    for (const path of ["/", "/for-schools", "/for-coaching"]) {
+    // Home: the hero's drawn sample sheet is tagged.
+    await expect(page.locator("#hero-title").locator("xpath=ancestor::section").getByText("Sample", { exact: true })).toBeVisible();
+    for (const path of ["/for-schools", "/for-coaching"]) {
       await page.goto(path);
       const figures = page.locator("main figure:has(img)");
       expect(await figures.count()).toBeGreaterThanOrEqual(1);
@@ -97,5 +122,44 @@ test.describe("marketing website", () => {
     expect(sitemap).not.toContain("/parent");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Disallow: /parent");
+  });
+
+  test("theme: dark by default, a keyboard switch to light, remembered, accessible in both", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).not.toHaveAttribute("data-site-theme", "light");
+    await expectAccessible(page);
+    const toLight = page.getByRole("button", { name: "Switch to light theme" });
+    await toLight.focus();
+    await page.keyboard.press("Enter");
+    await expect(html).toHaveAttribute("data-site-theme", "light");
+    await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeFocused();
+    await expectAccessible(page);
+    // Remembered on the next page, set in <head> before the first paint (no dark flash).
+    await page.goto("/pricing");
+    await expect(html).toHaveAttribute("data-site-theme", "light");
+    await expect(page.locator(".site")).toHaveCSS("background-color", "rgb(244, 242, 234)");
+    // And back to dark.
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(html).not.toHaveAttribute("data-site-theme", "light");
+    await expect(page.locator(".site")).toHaveCSS("background-color", "rgb(7, 13, 27)");
+    // The logged-in app never takes the website theme.
+    await page.goto("/sign-in");
+    await expect(page.locator(".site")).toHaveCount(0);
+  });
+
+  test("engine: Homework and Tests tabs work with the keyboard; Tests shows the locked teacher step", async ({ page }) => {
+    await page.goto("/#engine");
+    const tabs = page.getByRole("tablist", { name: "Choose the kind of checking" });
+    const homework = tabs.getByRole("tab", { name: "Daily homework" });
+    await expect(homework).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Teacher approves", { exact: true })).toHaveCount(0);
+    await homework.focus();
+    await page.keyboard.press("ArrowRight");
+    const tests = tabs.getByRole("tab", { name: "Tests" });
+    await expect(tests).toHaveAttribute("aria-selected", "true");
+    await expect(tests).toBeFocused();
+    await expect(page.getByRole("tabpanel")).toContainText("Teacher approves");
+    await expect(page.getByRole("tabpanel")).toContainText("Nothing reaches parents before this step.");
   });
 });

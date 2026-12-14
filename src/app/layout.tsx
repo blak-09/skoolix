@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Caveat, Inter, Kalam, Noto_Sans_Devanagari, Space_Grotesk } from "next/font/google";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SITE_URL } from "@/components/marketing/seo";
+import { siteThemeScript } from "@/components/marketing/site-theme-script";
 import "./globals.css";
 
 // next/font downloads these at build time and serves them from our own domain:
@@ -30,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} className={`${inter.variable} ${grotesk.variable} ${deva.variable} ${caveat.variable} ${kalam.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + siteThemeScript }} />
       </head>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only left-2 top-2 z-[70] rounded-md bg-navy px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed">

@@ -11,12 +11,13 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, onDark }: { className?: string; onDark?: boolean }) {
+/** `site`: follows the website theme (dark or light). */
+export function Logo({ className, onDark, site }: { className?: string; onDark?: boolean; site?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark />
-      <span className={cn("whitespace-nowrap font-display text-xl font-bold tracking-tight", onDark ? "text-white" : "text-navy")}>
-        Skoolix <span className={onDark ? "text-orange" : "text-teal-700"}>AI</span>
+      <span className={cn("whitespace-nowrap font-display text-xl font-bold tracking-tight", site ? "text-s-text" : onDark ? "text-white" : "text-navy")}>
+        Skoolix <span className={site ? "text-s-accent" : onDark ? "text-orange" : "text-teal-700"}>AI</span>
       </span>
     </span>
   );

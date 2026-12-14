@@ -7,7 +7,7 @@ import type { LiveDemoText } from "./live-demo";
 const LiveDemo = dynamic(() => import("./live-demo"), { ssr: false, loading: () => <DemoPlaceholder /> });
 
 function DemoPlaceholder() {
-  return <div className="min-h-[38rem] animate-pulse rounded-[1.5rem] bg-white/5 lg:min-h-[30rem]" aria-hidden />;
+  return <div className="min-h-[52rem] animate-pulse rounded-[1.5rem] bg-s-glass lg:min-h-[40rem]" aria-hidden />;
 }
 
 /** Loads the live demo's code only when the visitor scrolls near it. */

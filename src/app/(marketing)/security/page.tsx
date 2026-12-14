@@ -21,17 +21,17 @@ export default async function SecurityPage() {
       <Section tone="paper" labelledBy="data-title">
         <H2 id="data-title">{t("dataTitle")}</H2>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
-          <ul className="space-y-3 rounded-[var(--radius-lg)] bg-surface p-6 shadow-card">
+          <ul className="s-glass space-y-3 p-6">
             {(t.raw("collect") as string[]).map((c) => (
-              <li key={c} className="flex gap-3 text-ink">
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden /> {c}
+              <li key={c} className="flex gap-3 text-s-text">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-s-accent" aria-hidden /> {c}
               </li>
             ))}
           </ul>
-          <ul className="space-y-3 rounded-[var(--radius-lg)] bg-surface p-6 shadow-card">
+          <ul className="s-glass space-y-3 p-6">
             {(t.raw("notCollect") as string[]).map((c) => (
-              <li key={c} className="flex gap-3 text-ink">
-                <XCircle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden /> {c}
+              <li key={c} className="flex gap-3 text-s-text">
+                <XCircle className="mt-0.5 size-5 shrink-0 text-s-bad" aria-hidden /> {c}
               </li>
             ))}
           </ul>
@@ -47,27 +47,27 @@ export default async function SecurityPage() {
           ].map(([h, b], i) => (
             <div key={h}>
               <H2 id={i === 0 ? "consent-title" : undefined}>{t(h)}</H2>
-              <p className="mt-3 text-[17px] leading-relaxed text-body">{t(b)}</p>
+              <p className="mt-3 text-lg leading-relaxed text-s-muted">{t(b)}</p>
             </div>
           ))}
         </div>
         <div className="mt-14">
           <H2 id="pending-title">{t("pendingTitle")}</H2>
-          <p className="mt-3 max-w-3xl text-[17px] text-body">{t("pendingLead")}</p>
+          <p className="mt-3 max-w-3xl text-lg text-s-muted">{t("pendingLead")}</p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2" aria-labelledby="pending-title">
             {(t.raw("pending") as TT[]).map((p) => (
-              <li key={p.title} className="rounded-[var(--radius-lg)] border border-dashed border-warning-border bg-surface p-5">
+              <li key={p.title} className="rounded-[14px] border border-dashed border-s-border-strong bg-s-glass p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold text-navy">{p.title}</h3>
+                  <h3 className="text-lg font-semibold text-s-text">{p.title}</h3>
                   <PlaceholderTag>{tags("lawyer")}</PlaceholderTag>
                 </div>
-                <p className="mt-2 text-body">{p.text}</p>
+                <p className="mt-2 text-s-muted">{p.text}</p>
               </li>
             ))}
           </ul>
         </div>
-        <p className="mt-10 flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] border border-warning-border bg-warning-bg p-4 text-ink">
-          <AlertTriangle className="size-5 text-warning" aria-hidden />
+        <p className="mt-10 flex flex-wrap items-center gap-2 rounded-[14px] border border-dashed border-[#FFB347]/50 bg-[#FFB347]/10 p-4 text-s-text">
+          <AlertTriangle className="size-5 text-s-accent-2" aria-hidden />
           <PlaceholderTag>{tags("draft")}</PlaceholderTag> {t("legalNote")}
         </p>
       </Section>

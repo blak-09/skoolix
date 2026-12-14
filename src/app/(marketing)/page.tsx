@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Hero } from "@/components/marketing/home/hero";
 import { LiveDemoSection } from "@/components/marketing/home/live-demo-section";
-import { ForParents, ForTeachers, Handwriting, Problem, TrustedBy, TwoModes } from "@/components/marketing/home/sections-a";
+import { AnswerKey, ForParents, ForTeachers, Handwriting, Problem, TrustedBy, TwoModes } from "@/components/marketing/home/sections-a";
 import { Analytics, ClosingCta, Faq, ForAdmins, HowItWorks, Impact, PhoneApp, SchoolsAndCoaching, SecurityCards, Testimonials } from "@/components/marketing/home/sections-b";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +18,7 @@ export default function Home() {
       <Problem />
       <TwoModes />
       <LiveDemoSection />
+      <AnswerKey />
       <Handwriting />
       <ForParents />
       <ForTeachers />
