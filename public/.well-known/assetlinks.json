@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.skoolix_gilt.twa",
+      "sha256_cert_fingerprints": [
+        "BA:49:D4:65:49:DB:EE:6C:5B:98:F8:47:2D:46:88:B0:CB:FB:A4:A2:9B:C9:E9:91:E5:72:69:96:44:B6:31:A8"
+      ]
+    }
+  }
+]
