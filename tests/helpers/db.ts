@@ -1,6 +1,6 @@
-import { createPgliteDb } from "@/lib/db/pglite";
-import { migrate } from "@/lib/db/migrate";
-import type { Db, Tx } from "@/lib/db/types";
+import { createPgliteDb } from "@/server/db/pglite";
+import { migrate } from "@/server/db/migrate";
+import type { Db, Tx } from "@/server/db/types";
 
 /** IDs from supabase/seed.sql. Organisation A is a school, B a coaching centre. */
 export const ID = {

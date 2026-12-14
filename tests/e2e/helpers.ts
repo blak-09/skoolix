@@ -1,14 +1,15 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-/** Log in through the real OTP screens. In demo mode the code is shown on screen. */
-export async function login(page: Page, email: string) {
-  await page.context().clearCookies();
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send me a code" }).click();
-  await expect(page).toHaveURL(/\/login\/verify/);
-  const code = (await page.getByTestId("demo-code").textContent())!.trim();
-  await page.getByLabel("6-digit code").fill(code);
-  await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+/** WCAG 2.2 AA check of the whole page. Fails with a readable list of problems. */
+export async function expectAccessible(page: Page) {
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const problems = result.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => `${n.target.join(" ")} ${n.html.slice(0, 160)}`).slice(0, 3).join(" | ")})`);
+  expect(problems).toEqual([]);
+}
+
+/** Wait until loading skeletons are gone and count-up numbers have settled. */
+export async function settle(page: Page) {
+  await expect(page.locator('[role="status"]:has(.animate-shimmer)')).toHaveCount(0);
+  await page.waitForTimeout(1200);
 }

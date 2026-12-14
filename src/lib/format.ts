@@ -22,3 +22,15 @@ export function academicYear(d: Date): { label: string; startsOn: string; endsOn
     endsOn: `${startYear + 1}-03-31`,
   };
 }
+
+/** Money from paise: 12345 → "₹123.45"; whole rupees drop the decimals. */
+export function formatRupees(paise: number): string {
+  const r = paise / 100;
+  return "₹" + new Intl.NumberFormat("en-IN", { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(r);
+}
+
+/** 24-hour time in India: "17:05". */
+export function formatTime(value: Date | string): string {
+  const d = typeof value === "string" ? new Date(value) : value;
+  return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+}

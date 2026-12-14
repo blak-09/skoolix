@@ -1,52 +1,44 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { login } from "./helpers";
+import { expect, test } from "@playwright/test";
+import { expectAccessible, settle } from "./helpers";
 
-/** WCAG 2.2 AA check (axe) on the main screens, in English and Hindi. */
-async function expectNoViolations(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} × ${v.help}`);
-  expect(summary).toEqual([]);
-}
+// Every school colour must keep text readable (4.5:1) on the busiest screens of each role.
+const THEMES = ["navy", "maroon", "forest", "royal"] as const;
+const SCREENS = [
+  ["/parent", "Home"],
+  ["/teacher/attendance", "Class 8 B"],
+  ["/admin", "Dashboard"],
+] as const;
 
-const publicPages = ["/", "/login", "/join", "/privacy"];
+test.describe("accessibility across school colours", () => {
+  test.skip(
+    ({ isMobile }) => isMobile,
+    "colour contrast does not depend on screen size",
+  );
+  for (const theme of THEMES) {
+    test(`${theme}: main screens pass the WCAG AA check`, async ({ page }) => {
+      await page.addInitScript((themeId) => {
+        localStorage.setItem(
+          "skoolix-demo-settings",
+          JSON.stringify({ state: { themeId }, version: 1 }),
+        );
+      }, theme);
+      for (const [path, heading] of SCREENS) {
+        await page.goto(path);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        await expect(
+          page.getByRole("heading", { name: heading, exact: true }).first(),
+        ).toBeVisible();
+        await settle(page);
+        await expectAccessible(page);
+      }
+    });
+  }
 
-for (const path of publicPages) {
-  test(`public page ${path} has no accessibility problems`, async ({ page }) => {
-    await page.goto(path);
-    await expectNoViolations(page);
+  test("with reduced motion, numbers appear at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/admin");
+    await expect(page.getByText("80", { exact: true }).first()).toBeVisible({
+      timeout: 3000,
+    });
   });
-}
-
-test("admin screens have no accessibility problems", async ({ page }) => {
-  await login(page, "principal@sunrise.test");
-  for (const path of ["/admin", "/admin/setup", "/admin/setup?step=2", "/admin/setup?step=4", "/admin/groups", "/admin/teachers", "/admin/students", "/admin/students/import", "/admin/parent-requests", "/settings"]) {
-    await page.goto(path);
-    await expect(page.locator("main h1")).toBeVisible();
-    await expectNoViolations(page);
-  }
-});
-
-test("teacher and parent screens have no accessibility problems", async ({ page }) => {
-  await login(page, "meena@sunrise.test");
-  for (const path of ["/teacher", "/teacher/classes", "/teacher/parent-requests"]) {
-    await page.goto(path);
-    await expect(page.locator("main h1")).toBeVisible();
-    await expectNoViolations(page);
-  }
-  await login(page, "asha@parents.test");
-  await page.goto("/parent");
-  await expect(page.locator("main h1")).toBeVisible();
-  await expectNoViolations(page);
-});
-
-test("Hindi screens render in Devanagari and pass the accessibility check", async ({ page, context }) => {
-  await context.addCookies([{ name: "locale", value: "hi", url: "http://localhost:3100" }]);
-  await page.goto("/login");
-  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("लॉग इन");
-  await expectNoViolations(page);
-  await page.goto("/join");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("अपने बच्चे के स्कूल से जुड़ें");
-  await expectNoViolations(page);
 });

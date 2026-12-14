@@ -1,0 +1,8 @@
+/* Storybook has no next/font, so it uses local system fallbacks with the same variable names. */
+:root {
+  --font-inter: "Inter", system-ui, sans-serif;
+  --font-grotesk: "Space Grotesk", system-ui, sans-serif;
+  --font-caveat: "Caveat", "Segoe Print", cursive;
+  --font-hand-deva: "Kalam", "Nirmala UI", cursive;
+  --font-deva: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}

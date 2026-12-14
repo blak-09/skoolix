@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Skoolix app icon: a checked answer sheet on navy. Drawn from shapes only (no fonts), so it renders the same everywhere. -->
+  <rect width="512" height="512" rx="112" fill="#14213D"/>
+  <g transform="rotate(-6 256 256)">
+    <rect x="132" y="96" width="248" height="320" rx="28" fill="#FBFBF8"/>
+    <rect x="132" y="96" width="248" height="56" rx="28" fill="#15707A"/>
+    <rect x="132" y="124" width="248" height="28" fill="#15707A"/>
+    <path d="M172 206h132M172 256h108M172 306h84" stroke="#C2DADC" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <path d="M250 330l52 52 104-120" fill="none" stroke="#F28C28" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,6 +1,6 @@
 // Applies every migration plus demo data to a fresh in-memory Postgres.
-import { createPgliteDb } from "../src/lib/db/pglite";
-import { migrate } from "../src/lib/db/migrate";
+import { createPgliteDb } from "../src/server/db/pglite";
+import { migrate } from "../src/server/db/migrate";
 
 const db = createPgliteDb();
 const t0 = Date.now();

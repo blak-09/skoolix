@@ -1,0 +1,987 @@
+{
+  "mkt": {
+    "tags": {
+      "placeholder": "Placeholder",
+      "sample": "Sample data",
+      "draft": "Draft for legal review"
+    },
+    "nav": {
+      "label": "Main",
+      "product": "How it works",
+      "schools": "For schools",
+      "coaching": "For coaching centres",
+      "security": "Security",
+      "pricing": "Pricing",
+      "about": "About",
+      "contact": "Contact",
+      "signIn": "Sign in",
+      "demo": "Request a demo",
+      "menu": "Menu",
+      "close": "Close menu",
+      "home": "Skoolix AI home",
+      "language": "Language"
+    },
+    "footer": {
+      "tagline": "Homework and tests checked with AI help. Teachers stay in charge. Parents stay informed.",
+      "product": "Product",
+      "company": "Company",
+      "legal": "Legal",
+      "contact": "Contact",
+      "city": "New Delhi, India",
+      "contactNote": "Email and phone will be added before launch.",
+      "demoLink": "Book a 20-minute demo",
+      "privacy": "Privacy policy",
+      "terms": "Terms of use",
+      "rights": "© {year} Skoolix AI. All rights reserved.",
+      "noTrackers": "This website uses no advertising or tracking scripts."
+    },
+    "home": {
+      "metaTitle": "Skoolix AI: homework checked with AI help, for Indian schools",
+      "metaDescription": "Students write on paper and upload a photo. AI checks it, the teacher sees only what needs a look, and parents stay informed. For schools and coaching centres.",
+      "hero": {
+        "eyebrow": "For schools and coaching centres in India",
+        "title": "Teachers get their time back. Parents stay informed.",
+        "lead": "Students do the work on paper and upload a photo. AI checks it and gives feedback. Teachers look only at what needs them, and parents always know where their child stands.",
+        "ctaDemo": "Request a demo",
+        "ctaSee": "See it check homework",
+        "note": "Teachers approve every test mark. AI never has the last word.",
+        "phoneTitle": "Aarav · Maths homework",
+        "phoneResult": "Homework checked, 4 / 5",
+        "phoneSub": "Checked with AI help",
+        "phoneFeedback": "Q3: you added instead of subtracting. Try it once more.",
+        "queueTitle": "Needs your look",
+        "queueItem1": "Diya · handwriting hard to read",
+        "queueItem2": "Kabir · AI not sure, 71%",
+        "queueItem3": "Riya · please look: similar to another copy",
+        "sheetAlt": "A handwritten Class 8 maths sheet with red ticks and crosses"
+      },
+      "trust": {
+        "title": "Built for the places where children learn after the bell too",
+        "items": [
+          "Private schools",
+          "Coaching centres",
+          "Tuition centres"
+        ],
+        "note": "Our first pilot partners are being chosen now. Their logos will appear here with their permission."
+      },
+      "problem": {
+        "eyebrow": "The problem",
+        "title": "Checking copies eats the teaching day.",
+        "lead": "A teacher with five sections can face hundreds of notebooks a week. The checking happens at night, feedback comes late, and parents hear about missed homework only at the PTM.",
+        "stats": [
+          {
+            "value": "2–3 hrs",
+            "label": "a teacher spends checking copies on a typical day"
+          },
+          {
+            "value": "200+",
+            "label": "notebooks a week for one subject teacher"
+          },
+          {
+            "value": "1 in 4",
+            "label": "parents learn about missed homework only at the PTM"
+          }
+        ],
+        "statsNote": "These figures are placeholders. We will replace them with numbers from our Delhi pilots.",
+        "flowTitle": "How a notebook becomes feedback",
+        "flow": [
+          {
+            "title": "Notebook",
+            "text": "The student writes on paper, as always."
+          },
+          {
+            "title": "Photo",
+            "text": "One clear photo per page, from any phone."
+          },
+          {
+            "title": "AI checks",
+            "text": "Reads the handwriting and compares it with the answer key."
+          },
+          {
+            "title": "Teacher looks at exceptions",
+            "text": "Only unclear or unsure copies reach the teacher."
+          },
+          {
+            "title": "Parent informed",
+            "text": "A short, calm update. No surprises at the PTM."
+          }
+        ]
+      },
+      "modes": {
+        "eyebrow": "Two kinds of checking",
+        "title": "Homework and tests follow different rules. On purpose.",
+        "lead": "Daily homework is practice, so speed matters. Tests decide marks, so a teacher decides.",
+        "homework": {
+          "label": "Daily homework",
+          "title": "AI checks, the teacher sees exceptions",
+          "points": [
+            "AI checks Maths and Science homework within minutes.",
+            "The student gets short feedback on each question.",
+            "Anything unclear or unsure goes to the teacher, not to the parent.",
+            "If homework is not submitted, the parent gets one calm reminder."
+          ],
+          "badge": "Checked with AI help"
+        },
+        "tests": {
+          "label": "Tests",
+          "title": "AI suggests, the teacher approves",
+          "points": [
+            "AI suggests marks for each question and explains why.",
+            "The teacher changes any mark with a tap and approves.",
+            "Parents see marks and the checked copy only after approval.",
+            "AI marks and final marks are both saved for review."
+          ],
+          "badge": "Approved by teacher"
+        }
+      },
+      "demo": {
+        "eyebrow": "Live demo",
+        "title": "Watch a Class 8 maths sheet get checked",
+        "lead": "A staged walkthrough on sample data. Nothing is uploaded; it runs in your browser.",
+        "play": "Play",
+        "pause": "Pause",
+        "restart": "Start again",
+        "stepOf": "Step {n} of {total}",
+        "steps": [
+          {
+            "title": "Photo of the page",
+            "text": "The student photographs the notebook. A quick check makes sure it is sharp and complete."
+          },
+          {
+            "title": "Reading the handwriting",
+            "text": "AI reads each answer and notes how sure it is."
+          },
+          {
+            "title": "Answer key and rubric",
+            "text": "Each answer is compared with the teacher's key and marking rules."
+          },
+          {
+            "title": "Marks for each question",
+            "text": "Ticks, crosses and a short note where marks were lost."
+          },
+          {
+            "title": "Teacher approves",
+            "text": "The teacher checks the suggestion, changes a mark if needed, and approves."
+          }
+        ],
+        "quality": "Photo is clear · 1 page · ready",
+        "reading": "Reading",
+        "read": "Read as",
+        "sure": "{pct}% sure",
+        "key": "Answer key",
+        "rubric": "Full marks for the right final answer. Method marks where shown.",
+        "resultTitle": "Result",
+        "resultPending": "Waiting for the teacher",
+        "resultApproved": "Approved by Ms. Meena · parent notified",
+        "approve": "Approve",
+        "total": "Total",
+        "sampleNote": "Sample sheet written for this demo. No real student's work."
+      },
+      "hand": {
+        "eyebrow": "Handwriting and languages",
+        "title": "Real notebooks are messy. We plan for that.",
+        "lead": "Neat, joined-up, rushed, equations, and Hindi. Every result carries a confidence score. When the AI is not sure, the copy goes to the teacher instead of guessing.",
+        "note": "Confidence scores shown here are examples."
+      },
+      "parents": {
+        "eyebrow": "For parents",
+        "title": "Everything about their child, on the phone they already use",
+        "lead": "Attendance, homework done or missing, marks, the checked copy, remarks and meetings. In English or Hindi.",
+        "points": [
+          "Attendance and late arrivals, the same day",
+          "Homework status with feedback",
+          "Marks with the teacher-checked copy",
+          "Remarks, sports and meeting requests"
+        ],
+        "alertTitle": "How a not-done alert reads",
+        "alertText": "Aarav's Maths homework “Fractions practice” was not submitted today. A quick photo tonight is fine.",
+        "alertNote": "One calm message. No repeats, no shaming, and quiet hours at night.",
+        "phone": {
+          "child": "Aarav · Class 8 B",
+          "attendance": "Attendance",
+          "attendanceValue": "94%",
+          "homework": "Homework",
+          "homeworkValue": "1 to do",
+          "marks": "Unit test 2",
+          "marksValue": "17 / 20",
+          "copy": "See the checked copy",
+          "remark": "Ms. Meena: Helped a classmate with fractions today."
+        }
+      },
+      "teachers": {
+        "eyebrow": "For teachers",
+        "title": "Fewer copies tonight. Every decision still yours.",
+        "lead": "Built for a cheap Android phone and a busy day. Most daily tasks take a few taps.",
+        "features": [
+          {
+            "title": "Exceptions queue",
+            "text": "Only the copies that need a human: unclear, unsure, or flagged."
+          },
+          {
+            "title": "One-tap attendance",
+            "text": "Everyone is present by default. Tap the absent ones and save once."
+          },
+          {
+            "title": "Bulk photo upload",
+            "text": "Photograph a stack of copies. Pages are split and matched to students."
+          },
+          {
+            "title": "Review with + and −",
+            "text": "See the AI's reason for each mark. Change it, then approve."
+          }
+        ],
+        "reviewTitle": "Unit test 3 · Diya Kapoor",
+        "reviewQ": "Q3",
+        "reviewReason": "AI: method right, unit missing",
+        "reviewApprove": "Approve and notify parent"
+      },
+      "admins": {
+        "eyebrow": "For principals and centre owners",
+        "title": "Run it your way, in your colours",
+        "lead": "Set up in an afternoon. See what is happening without asking anyone.",
+        "features": [
+          {
+            "title": "Parent approvals",
+            "text": "Parents join with a code and the admission number. You or the class teacher approve."
+          },
+          {
+            "title": "CSV import",
+            "text": "Bring students in from a spreadsheet. Every row is checked before anything is saved."
+          },
+          {
+            "title": "Your branding",
+            "text": "Your logo and colour across the whole portal and app."
+          },
+          {
+            "title": "Reports",
+            "text": "Parents joined, homework completion by class, attendance trends."
+          },
+          {
+            "title": "AI usage and cost",
+            "text": "Every check is counted against a monthly limit you set."
+          },
+          {
+            "title": "Audit log",
+            "text": "Every mark change, approval and role change is recorded and cannot be edited."
+          }
+        ]
+      },
+      "orgs": {
+        "eyebrow": "Schools and coaching centres",
+        "title": "Sections or batches. Same product.",
+        "school": {
+          "title": "Schools",
+          "text": "Students sit in classes and sections, like 8 B. Class teachers approve parents and see their section at a glance.",
+          "example": [
+            "6 A",
+            "7 B",
+            "8 B",
+            "9 A",
+            "10 C"
+          ],
+          "link": "Skoolix for schools"
+        },
+        "coaching": {
+          "title": "Coaching and tuition centres",
+          "text": "Students join batches by subject and timing, like “Class 10 Maths · Evening”. Weekly tests and parent updates work the same way.",
+          "example": [
+            "Class 10 Maths · Evening",
+            "Class 9 Science · Morning",
+            "Class 8 Maths · Weekend"
+          ],
+          "link": "Skoolix for coaching centres"
+        }
+      },
+      "analytics": {
+        "eyebrow": "Reports",
+        "title": "See where a class is stuck, before the exam",
+        "lead": "Simple charts a principal or teacher can read in ten seconds.",
+        "completion": "Homework completion this week",
+        "weakness": "Topics with the most mistakes · Class 8",
+        "performance": "Class average in the last unit test",
+        "topics": [
+          "Fractions",
+          "Linear equations",
+          "Squares and roots",
+          "Percentages"
+        ],
+        "days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "classes": [
+          "8 A",
+          "8 B",
+          "9 A",
+          "9 B"
+        ]
+      },
+      "phone": {
+        "eyebrow": "Phone app",
+        "title": "Install it from the browser. No app store needed.",
+        "lead": "Skoolix works as an app on Android and iPhone. Open the school's link, tap “Add to home screen”, and it opens like any other app, even on a slow connection.",
+        "screens": [
+          {
+            "title": "Scan and upload",
+            "text": "The camera guides the photo and checks it is clear."
+          },
+          {
+            "title": "Homework status",
+            "text": "To do, submitted, checked, with feedback."
+          },
+          {
+            "title": "Alerts",
+            "text": "Calm updates in English or Hindi."
+          }
+        ],
+        "scanHint": "Keep the whole page inside the frame",
+        "note": "Play Store and App Store versions may come later."
+      },
+      "how": {
+        "eyebrow": "How it works",
+        "title": "Up and running in four steps",
+        "steps": [
+          {
+            "title": "Set up and import",
+            "text": "Add your classes or batches, import students from a spreadsheet, invite teachers."
+          },
+          {
+            "title": "Teachers post work",
+            "text": "Homework or a test, with an answer key. Choose AI check or teacher only."
+          },
+          {
+            "title": "Students upload",
+            "text": "From a parent's phone, a scan corner at school, or the teacher's bulk upload."
+          },
+          {
+            "title": "AI checks, parents see",
+            "text": "Feedback for the student, exceptions for the teacher, updates for the parent."
+          }
+        ],
+        "link": "See the full walkthrough"
+      },
+      "security": {
+        "eyebrow": "Security and privacy",
+        "title": "Children's data, handled like it matters",
+        "cards": [
+          {
+            "title": "AI only suggests",
+            "text": "Teachers decide every test mark. AI results and teacher decisions are stored separately."
+          },
+          {
+            "title": "Each school is separate",
+            "text": "One school can never see another school's data. This is enforced inside the database."
+          },
+          {
+            "title": "Files stay private",
+            "text": "Copies are stored privately and opened only through short-lived links, after a permission check."
+          },
+          {
+            "title": "Every change is logged",
+            "text": "Marks, approvals, overrides and role changes go into a log that cannot be edited."
+          }
+        ],
+        "consent": "A parent or guardian gives consent before joining, after reading a plain privacy notice. We collect only what a screen needs: no student photos, home addresses, religion, caste or Aadhaar.",
+        "link": "Read how we protect data"
+      },
+      "impact": {
+        "eyebrow": "Impact",
+        "title": "What we expect to change",
+        "items": [
+          {
+            "value": "60%",
+            "label": "less time spent checking daily homework"
+          },
+          {
+            "value": "90%",
+            "label": "homework seen by a parent the same day"
+          },
+          {
+            "value": "2×",
+            "label": "more feedback reaching students each week"
+          },
+          {
+            "value": "0",
+            "label": "test marks shown to parents without teacher approval"
+          }
+        ],
+        "note": "Placeholder figures. We will publish real numbers after our pilots, and show how we measured them."
+      },
+      "testimonials": {
+        "eyebrow": "From schools",
+        "title": "What principals and teachers say",
+        "note": "These are placeholder quotes to show the layout. Real quotes will be added after pilots, with permission.",
+        "items": [
+          {
+            "quote": "A real quote from a principal will appear here after the pilot.",
+            "who": "Principal, private school",
+            "where": "Delhi"
+          },
+          {
+            "quote": "A real quote from a maths teacher will appear here after the pilot.",
+            "who": "Maths teacher, Class 8",
+            "where": "Delhi"
+          },
+          {
+            "quote": "A real quote from a coaching centre owner will appear here after the pilot.",
+            "who": "Coaching centre owner",
+            "where": "Delhi"
+          }
+        ]
+      },
+      "faq": {
+        "eyebrow": "Questions",
+        "title": "Honest answers",
+        "items": [
+          {
+            "q": "How accurate is the AI?",
+            "a": "Before we switch on automatic checking for a subject, we test it on at least 300 copies already checked by teachers. Auto mode is turned on only if it agrees with teachers at least 90% of the time, and you can see the report."
+          },
+          {
+            "q": "Can it read children's handwriting?",
+            "a": "Mostly, yes, including rushed handwriting and equations. When it cannot read something clearly, it says so and sends the copy to the teacher. It does not guess."
+          },
+          {
+            "q": "Does it work in Hindi?",
+            "a": "The whole app and all parent messages are available in English and Hindi. Checking of Hindi-medium answers will be enabled subject by subject, after the same accuracy test."
+          },
+          {
+            "q": "What happens when the AI is unsure?",
+            "a": "Every result has a confidence score. Below the threshold your school sets, the copy goes to the teacher's queue and nothing reaches the parent until the teacher has looked."
+          },
+          {
+            "q": "Who sees what?",
+            "a": "Parents see only their own child, after the school approves them. Teachers see only their own classes. Test marks reach parents only after a teacher approves them."
+          },
+          {
+            "q": "What does it cost?",
+            "a": "Pricing is per student, per year, agreed with each school or centre. There is a monthly limit on AI checks, so costs never surprise you. Talk to us for a quote."
+          },
+          {
+            "q": "Is our data safe?",
+            "a": "Each school's data is kept separate inside the database, files are private, and every important change is logged. We never sell data or show advertising. Read our Security page for details."
+          },
+          {
+            "q": "How do we start?",
+            "a": "Book a demo. We set up a pilot with one or two classes, import your students, and train teachers in a single session."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Give your teachers their evenings back",
+        "lead": "See Skoolix with your own classes in a 20-minute demo. In English or Hindi, at your school or online.",
+        "button": "Request a demo",
+        "secondary": "Talk about pricing"
+      }
+    },
+    "product": {
+      "metaTitle": "How it works",
+      "metaDescription": "From a photo of a notebook to feedback for the student, exceptions for the teacher and a calm update for parents.",
+      "eyebrow": "How it works",
+      "title": "From a notebook photo to feedback, with the teacher in control",
+      "lead": "Skoolix checks homework and suggests test marks with AI. Here is exactly what happens at each step, and where a teacher stays in charge.",
+      "homeworkTitle": "Daily homework, step by step",
+      "homeworkSteps": [
+        {
+          "title": "Quality check first",
+          "text": "Each photo is checked for blur, darkness, cropping and the right number of pages. A bad photo is rejected straight away, so the student can retake it. This costs nothing."
+        },
+        {
+          "title": "Read the handwriting",
+          "text": "The AI reads each answer. Text inside a student's copy is treated only as an answer, never as an instruction."
+        },
+        {
+          "title": "Compare with the key",
+          "text": "Each answer is compared with the teacher's answer key or marking rules, question by question."
+        },
+        {
+          "title": "Score how sure it is",
+          "text": "The result gets a confidence score and a completeness score: how many questions were attempted."
+        },
+        {
+          "title": "Decide where it goes",
+          "text": "Confident and complete: feedback goes to the student and the parent sees “checked with AI help”. Otherwise it waits for the teacher."
+        }
+      ],
+      "testsTitle": "Tests, with approval",
+      "testsSteps": [
+        {
+          "title": "Set up the test",
+          "text": "Question paper, answer key, and marks for each question."
+        },
+        {
+          "title": "Add copies in bulk",
+          "text": "Photograph the whole stack. Pages are matched to students."
+        },
+        {
+          "title": "AI suggests marks",
+          "text": "Each question gets a suggested mark and a short reason. Unsure ones are badged “please check”."
+        },
+        {
+          "title": "Teacher reviews and approves",
+          "text": "Change any mark with + and −, or approve all confident copies at once."
+        },
+        {
+          "title": "Parents see the result",
+          "text": "Only after approval: marks, the checked copy and the teacher's comment."
+        }
+      ],
+      "controlTitle": "What the teacher can always do",
+      "control": [
+        "Change any AI result and edit the feedback",
+        "Excuse homework for a sick child, which cancels the alert",
+        "Reopen an approved test and correct it (this is logged)",
+        "Choose teacher-only checking for any assignment"
+      ],
+      "subjectsTitle": "Which subjects?",
+      "subjectsText": "We start with Maths and Science short answers for automatic homework checking. English writing and long answers stay teacher-checked until they pass the same accuracy test.",
+      "alertsTitle": "Alerts that respect families",
+      "alerts": [
+        "A reminder before the deadline only if nothing is submitted",
+        "At most one “not done” alert per homework, and a weekly limit",
+        "Quiet hours at night: messages wait until morning",
+        "If a teacher excuses the homework, a short correction is sent"
+      ]
+    },
+    "schools": {
+      "metaTitle": "For schools",
+      "metaDescription": "Skoolix for private schools, classes 6 to 12: AI-checked homework, teacher-approved tests, attendance and parent updates in English and Hindi.",
+      "eyebrow": "For schools · Classes 6 to 12",
+      "title": "A calmer school day for teachers, and fewer surprises for parents",
+      "lead": "Skoolix brings homework checking, tests, attendance and parent updates into one place, in your school's name and colours.",
+      "painTitle": "What we hear from schools",
+      "pains": [
+        {
+          "title": "Copies pile up",
+          "text": "Teachers carry notebooks home and feedback reaches children days later."
+        },
+        {
+          "title": "Parents feel left out",
+          "text": "They find out about missed homework or low marks only at the PTM."
+        },
+        {
+          "title": "WhatsApp groups get noisy",
+          "text": "Important updates get lost between forwards and good-morning messages."
+        }
+      ],
+      "featuresTitle": "What your school gets",
+      "features": [
+        {
+          "title": "Sections and class teachers",
+          "text": "Students in classes and sections. Class teachers approve parents for their section."
+        },
+        {
+          "title": "Attendance in a few taps",
+          "text": "Absent and late children trigger a calm parent alert."
+        },
+        {
+          "title": "Homework and tests",
+          "text": "AI checks homework; teachers approve every test mark."
+        },
+        {
+          "title": "Remarks, sports and meetings",
+          "text": "Positive notes, attention notes, achievements and meeting requests."
+        },
+        {
+          "title": "Your branding",
+          "text": "A school-branded website and app for parents."
+        },
+        {
+          "title": "Reports for the principal",
+          "text": "Parents joined, homework completion, AI usage and cost."
+        }
+      ],
+      "startTitle": "How a school starts",
+      "start": [
+        {
+          "title": "Demo",
+          "text": "20 minutes, at your school or online."
+        },
+        {
+          "title": "Pilot",
+          "text": "One or two sections, for a few weeks."
+        },
+        {
+          "title": "Training",
+          "text": "One session for teachers. Parents join with a code."
+        },
+        {
+          "title": "Review",
+          "text": "We look at the results together and decide next steps."
+        }
+      ]
+    },
+    "coaching": {
+      "metaTitle": "For coaching centres",
+      "metaDescription": "Skoolix for coaching and tuition centres: batches, weekly tests checked with AI help, and parent updates that keep families coming back.",
+      "eyebrow": "For coaching and tuition centres",
+      "title": "Weekly tests checked faster. Parents who see the progress.",
+      "lead": "Your batches, your timings, your brand. Skoolix checks practice work, suggests test marks for your tutors to approve, and keeps parents informed.",
+      "featuresTitle": "Made for how centres work",
+      "features": [
+        {
+          "title": "Batches, not sections",
+          "text": "Group students by subject and timing. One student can be in several batches."
+        },
+        {
+          "title": "Weekly tests",
+          "text": "AI suggests marks; your tutor approves in minutes instead of hours."
+        },
+        {
+          "title": "Practice sheets",
+          "text": "Daily practice checked with AI help, with feedback on every question."
+        },
+        {
+          "title": "Progress parents can see",
+          "text": "Marks over time and the checked copy. Fewer “how is my child doing?” calls."
+        },
+        {
+          "title": "Your brand",
+          "text": "Your centre's name, logo and colour across the website and app."
+        },
+        {
+          "title": "Costs under control",
+          "text": "A monthly limit on AI checks. When it is reached, work goes to the tutor instead of failing."
+        }
+      ],
+      "quoteTitle": "Why parents stay",
+      "quoteText": "When parents can see the checked test and the progress over weeks, they understand what their fees pay for."
+    },
+    "securityPage": {
+      "metaTitle": "Security and privacy",
+      "metaDescription": "How Skoolix protects children's data: teacher approval, separate data for each school, private files, an audit log, and parent consent.",
+      "eyebrow": "Security and privacy",
+      "title": "Children's data deserves more care, not less",
+      "lead": "These are the rules Skoolix is built on. Some of them will be confirmed by our lawyers before launch; we mark those clearly.",
+      "principlesTitle": "Our rules",
+      "principles": [
+        {
+          "title": "Teachers decide marks",
+          "text": "AI only suggests test marks. A final mark exists only after a teacher approves it. Parents never see unapproved marks or AI output for tests."
+        },
+        {
+          "title": "Each school's data is separate",
+          "text": "Every record carries its school. The database itself blocks anyone from one school reading another school's data."
+        },
+        {
+          "title": "Parents see only their own child",
+          "text": "A parent sees a child only after the school approves the link."
+        },
+        {
+          "title": "Files are private",
+          "text": "Copies and uploads are never public. They open through short-lived links, after a permission check."
+        },
+        {
+          "title": "Everything important is logged",
+          "text": "Marks, attendance, approvals, overrides, role changes, data exports and deletions are recorded in a log that cannot be edited."
+        },
+        {
+          "title": "AI output is checked",
+          "text": "Text inside a student's copy is never treated as an instruction. Every AI result must pass a strict format check before it is saved."
+        }
+      ],
+      "dataTitle": "What we collect, and what we don't",
+      "collect": [
+        "Student name, class or batch, roll and admission number",
+        "Parent name and phone number",
+        "Attendance, homework, marks, remarks and checked copies"
+      ],
+      "notCollect": [
+        "No student photos",
+        "No home addresses",
+        "No religion, caste or Aadhaar",
+        "No advertising and no tracking scripts"
+      ],
+      "consentTitle": "Consent and control",
+      "consent": "Because students are under 18, a parent or guardian gives consent after reading a plain privacy notice. We record the notice version and the time. Parents can ask for a copy of their data or withdraw consent from Settings.",
+      "roleTitle": "Who is responsible",
+      "role": "Under India's Digital Personal Data Protection law, the school or centre decides how its data is used, and Skoolix processes it for them under a data processing agreement.",
+      "legalNote": "Our privacy notice, data processing agreement and consent flow are being reviewed by a lawyer before launch.",
+      "retentionTitle": "How long we keep things",
+      "retention": "Homework photos are deleted after a set period (90 days by default). Test copies are kept for the academic year plus one. Schools can change these within the law.",
+      "reportTitle": "Found a problem?",
+      "report": "If you think you have found a security issue, please tell us through the contact form. We will reply quickly and credit you if you wish."
+    },
+    "pricing": {
+      "metaTitle": "Pricing",
+      "metaDescription": "Simple per-student pricing for schools and coaching centres. Talk to us for a quote and a pilot.",
+      "eyebrow": "Pricing",
+      "title": "One simple price per student, per year",
+      "lead": "We are agreeing prices with our first schools and centres now. Tell us about yours and we will send a clear quote.",
+      "includesTitle": "Every plan includes",
+      "includes": [
+        "Website and phone app in your school's name and colours",
+        "Attendance, remarks, sports, meetings and parent updates",
+        "AI checking of homework, with a monthly limit you choose",
+        "Tests with teacher approval",
+        "English and Hindi",
+        "Setup help and teacher training"
+      ],
+      "howTitle": "How the price works",
+      "how": [
+        {
+          "title": "Per student, per year",
+          "text": "You pay for the students on the platform. Teachers and parents are free."
+        },
+        {
+          "title": "AI checks have a monthly limit",
+          "text": "You choose a limit. If it is reached, work goes to teachers instead of failing, and you are told early."
+        },
+        {
+          "title": "WhatsApp and SMS are extra",
+          "text": "In-app and email alerts are free. WhatsApp and SMS cost a small amount per message, passed on at cost."
+        }
+      ],
+      "pilotTitle": "Start with a pilot",
+      "pilot": "Try Skoolix with one or two classes before you decide. We will agree the terms of the pilot with you in writing.",
+      "formTitle": "Ask for a quote"
+    },
+    "about": {
+      "metaTitle": "About",
+      "metaDescription": "Why we are building Skoolix AI: to give teachers their time back and keep parents informed, starting with schools in Delhi.",
+      "eyebrow": "About Skoolix AI",
+      "title": "We think teachers should teach, not spend their evenings ticking copies",
+      "lead": "Skoolix AI is built in India for budget private schools and coaching centres: the places that teach most of our children, with the least help.",
+      "storyTitle": "Why we started",
+      "story": [
+        "In many schools a teacher handles five or six sections. Every notebook is checked by hand, usually at night. Feedback comes late, and parents learn about problems at the PTM.",
+        "Paper is not the problem. Children learn well by writing. What is missing is a quick way to turn that paper into feedback, and to keep families in the loop without another noisy group chat.",
+        "So we keep the notebook, add a phone camera and careful AI, and leave every important decision with the teacher."
+      ],
+      "valuesTitle": "What we believe",
+      "values": [
+        {
+          "title": "Teachers stay in charge",
+          "text": "AI does the first pass. People make the decisions."
+        },
+        {
+          "title": "Plain and calm",
+          "text": "Short sentences, in English or Hindi. Alerts that never shame a child."
+        },
+        {
+          "title": "Careful with children's data",
+          "text": "Collect little, protect it well, delete it on time."
+        },
+        {
+          "title": "Honest numbers",
+          "text": "We publish accuracy and impact only after we have measured them."
+        }
+      ],
+      "whereTitle": "Where we are",
+      "where": "We are starting with schools and coaching centres in Delhi, and we meet every early partner in person."
+    },
+    "contact": {
+      "metaTitle": "Request a demo",
+      "metaDescription": "Book a 20-minute demo of Skoolix AI for your school or coaching centre, in English or Hindi.",
+      "eyebrow": "Request a demo",
+      "title": "See Skoolix with your own classes",
+      "lead": "Tell us a little about your school or centre. We will call you to fix a time for a 20-minute demo, in person in Delhi or online.",
+      "expectTitle": "What happens next",
+      "expect": [
+        "We call you within two working days",
+        "A 20-minute demo with sample data from a school like yours",
+        "If it fits, we plan a small pilot together"
+      ],
+      "privacyNote": "We use these details only to contact you about Skoolix. We do not share them."
+    },
+    "form": {
+      "name": "Your name",
+      "role": "Your role",
+      "roles": {
+        "principal": "Principal",
+        "owner": "Owner or director",
+        "teacher": "Teacher",
+        "admin": "Administration",
+        "other": "Other"
+      },
+      "org": "School or centre name",
+      "orgType": "Type",
+      "orgTypes": {
+        "school": "School",
+        "coaching": "Coaching or tuition centre"
+      },
+      "city": "City",
+      "phone": "Mobile number",
+      "phoneHint": "10 digits. We will call or message you here.",
+      "email": "Email (optional)",
+      "students": "Number of students",
+      "studentsOptions": {
+        "lt200": "Under 200",
+        "200to500": "200 to 500",
+        "500to1000": "500 to 1,000",
+        "gt1000": "More than 1,000"
+      },
+      "language": "Demo language",
+      "languages": {
+        "en": "English",
+        "hi": "Hindi"
+      },
+      "message": "Anything we should know? (optional)",
+      "consent": "Skoolix may contact me about this request.",
+      "submit": "Request a demo",
+      "submitQuote": "Ask for a quote",
+      "sending": "Sending…",
+      "choose": "Choose…",
+      "required": "Required",
+      "errors": {
+        "name": "Please write your name.",
+        "role": "Please choose your role.",
+        "org": "Please write the name of your school or centre.",
+        "orgType": "Please choose school or coaching centre.",
+        "city": "Please write your city.",
+        "phone": "Please enter a 10-digit mobile number.",
+        "email": "This email does not look right.",
+        "students": "Please choose a range.",
+        "consent": "Please tick this box so we can contact you.",
+        "server": "Something went wrong. Please try again."
+      },
+      "successTitle": "Thank you, {name}",
+      "successBody": "We have your request. We will call you within two working days to fix a time.",
+      "successDemoNote": "This is a preview: nothing was sent yet.",
+      "again": "Send another request"
+    },
+    "legal": {
+      "updated": "Last updated: {date}",
+      "draftNotice": "This is a draft written in plain language for legal review. It is not yet in force.",
+      "toc": "On this page"
+    },
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "metaDescription": "How Skoolix AI collects, uses and protects personal data, especially children's data.",
+      "title": "Privacy policy",
+      "sections": [
+        {
+          "title": "Who we are",
+          "body": [
+            "Skoolix AI provides a platform that schools and coaching centres (“organisations”) use to check homework and tests and to communicate with parents.",
+            "For the data of students and parents, the organisation decides how it is used. Skoolix processes that data on the organisation's behalf, under a written agreement."
+          ]
+        },
+        {
+          "title": "What we collect",
+          "body": [
+            "Students: name, class or batch, roll and admission number, attendance, homework, test copies, marks, remarks and sports entries.",
+            "Parents and guardians: name, mobile number, optional email, the link to their child, and their consent record.",
+            "Staff: name, contact details and role.",
+            "Website visitors who request a demo: the details they type into the form.",
+            "We do not collect student photographs, home addresses, religion, caste or Aadhaar numbers."
+          ]
+        },
+        {
+          "title": "How we use it",
+          "body": [
+            "To run the service the organisation has chosen: showing attendance, homework, marks and remarks to the right people; checking work with AI help; and sending alerts.",
+            "We do not use children's data for advertising or for profiling beyond education. We do not sell personal data."
+          ]
+        },
+        {
+          "title": "Children and consent",
+          "body": [
+            "Students are under 18. A parent or guardian gives consent before joining, after reading the privacy notice. We store the version of the notice and the time of consent.",
+            "A parent can withdraw consent at any time from Settings."
+          ]
+        },
+        {
+          "title": "AI checking",
+          "body": [
+            "Photos of students' work are sent to an AI service to read and check the answers. Test marks are only suggestions until a teacher approves them.",
+            "The AI service may only use the images to give us a result, not to train its own models, under our agreement with it."
+          ]
+        },
+        {
+          "title": "Who can see what",
+          "body": [
+            "Parents see only their own approved child. Teachers see only their own classes or batches. Organisation admins see their own organisation. Skoolix staff do not read student work unless the organisation grants support access, which is logged."
+          ]
+        },
+        {
+          "title": "Storage and security",
+          "body": [
+            "Data is stored with a cloud provider in India. Each organisation's data is kept separate inside the database. Files are private and opened only through short-lived links.",
+            "Important actions are recorded in an audit log that cannot be edited."
+          ]
+        },
+        {
+          "title": "How long we keep data",
+          "body": [
+            "Homework photos are deleted after a set period, 90 days by default. Test copies are kept for the academic year plus one year. Other records are kept while the organisation uses Skoolix and deleted afterwards, unless the law requires otherwise."
+          ]
+        },
+        {
+          "title": "Your rights",
+          "body": [
+            "You can ask for a copy of your data, ask us to correct it, or ask us to delete it. Parents can do this from Settings, or through their school. We will respond within the time the law requires."
+          ]
+        },
+        {
+          "title": "Contact",
+          "body": [
+            "Questions about this policy can be sent through our contact form. Contact details for our grievance officer will be added before launch."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "metaTitle": "Terms of use",
+      "metaDescription": "The terms for using the Skoolix AI website and platform.",
+      "title": "Terms of use",
+      "sections": [
+        {
+          "title": "About these terms",
+          "body": [
+            "These terms cover the Skoolix AI website and platform. Organisations that use Skoolix also sign a separate agreement, which takes priority where the two differ."
+          ]
+        },
+        {
+          "title": "Accounts",
+          "body": [
+            "Organisations create accounts for their staff. Parents join with their organisation's code and are approved by the organisation. Keep your login private and tell your organisation if you think someone else has used it."
+          ]
+        },
+        {
+          "title": "Using Skoolix responsibly",
+          "body": [
+            "Upload only work and information you are allowed to share. Do not try to access data that is not yours, disrupt the service, or misuse it to harass anyone."
+          ]
+        },
+        {
+          "title": "AI results",
+          "body": [
+            "AI checking is a help, not a final judgement. Test marks become final only when a teacher approves them. Homework results checked with AI help are marked as such and can be changed by the teacher."
+          ]
+        },
+        {
+          "title": "Content and ownership",
+          "body": [
+            "Students' work belongs to them and their organisation. Skoolix uses it only to provide the service. The Skoolix software, design and brand belong to Skoolix AI."
+          ]
+        },
+        {
+          "title": "Availability",
+          "body": [
+            "We work hard to keep Skoolix available, but we cannot promise it will never be interrupted. We will tell organisations in advance about planned maintenance."
+          ]
+        },
+        {
+          "title": "Changes",
+          "body": [
+            "We may update these terms. If a change is important, we will tell organisations and users before it takes effect."
+          ]
+        },
+        {
+          "title": "Law",
+          "body": [
+            "These terms are governed by the laws of India. Courts in New Delhi will have jurisdiction, subject to any agreement with your organisation."
+          ]
+        }
+      ]
+    },
+    "signIn": {
+      "metaTitle": "Sign in"
+    }
+  }
+}

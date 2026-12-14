@@ -2,8 +2,8 @@
  * Apply our migrations to the real database (Supabase) named by DATABASE_URL.
  * Run: npm run db:migrate   (with DATABASE_URL in .env). It never loads demo data.
  */
-import { createPostgresDb } from "../src/lib/db/postgres";
-import { migrate } from "../src/lib/db/migrate";
+import { createPostgresDb } from "../src/server/db/postgres";
+import { migrate } from "../src/server/db/migrate";
 
 const url = process.env.DATABASE_URL;
 if (!url) {

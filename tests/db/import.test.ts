@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Db, Tx } from "@/lib/db/types";
-import { commitStudentImport, previewStudentImport } from "@/lib/data/import-students";
+import type { Db, Tx } from "@/server/db/types";
+import { commitStudentImport, previewStudentImport } from "@/server/data/import-students";
 import { ID, as, errorOf, freshDb } from "../helpers/db";
 
 let db: Db;

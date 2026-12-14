@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStudentRows, normaliseGroupName, parseStudentCsv } from "@/lib/csv/students";
+import { checkStudentRows, normaliseGroupName, parseStudentCsv } from "@/server/csv/students";
 
 const ctx = (over: Partial<Parameters<typeof checkStudentRows>[1]> = {}) => ({
   existingAdmissionNos: new Set<string>(),

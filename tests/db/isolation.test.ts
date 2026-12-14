@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Db } from "@/lib/db/types";
+import type { Db } from "@/server/db/types";
 import { ID, as, errorOf, freshDb } from "../helpers/db";
 
 // The most important test (PRD 18): a user of organisation A asks for

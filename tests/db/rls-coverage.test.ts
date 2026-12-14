@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Db } from "@/lib/db/types";
+import type { Db } from "@/server/db/types";
 import { freshDb } from "../helpers/db";
 
 // Supabase warns that a table without RLS can be wide open. This test fails CI
