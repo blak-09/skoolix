@@ -9,7 +9,7 @@ const control =
   "block w-full rounded-[var(--radius-md)] border border-line-strong bg-surface px-3.5 text-base text-ink placeholder:text-muted/80 transition-[border-color,box-shadow] hover:border-navy-300 focus:border-brand-600 focus:outline-none focus-visible:outline-none focus:ring-[3px] focus:ring-brand-200 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger-bg disabled:bg-cream disabled:opacity-70";
 
 /** A labelled form field with an optional hint and an inline error (read out by screen readers). */
-export function Field({ label, hint, error, required, children, className }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; required?: boolean; children: ReactNode; className?: string }) {
+export function Field({ label, hint, error, required, children, className, mark = true }: { label: ReactNode; hint?: ReactNode; error?: ReactNode; required?: boolean; children: ReactNode; className?: string; /** Show the red asterisk on required fields. Off where the form marks optional fields instead. */ mark?: boolean }) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errId = error ? `${id}-err` : undefined;
@@ -25,7 +25,7 @@ export function Field({ label, hint, error, required, children, className }: { l
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={id} className="block font-medium text-ink">
         {label}
-        {required && <span aria-hidden className="text-danger"> *</span>}
+        {required && mark && <span aria-hidden className="text-danger"> *</span>}
       </label>
       {child}
       {hint && !error && (

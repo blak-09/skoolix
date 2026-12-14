@@ -50,7 +50,13 @@ test.describe("marketing website", () => {
     await page.goto("/");
     await expect(page.getByText("Placeholder", { exact: true }).first()).toBeVisible();
     expect(await page.getByText("Placeholder", { exact: true }).count()).toBeGreaterThanOrEqual(5);
-    expect(await page.getByText("Sample data", { exact: true }).count()).toBe(3);
+    // Every sample picture (made from demo data) carries a visible "Sample" tag.
+    for (const path of ["/", "/for-schools", "/for-coaching"]) {
+      await page.goto(path);
+      const figures = page.locator("main figure:has(img)");
+      expect(await figures.count()).toBeGreaterThanOrEqual(1);
+      for (const f of await figures.all()) await expect(f.getByText("Sample", { exact: true })).toBeAttached();
+    }
   });
 
   for (const path of PAGES) {

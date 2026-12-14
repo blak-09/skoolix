@@ -3,6 +3,7 @@
  * a real network) and honours the demo drawer's forced states. Later the body of
  * each api function becomes a fetch to our own domain, and this stays the same.
  */
+import { inHindi } from "@/lib/fixtures/hindi";
 import { DEMO } from "@/lib/fixtures/ids";
 import type { ForcedState } from "@/lib/demo/settings";
 import type { OrgType, Role, Viewer } from "./types";
@@ -21,9 +22,12 @@ export interface CallContext {
   orgType: OrgType;
   viewer: Viewer;
   forced: ForcedState;
+  /** The language on screen. Missing means: read it from the page. */
+  locale?: "en" | "hi";
 }
 
-let delayRange: [number, number] = [150, 450];
+// A short pretend network delay, so loading states are real. Kept small so screens feel quick.
+let delayRange: [number, number] = [40, 120];
 let contextSource: () => CallContext = () => ({
   orgType: "school",
   viewer: { role: "parent", userId: DEMO.parentId, studentId: DEMO.childIds[0] },
@@ -62,7 +66,11 @@ export async function call<T>(kind: "read" | "write", fn: (ctx: CallContext) => 
       if (kind === "read" && empty) return empty();
       break;
   }
-  return fn(ctx);
+  const result = await fn(ctx);
+  // DEMO ONLY: the made-up sample data reads in Hindi when Hindi is chosen.
+  // The real backend returns data exactly as people typed it.
+  const locale = ctx.locale ?? (typeof document !== "undefined" && document.documentElement.lang === "hi" ? "hi" : "en");
+  return locale === "hi" ? inHindi(result) : result;
 }
 
 /** A rule the backend will enforce. Here it keeps the fake data honest. */

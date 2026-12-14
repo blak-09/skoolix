@@ -37,7 +37,7 @@ export function SectionHeading({ id, eyebrow, title, lead, align = "left", onDar
 /** A visible label that says a figure or quote is not real yet. */
 export function PlaceholderTag({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full border border-dashed border-warning-border bg-warning-bg px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-warning", className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full border border-dashed border-warning-border bg-warning-bg px-2.5 py-0.5 text-sm font-semibold uppercase tracking-wide text-warning", className)}>
       {children}
     </span>
   );

@@ -27,7 +27,7 @@ export function LanguageSwitch({ locale, label, className, onDark }: { locale: s
           aria-pressed={locale === o.v}
           onClick={() => locale !== o.v && choose(o.v)}
           className={cn(
-            "min-h-10 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors",
+            "min-h-11 min-w-11 rounded-full px-3 text-base font-semibold transition-colors",
             locale === o.v ? (onDark ? "bg-white text-navy" : "bg-navy text-white") : onDark ? "text-white hover:bg-white/10" : "text-ink hover:bg-navy-50",
           )}
         >

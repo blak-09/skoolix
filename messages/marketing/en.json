@@ -2,8 +2,9 @@
   "mkt": {
     "tags": {
       "placeholder": "Placeholder",
-      "sample": "Sample data",
-      "draft": "Draft for legal review"
+      "sample": "Sample",
+      "draft": "Draft for legal review",
+      "lawyer": "Lawyer to confirm"
     },
     "nav": {
       "label": "Main",
@@ -28,12 +29,13 @@
       "legal": "Legal",
       "contact": "Contact",
       "city": "New Delhi, India",
-      "contactNote": "Email and phone will be added before launch.",
       "demoLink": "Book a 20-minute demo",
       "privacy": "Privacy policy",
       "terms": "Terms of use",
       "rights": "© {year} Skoolix AI. All rights reserved.",
-      "noTrackers": "This website uses no advertising or tracking scripts."
+      "noTrackers": "This website uses no advertising or tracking scripts.",
+      "email": "Email",
+      "phone": "Phone"
     },
     "home": {
       "metaTitle": "Skoolix AI: homework checked with AI help, for Indian schools",
@@ -53,7 +55,8 @@
         "queueItem1": "Diya · handwriting hard to read",
         "queueItem2": "Kabir · AI not sure, 71%",
         "queueItem3": "Riya · please look: similar to another copy",
-        "sheetAlt": "A handwritten Class 8 maths sheet with red ticks and crosses"
+        "sheetAlt": "Sample: a handwritten Class 8 maths homework page. Answers 1, 2, 4 and 5 have red ticks; answer 3, x = 19, is circled with a cross and the note “subtract 7, don't add”.",
+        "phoneAlt": "Sample screenshot of the parent app: homework checked with AI help, 5 out of 5."
       },
       "trust": {
         "title": "Built for the places where children learn after the bell too",
@@ -338,7 +341,6 @@
             "text": "Calm updates in English or Hindi."
           }
         ],
-        "scanHint": "Keep the whole page inside the frame",
         "note": "Play Store and App Store versions may come later."
       },
       "how": {
@@ -613,13 +615,38 @@
           "title": "Review",
           "text": "We look at the results together and decide next steps."
         }
-      ]
+      ],
+      "shotTitle": "What a teacher sees",
+      "shotAlt": "Sample screenshot of the teacher's test review screen: the list of copies, a checked notebook page with red ticks, and the marks the AI suggested for each question, waiting for the teacher's approval.",
+      "shotCaption": "Made-up demo data. Parents see nothing until the teacher approves.",
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Questions from principals",
+        "items": [
+          {
+            "q": "Which classes and subjects does it cover?",
+            "a": "Classes 6 to 12. AI checks short-answer Maths and Science homework first. English and long answers are always checked by the teacher."
+          },
+          {
+            "q": "Will teachers lose control of marks?",
+            "a": "No. For tests, AI only suggests. A mark becomes final only after the teacher approves it, and every change is recorded."
+          },
+          {
+            "q": "How do we add our students?",
+            "a": "Upload your student list as a spreadsheet. We show any wrong or repeated rows before anything is saved."
+          },
+          {
+            "q": "What if a parent has no smartphone?",
+            "a": "Students can also submit at a scan corner in school, or the teacher can upload a whole class's copies at once."
+          }
+        ]
+      }
     },
     "coaching": {
       "metaTitle": "For coaching centres",
       "metaDescription": "Skoolix for coaching and tuition centres: batches, weekly tests checked with AI help, and parent updates that keep families coming back.",
       "eyebrow": "For coaching and tuition centres",
-      "title": "Weekly tests checked faster. Parents who see the progress.",
+      "title": "Weekly tests, faster. Progress parents can see.",
       "lead": "Your batches, your timings, your brand. Skoolix checks practice work, suggests test marks for your tutors to approve, and keeps parents informed.",
       "featuresTitle": "Made for how centres work",
       "features": [
@@ -649,7 +676,32 @@
         }
       ],
       "quoteTitle": "Why parents stay",
-      "quoteText": "When parents can see the checked test and the progress over weeks, they understand what their fees pay for."
+      "quoteText": "Parents pay fees every month, and they want to know it is working. With Skoolix they see each checked weekly test, the marks over several weeks, and short notes from the tutor. They stop guessing and start trusting the centre. That trust is what brings them back for the next term, and what makes them tell other parents about you.",
+      "shotTitle": "What a parent sees",
+      "shotAlt": "Sample screenshot of the parent app on a phone: the Homework screen with a science homework checked with AI help, 5 out of 5.",
+      "shotCaption": "Made-up demo data, as a parent sees it on the phone.",
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Questions from centre owners",
+        "items": [
+          {
+            "q": "Can one student be in two batches?",
+            "a": "Yes. A student can be in a Maths batch and a Science batch at the same time. Each batch has its own tests and tutor."
+          },
+          {
+            "q": "Who decides the test marks?",
+            "a": "Your tutor. AI suggests marks for each question, and the tutor approves or changes them. Parents see marks only after approval."
+          },
+          {
+            "q": "Do parents need to install an app?",
+            "a": "No. Parents open a link in the phone's browser and can add it to the home screen. It works on cheap Android phones."
+          },
+          {
+            "q": "What does it cost?",
+            "a": "One price per student per year, agreed with each centre during the pilot. Ask us for a quote."
+          }
+        ]
+      }
     },
     "securityPage": {
       "metaTitle": "Security and privacy",
@@ -691,7 +743,7 @@
         "Attendance, homework, marks, remarks and checked copies"
       ],
       "notCollect": [
-        "No student photos",
+        "No photos of children, only photos of notebook pages",
         "No home addresses",
         "No religion, caste or Aadhaar",
         "No advertising and no tracking scripts"
@@ -704,7 +756,27 @@
       "retentionTitle": "How long we keep things",
       "retention": "Homework photos are deleted after a set period (90 days by default). Test copies are kept for the academic year plus one. Schools can change these within the law.",
       "reportTitle": "Found a problem?",
-      "report": "If you think you have found a security issue, please tell us through the contact form. We will reply quickly and credit you if you wish."
+      "report": "If you think you have found a security issue, please tell us through the contact form. We will reply quickly and credit you if you wish.",
+      "pendingTitle": "Still to be confirmed",
+      "pendingLead": "We will fill these in only after our lawyer confirms them. Until then, please treat them as not yet promised.",
+      "pending": [
+        {
+          "title": "Encryption",
+          "text": "How data is encrypted while it travels and while it is stored. Details to be added after review."
+        },
+        {
+          "title": "Where data is stored",
+          "text": "The country and data centre region where student data is kept. To be confirmed."
+        },
+        {
+          "title": "AI provider",
+          "text": "Which AI company reads the notebook photos, and what its contract says about data. To be confirmed."
+        },
+        {
+          "title": "Data protection contact",
+          "text": "A named person schools and parents can write to about their data. To be added."
+        }
+      ]
     },
     "pricing": {
       "metaTitle": "Pricing",
@@ -842,7 +914,8 @@
       "successTitle": "Thank you, {name}",
       "successBody": "We have your request. We will call you within two working days to fix a time.",
       "successDemoNote": "This is a preview: nothing was sent yet.",
-      "again": "Send another request"
+      "again": "Send another request",
+      "optionalNote": "All fields are needed unless they say optional."
     },
     "legal": {
       "updated": "Last updated: {date}",

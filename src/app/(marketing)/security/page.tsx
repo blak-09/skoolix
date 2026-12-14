@@ -51,6 +51,21 @@ export default async function SecurityPage() {
             </div>
           ))}
         </div>
+        <div className="mt-14">
+          <H2 id="pending-title">{t("pendingTitle")}</H2>
+          <p className="mt-3 max-w-3xl text-[17px] text-body">{t("pendingLead")}</p>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2" aria-labelledby="pending-title">
+            {(t.raw("pending") as TT[]).map((p) => (
+              <li key={p.title} className="rounded-[var(--radius-lg)] border border-dashed border-warning-border bg-surface p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-lg font-semibold text-navy">{p.title}</h3>
+                  <PlaceholderTag>{tags("lawyer")}</PlaceholderTag>
+                </div>
+                <p className="mt-2 text-body">{p.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
         <p className="mt-10 flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] border border-warning-border bg-warning-bg p-4 text-ink">
           <AlertTriangle className="size-5 text-warning" aria-hidden />
           <PlaceholderTag>{tags("draft")}</PlaceholderTag> {t("legalNote")}

@@ -23,17 +23,15 @@ export function PageHero({ eyebrow, title, lead, children }: { eyebrow: string; 
 /** Numbered steps in a vertical line. */
 export function StepList({ steps }: { steps: TT[] }) {
   return (
-    <ol className="relative mt-8 space-y-6 border-l-2 border-teal-200 pl-8">
+    <ul className="relative mt-8 space-y-6 border-l-2 border-teal-200 pl-8">
       {steps.map((s, i) => (
         <li key={s.title} className="relative">
-          <span className="absolute -left-[3.05rem] grid size-9 place-items-center rounded-full bg-teal-700 font-display font-bold text-white" aria-hidden>
-            {i + 1}
-          </span>
+          <span className="absolute -left-[3.05rem] grid size-9 place-items-center rounded-full bg-teal-700 font-display font-bold text-white">{i + 1}</span>
           <h3 className="text-lg font-semibold text-navy">{s.title}</h3>
           <p className="mt-1 max-w-2xl text-[17px] text-body">{s.text}</p>
         </li>
       ))}
-    </ol>
+    </ul>
   );
 }
 

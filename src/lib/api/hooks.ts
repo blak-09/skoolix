@@ -6,6 +6,7 @@
  * re-fetches everything.
  */
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { useDemo } from "@/lib/demo/settings";
 import * as api from "./index";
@@ -15,7 +16,9 @@ const noop = () => () => {};
 
 function useCtxKey(): QueryKey {
   const { role, orgType, forced, childId } = useDemo();
-  return [orgType, role, childId, forced];
+  // The language is part of the key: the demo data reads in Hindi when Hindi is chosen.
+  const locale = useLocale();
+  return [orgType, role, childId, forced, locale];
 }
 
 function useApi<T>(name: string, fn: () => Promise<T>, extra: unknown[] = []) {

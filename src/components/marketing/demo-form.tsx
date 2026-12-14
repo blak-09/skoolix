@@ -35,6 +35,7 @@ export interface DemoFormText {
   successTitle: string;
   successBody: string;
   successDemoNote: string;
+  optionalNote: string;
   again: string;
 }
 
@@ -107,11 +108,14 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
   const radio = "flex min-h-11 flex-1 cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-brand-200";
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2" aria-label={variant === "quote" ? text.submitQuote : text.submit}>
-      <Field label={text.name} required error={err("name")}>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2" aria-label={variant === "quote" ? text.submitQuote : text.submit} aria-describedby="form-optional-note">
+      <p id="form-optional-note" className="text-base text-body sm:col-span-2">
+        {text.optionalNote}
+      </p>
+      <Field mark={false} label={text.name} required error={err("name")}>
         <Input autoComplete="name" {...register("name")} />
       </Field>
-      <Field label={text.role} required error={err("role")}>
+      <Field mark={false} label={text.role} required error={err("role")}>
         <Select defaultValue="" {...register("role")}>
           <option value="" disabled>
             {text.choose}
@@ -123,18 +127,15 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           ))}
         </Select>
       </Field>
-      <Field label={text.org} required error={err("org")} className="sm:col-span-2">
+      <Field mark={false} label={text.org} required error={err("org")} className="sm:col-span-2">
         <Input autoComplete="organization" {...register("org")} />
       </Field>
       <fieldset className="sm:col-span-2" aria-invalid={errors.orgType ? true : undefined} aria-describedby={errors.orgType ? "orgtype-err" : undefined}>
-        <legend className="mb-1.5 font-medium text-ink">
-          {text.orgType}
-          <span aria-hidden className="text-danger"> *</span>
-        </legend>
+        <legend className="mb-1.5 font-medium text-ink">{text.orgType}</legend>
         <div className="flex flex-col gap-2 sm:flex-row">
           {Object.entries(text.orgTypes).map(([k, v]) => (
             <label key={k} className={radio}>
-              <input type="radio" value={k} className="size-5 accent-[var(--color-brand-600)]" {...register("orgType")} />
+              <input type="radio" value={k} required className="size-5 accent-[var(--color-brand-600)]" {...register("orgType")} />
               {v}
             </label>
           ))}
@@ -145,10 +146,10 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           </p>
         )}
       </fieldset>
-      <Field label={text.city} required error={err("city")}>
+      <Field mark={false} label={text.city} required error={err("city")}>
         <Input autoComplete="address-level2" {...register("city")} />
       </Field>
-      <Field label={text.students} required error={err("students")}>
+      <Field mark={false} label={text.students} required error={err("students")}>
         <Select defaultValue="" {...register("students")}>
           <option value="" disabled>
             {text.choose}
@@ -160,10 +161,10 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           ))}
         </Select>
       </Field>
-      <Field label={text.phone} required hint={text.phoneHint} error={err("phone")}>
+      <Field mark={false} label={text.phone} required hint={text.phoneHint} error={err("phone")}>
         <Input type="tel" inputMode="tel" autoComplete="tel-national" {...register("phone")} />
       </Field>
-      <Field label={text.email} error={err("email")}>
+      <Field mark={false} label={text.email} error={err("email")}>
         <Input type="email" inputMode="email" autoComplete="email" {...register("email")} />
       </Field>
       <fieldset className="sm:col-span-2">
@@ -177,7 +178,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           ))}
         </div>
       </fieldset>
-      <Field label={text.message} className="sm:col-span-2">
+      <Field mark={false} label={text.message} className="sm:col-span-2">
         <Textarea rows={3} maxLength={1000} {...register("message")} />
       </Field>
       <div className="sm:col-span-2">

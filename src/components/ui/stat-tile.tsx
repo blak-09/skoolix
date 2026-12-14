@@ -1,33 +1,16 @@
-"use client";
-
-import { animate, useInView, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 
-/** A number that counts up once when it scrolls into view (skipped for reduced motion). */
+/**
+ * A number, shown at its final value straight away. (It used to count up from 0, which put
+ * a moving number and the real one side by side, e.g. "22 / 80", and slowed reading.)
+ */
 export function CountUp({ value, suffix = "", format = formatNumber }: { value: number; suffix?: string; format?: (n: number) => string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const c = animate(0, value, { duration: 0.9, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v) => setShown(Math.round(v)) });
-    return () => c.stop();
-  }, [inView, value, reduce]);
-  // Screen readers get the real number at once; the animation is only visual.
   return (
-    <span ref={ref} className="tabular">
-      <span aria-hidden>
-        {format(reduce ? value : shown)}
-        {suffix}
-      </span>
-      <span className="sr-only">
-        {format(value)}
-        {suffix}
-      </span>
+    <span className="tabular">
+      {format(value)}
+      {suffix}
     </span>
   );
 }

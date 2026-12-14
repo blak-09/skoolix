@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { BottomSheet } from "@/components/ui/dialog";
-import { EmptyState, LoadingCard } from "@/components/ui/feedback";
+import { CopySkeleton, EmptyState } from "@/components/ui/feedback";
 import { Field, Select, Textarea } from "@/components/ui/field";
 import { QueryView } from "@/components/ui/query-view";
 import { toast } from "@/components/ui/toast";
@@ -42,7 +42,7 @@ export default function CheckedCopyPage() {
     );
   }
   return (
-    <QueryView query={copy} empty={{ title: t("notFoundTitle") }} loading={<div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]"><LoadingCard lines={8} /><LoadingCard lines={6} /></div>}>
+    <QueryView query={copy} empty={{ title: t("notFoundTitle") }} loading={<>{back}<CopySkeleton /></>}>
       {(c) => <CopyBody c={c} back={back} />}
     </QueryView>
   );

@@ -45,10 +45,8 @@ export function SheetImage({
           <stop offset="0.6" stopColor="#FFFFFF" stopOpacity="0" />
           <stop offset="1" stopColor="#7A6A4F" stopOpacity="0.12" />
         </linearGradient>
-        <filter id={`ink-${page.id}`} x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed={page.pageNo + page.header.length} result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale={page.style === "rough" ? 1.6 : 0.8} />
-        </filter>
+        {/* No "wobbly ink" SVG filter: it is computed pixel by pixel and froze cheap phones
+            for seconds. The handwriting font and the slight tilt look real enough. */}
       </defs>
 
       {/* desk behind the page */}
@@ -60,7 +58,7 @@ export function SheetImage({
         ))}
         <line x1="62" x2="62" y1="12" y2={SHEET_H - 12} stroke="#E79A9A" strokeWidth="1.5" />
 
-        <g filter={`url(#ink-${page.id})`} fill={ink} style={{ fontFamily: hand }}>
+        <g fill={ink} style={{ fontFamily: hand }}>
           <text x="72" y={RULE_TOP - 22} fontSize="26" opacity="0.9">
             {page.header}
           </text>

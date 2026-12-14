@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { SheetImage } from "@/components/features/sheet-image";
 import { cn } from "@/lib/cn";
 import { DEMO_CROP, DEMO_MAX, DEMO_QUESTIONS, DEMO_SHEET, DEMO_TOTAL } from "../demo-sheet";
+import { PlaceholderTag } from "../section";
 
 export interface LiveDemoText {
   play: string;
@@ -25,6 +26,7 @@ export interface LiveDemoText {
   total: string;
   sampleNote: string;
   sheetAlt: string;
+  sampleTag: string;
 }
 
 const STEP_MS = 3600;
@@ -111,7 +113,7 @@ export default function LiveDemo({ text }: { text: LiveDemoText }) {
                 </span>
                 <span>
                   <span className={cn("block font-semibold", i === step ? "text-navy" : "text-white")}>{s.title}</span>
-                  {i === step && <span className="mt-0.5 block text-[15px] text-body">{s.text}</span>}
+                  {i === step && <span className="mt-0.5 block text-base text-body">{s.text}</span>}
                 </span>
                 {i === step && playing && <span key={`bar-${step}`} className="absolute bottom-0 left-0 h-1 bg-orange motion-safe:animate-[grow_3.6s_linear_forwards]" aria-hidden />}
               </button>
@@ -121,13 +123,14 @@ export default function LiveDemo({ text }: { text: LiveDemoText }) {
       </div>
 
       <div className="rounded-[1.5rem] bg-white p-4 text-ink shadow-raised sm:p-5">
+        <PlaceholderTag className="mb-3">{text.sampleTag}</PlaceholderTag>
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="relative overflow-hidden rounded-xl ring-1 ring-line">
             <SheetImage page={DEMO_SHEET} crop={DEMO_CROP} showAnnotations={step >= 3} activeQ={step === 2 ? 3 : null} title={text.sheetAlt} />
             {step === 0 && (
               <>
                 <div className="pointer-events-none absolute inset-3 rounded-lg border-2 border-dashed border-teal-500" aria-hidden />
-                <p className="absolute inset-x-3 bottom-3 flex items-center gap-1.5 rounded-lg bg-teal-800 px-2.5 py-1.5 text-xs font-semibold text-white">
+                <p className="absolute inset-x-3 bottom-3 flex items-center gap-1.5 rounded-lg bg-teal-800 px-2.5 py-1.5 text-sm font-semibold text-white">
                   <Check className="size-4" aria-hidden /> {text.quality}
                 </p>
               </>
@@ -135,7 +138,7 @@ export default function LiveDemo({ text }: { text: LiveDemoText }) {
             {step === 1 && <div className="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent to-teal-300/50 motion-safe:animate-[scan_2.4s_ease-in-out_infinite]" aria-hidden />}
           </div>
 
-          <div className="min-h-64 text-sm">
+          <div className="min-h-64 text-base">
             {step <= 1 && (
               <div>
                 <p className="font-semibold text-navy">{step === 0 ? text.steps[0].title : text.reading}</p>
@@ -145,7 +148,7 @@ export default function LiveDemo({ text }: { text: LiveDemoText }) {
                       <span>
                         Q{q.no} · {text.read} <strong className="font-hand text-lg text-[#1B3A8C]">{step === 1 ? q.written : "…"}</strong>
                       </span>
-                      {step === 1 && <span className="text-xs font-semibold text-teal-800">{fill(text.sure, { pct: Math.round(q.conf * 100) })}</span>}
+                      {step === 1 && <span className="text-sm font-semibold text-teal-800">{fill(text.sure, { pct: Math.round(q.conf * 100) })}</span>}
                     </li>
                   ))}
                 </ul>
@@ -175,7 +178,7 @@ export default function LiveDemo({ text }: { text: LiveDemoText }) {
                     {q.ok ? <Check className="size-4 text-success" aria-hidden /> : <X className="size-4 text-danger" aria-hidden />}
                     <span className="flex-1">
                       Q{q.no} · {q.written}
-                      {!q.ok && <span className="block text-xs text-danger">{q.key} ✓</span>}
+                      {!q.ok && <span className="block text-sm text-danger">{q.key} ✓</span>}
                     </span>
                     <span className="font-semibold">{q.ok ? 1 : 0} / 1</span>
                   </li>
@@ -187,7 +190,7 @@ export default function LiveDemo({ text }: { text: LiveDemoText }) {
 
         <div className={cn("mt-4 flex flex-wrap items-center gap-3 rounded-xl p-4 transition-colors", approved ? "bg-teal-50" : "bg-paper")} aria-live="polite">
           <div className="flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">{text.resultTitle}</p>
+            <p className="text-sm font-semibold uppercase tracking-wider text-muted">{text.resultTitle}</p>
             <p className="font-display text-2xl font-bold text-navy">
               {step >= 3 ? `${DEMO_TOTAL} / ${DEMO_MAX}` : "– / " + DEMO_MAX}
             </p>
@@ -199,7 +202,7 @@ export default function LiveDemo({ text }: { text: LiveDemoText }) {
             </button>
           )}
         </div>
-        <p className="mt-3 text-xs text-muted">{text.sampleNote}</p>
+        <p className="mt-3 text-sm text-muted">{text.sampleNote}</p>
       </div>
     </div>
   );

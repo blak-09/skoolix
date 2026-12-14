@@ -56,7 +56,8 @@ export async function getDb(orgType: OrgType): Promise<DemoDb> {
       }
       if (!db || db.version !== DB_VERSION) {
         db = await generate(orgType);
-        await persist(db);
+        // Save in the background: the first screen should not wait for storage.
+        void persist(db);
       }
       current = db;
       return db;

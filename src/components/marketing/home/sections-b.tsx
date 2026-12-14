@@ -84,9 +84,9 @@ export async function Analytics() {
           <div className="flex h-40 items-end gap-2">
             {completion.map((v, i) => (
               <div key={days[i]} className="flex flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-xs font-semibold text-navy">{v}%</span>
+                <span className="text-sm font-semibold text-navy">{v}%</span>
                 <div className="w-full rounded-t-md bg-teal-600" style={{ height: `${v}%` }} />
-                <span className="text-xs text-body">{days[i]}</span>
+                <span className="text-sm text-body">{days[i]}</span>
               </div>
             ))}
           </div>
@@ -113,7 +113,7 @@ export async function Analytics() {
               <li key={c} className="flex items-center gap-3">
                 <span className="w-10 text-sm font-semibold text-ink">{c}</span>
                 <div className="h-6 flex-1 rounded-md bg-paper">
-                  <div className="flex h-6 items-center justify-end rounded-md bg-navy pr-2 text-xs font-semibold text-white" style={{ width: `${perf[i]}%` }}>
+                  <div className="flex h-6 items-center justify-end rounded-md bg-navy pr-2 text-sm font-semibold text-white" style={{ width: `${perf[i]}%` }}>
                     {perf[i]}%
                   </div>
                 </div>
@@ -154,7 +154,6 @@ export async function PhoneApp() {
                   <div className="relative flex flex-1 items-center justify-center rounded-xl bg-navy-800">
                     <div className="absolute inset-6 rounded-lg border-2 border-dashed border-orange" aria-hidden />
                     <div className="h-36 w-28 rotate-2 rounded bg-[repeating-linear-gradient(#FDFBF4_0,#FDFBF4_14px,#9DB7D8_15px)]" aria-hidden />
-                    <p className="absolute inset-x-3 bottom-3 rounded-md bg-black/50 px-2 py-1 text-[11px] text-white">{t("scanHint")}</p>
                     <Camera className="absolute right-3 top-3 size-5 text-white" aria-hidden />
                   </div>
                 )}
@@ -169,7 +168,7 @@ export async function PhoneApp() {
                       <li key={k} className="flex items-center gap-2 rounded-xl bg-surface p-2.5">
                         <span className={cn("h-8 w-1.5 rounded-full", c)} aria-hidden />
                         <span className="h-2 flex-1 rounded bg-paper" aria-hidden />
-                        <span className="text-xs font-semibold text-navy">{v}</span>
+                        <span className="text-sm font-semibold text-navy">{v}</span>
                       </li>
                     ))}
                   </ul>
@@ -207,17 +206,15 @@ export async function HowItWorks() {
   return (
     <Section tone="paper" labelledBy="how-title">
       <SectionHeading id="how-title" eyebrow={t("eyebrow")} title={t("title")} />
-      <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((s, i) => (
           <li key={s.title} className="rounded-[var(--radius-lg)] bg-surface p-6 shadow-card">
-            <span className="font-display text-5xl font-bold text-orange-600" aria-hidden>
-              {i + 1}
-            </span>
+            <span className="font-display text-5xl font-bold text-orange-600">{i + 1}</span>
             <h3 className="mt-2 text-lg font-semibold text-navy">{s.title}</h3>
             <p className="mt-1 text-body">{s.text}</p>
           </li>
         ))}
-      </ol>
+      </ul>
       <Link href="/product" className="mt-8 inline-flex min-h-11 items-center gap-1 font-semibold text-teal-800 hover:underline">
         {t("link")} <ArrowRight className="size-4" aria-hidden />
       </Link>
@@ -285,7 +282,7 @@ export async function Testimonials() {
   return (
     <Section labelledBy="testimonials-title">
       <SectionHeading id="testimonials-title" eyebrow={t("eyebrow")} title={t("title")} />
-      <p className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-body">
+      <p className="mt-4 flex flex-wrap items-center gap-2 text-base text-body">
         <PlaceholderTag>{tags("placeholder")}</PlaceholderTag> {t("note")}
       </p>
       <ul className="mt-8 grid gap-5 md:grid-cols-3">
@@ -306,11 +303,11 @@ export async function Testimonials() {
   );
 }
 
-export async function Faq() {
-  const t = await getTranslations("mkt.home.faq");
+export async function Faq({ ns = "mkt.home.faq", tone = "paper" }: { ns?: string; tone?: "paper" | "plain" } = {}) {
+  const t = await getTranslations(ns);
   const items = t.raw("items") as { q: string; a: string }[];
   return (
-    <Section tone="paper" labelledBy="faq-title">
+    <Section tone={tone} labelledBy="faq-title">
       <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
         <SectionHeading id="faq-title" eyebrow={t("eyebrow")} title={t("title")} />
         <div className="divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-surface">

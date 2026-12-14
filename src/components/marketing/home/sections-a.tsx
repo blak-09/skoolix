@@ -67,10 +67,9 @@ export async function Problem() {
               </span>
               <div>
                 <p className="font-semibold text-navy">
-                  <span className="sr-only">{i + 1}. </span>
                   {f.title}
                 </p>
-                <p className="mt-1 text-[15px] leading-snug text-body">{f.text}</p>
+                <p className="mt-1 text-base leading-snug text-body">{f.text}</p>
               </div>
               {i < flow.length - 1 && <ArrowRight className="absolute -right-4 top-9 z-10 hidden size-5 text-teal-700 md:block" aria-hidden />}
             </li>
@@ -142,7 +141,7 @@ export async function ForParents() {
               <MessageCircle className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden />
               <p>{t("alertText")}</p>
             </blockquote>
-            <p className="mt-3 text-[15px] text-body">{t("alertNote")}</p>
+            <p className="mt-3 text-base text-body">{t("alertNote")}</p>
           </figure>
         </div>
         <PhoneFrame className="mx-auto w-72">
@@ -155,17 +154,17 @@ export async function ForParents() {
               [p("homework"), p("homeworkValue")],
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl border border-line bg-surface p-2.5">
-                <p className="text-[11px] font-medium text-muted">{k}</p>
+                <p className="text-sm font-medium text-muted">{k}</p>
                 <p className="font-display text-xl font-bold text-navy">{v}</p>
               </div>
             ))}
           </div>
           <div className="mt-2 rounded-xl border-2 border-orange bg-surface p-2.5">
-            <p className="text-[11px] font-medium text-muted">{p("marks")}</p>
+            <p className="text-sm font-medium text-muted">{p("marks")}</p>
             <p className="font-display text-xl font-bold text-navy">{p("marksValue")}</p>
-            <p className="text-[12px] font-semibold text-teal-800">{p("copy")} →</p>
+            <p className="text-sm font-semibold text-teal-800">{p("copy")} →</p>
           </div>
-          <p className="mt-2 rounded-xl bg-surface p-2.5 text-[12px] leading-snug text-ink">
+          <p className="mt-2 rounded-xl bg-surface p-2.5 text-sm leading-snug text-ink">
             <span className="mr-1 inline-block size-2 rounded-full bg-teal-600" aria-hidden />
             {p("remark")}
           </p>

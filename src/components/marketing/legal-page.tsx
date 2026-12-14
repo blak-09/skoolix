@@ -21,15 +21,15 @@ export async function LegalPage({ ns }: { ns: "privacy" | "terms" }) {
       <div className="mt-10 grid gap-10 lg:grid-cols-[16rem_1fr]">
         <nav aria-label={l("toc")} className="lg:sticky lg:top-24 lg:self-start">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">{l("toc")}</h2>
-          <ol className="mt-3 space-y-1">
+          <ul className="mt-3 space-y-1">
             {sections.map((s, i) => (
               <li key={s.title}>
-                <a href={`#s${i + 1}`} className="inline-flex min-h-10 items-center text-[15px] text-teal-800 hover:underline">
+                <a href={`#s${i + 1}`} className="inline-flex min-h-11 items-center text-base text-teal-800 hover:underline">
                   {i + 1}. {s.title}
                 </a>
               </li>
             ))}
-          </ol>
+          </ul>
         </nav>
         <div className="max-w-3xl space-y-10">
           {sections.map((s, i) => (

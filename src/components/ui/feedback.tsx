@@ -13,6 +13,37 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={cn("animate-shimmer rounded-[var(--radius-sm)] bg-[linear-gradient(90deg,var(--color-navy-50)_25%,var(--color-navy-100)_37%,var(--color-navy-50)_63%)] bg-[length:400%_100%]", className)} />;
 }
 
+/** Loading placeholder shaped like a checked copy: title, notebook page and the marks beside it. */
+export function CopySkeleton() {
+  const t = useTranslations("states");
+  return (
+    <div role="status" className="space-y-5">
+      <span className="sr-only">{t("loading")}</span>
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-2/3 max-w-md" />
+        <Skeleton className="h-4 w-1/2 max-w-xs" />
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="aspect-[3/4] rounded-[var(--radius-lg)] border border-line bg-[repeating-linear-gradient(#FDFBF4_0,#FDFBF4_31px,#DCE5F1_32px)] p-6">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className={cn("mb-8 h-4", i % 2 ? "w-1/3" : "w-1/2")} />
+          ))}
+        </div>
+        <div className="space-y-3 rounded-[var(--radius-lg)] border border-line bg-surface p-5">
+          <Skeleton className="h-4 w-1/4" />
+          <Skeleton className="h-10 w-1/3" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] bg-paper p-3">
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-6 w-12" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** A whole-card loading placeholder, announced once to screen readers. */
 export function LoadingCard({ lines = 3, className }: { lines?: number; className?: string }) {
   const t = useTranslations("states");
