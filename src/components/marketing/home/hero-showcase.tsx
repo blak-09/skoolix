@@ -3,10 +3,9 @@
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
-import { SheetImage } from "@/components/features/sheet-image";
+import Image from "next/image";
+import page from "@/../public/samples/real/maths-real-numbers.webp";
 import { cn } from "@/lib/cn";
-import { SHEET_H, SHEET_W } from "@/lib/fixtures/sheet-geometry";
-import { DEMO_SHEET } from "../demo-sheet";
 
 export interface ShowcaseText {
   legendLabel: string;
@@ -21,7 +20,7 @@ export interface ShowcaseText {
   approved: string;
   parent: string;
   scrollHint: string;
-  sampleTag: string;
+  tag: string;
 }
 
 /** Scroll progress (0 to 1) at which each of the five stages starts. */
@@ -30,12 +29,22 @@ const RED = "#D93A2B";
 const GREEN = "#2E9E5B";
 const BLUE = "#2BB8C4";
 
-/** Where each written answer sits on the sheet (sheet units), for the "reading" boxes. */
-const answers = DEMO_SHEET.lines.map((l) => ({ q: l.qNo!, x: (l.x ?? 48) + 18, y: l.y - 36, w: 40 + l.text.length * 13, h: 44 }));
+/** The page photo's size in pixels: the overlay below uses the same units. */
+const W = 760;
+const H = 1006;
+
+/** Where each final answer sits on the real page (pixels), measured by hand. All four are right. */
+const answers = [
+  { q: 1, x: 112, y: 404, w: 280, h: 40, tick: { x: 412, y: 398 } },
+  { q: 2, x: 112, y: 442, w: 280, h: 40, tick: { x: 412, y: 438 } },
+  { q: 3, x: 102, y: 884, w: 350, h: 40, tick: { x: 466, y: 878 } },
+  { q: 4, x: 102, y: 921, w: 320, h: 40, tick: { x: 436, y: 916 } },
+];
 
 /**
- * Hero showcase: a made-up Class 8 maths homework page that gets checked as you scroll.
- * Notebook, photo, AI reads and marks it, teacher looks at the one exception, parent informed.
+ * Hero showcase: a real Class 10 maths notebook page (shared with permission) that gets
+ * checked as you scroll, as an example of how a check looks.
+ * Notebook, photo, AI reads and marks it, the teacher sees only what is unclear, parent informed.
  * With reduced motion it shows the finished, checked page and nothing moves.
  */
 export function HeroShowcase({ text }: { text: ShowcaseText }) {
@@ -88,7 +97,7 @@ function Sheet({ progress: p, text }: { progress: MotionValue<number>; text: Sho
   const frame = useStep(p, 0.14, 0.22);
   const frameOut = useTransform(p, [0.28, 0.32], [1, 0]);
   // Stage 3: a scan line reads the page, boxes appear around each answer, then marks.
-  const scanY = useTransform(p, [0.3, 0.46], [0, SHEET_H]);
+  const scanY = useTransform(p, [0.3, 0.46], [0, H]);
   const scanOpacity = useTransform(p, [0.29, 0.31, 0.45, 0.47], [0, 1, 1, 0]);
   // Stage 4: the score; the teacher looks at Q3 only. Stage 5: approved, parent informed.
   const score = useStep(p, 0.58, 0.64);
@@ -108,17 +117,17 @@ function Sheet({ progress: p, text }: { progress: MotionValue<number>; text: Sho
       <div aria-hidden className="absolute -inset-10 -z-30 rounded-full bg-[radial-gradient(closest-side,rgb(43_184_196/0.28),transparent)]" />
 
       <motion.div style={{ rotate: sheetRotate }} className="relative overflow-hidden rounded-[10px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.75)] ring-1 ring-black/10">
-        <SheetImage page={DEMO_SHEET} showAnnotations={false} title={text.alt} />
-        <svg viewBox={`0 0 ${SHEET_W} ${SHEET_H}`} className="absolute inset-0 size-full" aria-hidden>
-          <g transform={`rotate(${DEMO_SHEET.tilt} ${SHEET_W / 2} ${SHEET_H / 2})`}>
+        <Image src={page} alt={text.alt} priority placeholder="blur" sizes="(min-width: 640px) 30rem, 78vw" className="block h-auto w-full" />
+        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full" aria-hidden>
+          <g>
             {/* reading boxes */}
             {answers.map((a, i) => (
               <ReadBox key={a.q} a={a} p={p} from={0.32 + i * 0.026} />
             ))}
             {/* scan line */}
             <motion.g style={{ y: scanY, opacity: scanOpacity }}>
-              <rect x="0" y="-60" width={SHEET_W} height="60" fill="url(#scan-glow)" />
-              <rect x="0" y="-2" width={SHEET_W} height="3" fill={BLUE} />
+              <rect x="0" y="-60" width={W} height="60" fill="url(#scan-glow)" />
+              <rect x="0" y="-2" width={W} height="3" fill={BLUE} />
             </motion.g>
             <defs>
               <linearGradient id="scan-glow" x1="0" x2="0" y1="0" y2="1">
@@ -127,12 +136,12 @@ function Sheet({ progress: p, text }: { progress: MotionValue<number>; text: Sho
               </linearGradient>
             </defs>
             {/* red-pen marks, one question at a time */}
-            {DEMO_SHEET.annotations.map((a, i) => (
-              <Mark key={a.id} a={a} p={p} from={0.44 + i * 0.022} />
+            {answers.map((a, i) => (
+              <Tick key={a.q} at={a.tick} p={p} from={0.44 + i * 0.03} />
             ))}
             {/* teacher's green approval */}
             <motion.path
-              d="M452 610 l22 24 l48 -60"
+              d="M636 474 l20 22 l44 -56"
               fill="none"
               stroke={GREEN}
               strokeWidth="9"
@@ -150,7 +159,7 @@ function Sheet({ progress: p, text }: { progress: MotionValue<number>; text: Sho
           ))}
         </motion.div>
 
-        <span className="absolute left-3 top-3 rounded-full border border-dashed border-[#C9A96B] bg-[#FFF7E6] px-2.5 py-0.5 text-sm font-semibold uppercase tracking-wide text-[#7A4E00]">{text.sampleTag}</span>
+        <span className="absolute left-3 top-3 rounded-full border border-dashed border-[#C9A96B] bg-[#FFF7E6] px-2.5 py-0.5 text-sm font-semibold uppercase tracking-wide text-[#7A4E00]">{text.tag}</span>
       </motion.div>
 
       {/* Chips around the page */}
@@ -185,25 +194,9 @@ function ReadBox({ a, p, from }: { a: (typeof answers)[number]; p: MotionValue<n
   return <motion.rect x={a.x} y={a.y} width={a.w} height={a.h} rx="6" fill="rgb(43 184 196 / 0.1)" stroke={BLUE} strokeWidth="2.5" strokeDasharray="6 5" style={{ opacity: useTransform(() => v.get() * readBoxesVisible(p.get())) }} />;
 }
 
-function Mark({ a, p, from }: { a: (typeof DEMO_SHEET.annotations)[number]; p: MotionValue<number>; from: number }) {
+function Tick({ at, p, from }: { at: { x: number; y: number }; p: MotionValue<number>; from: number }) {
   const v = useStep(p, from, from + 0.04);
-  const w = a.w ?? 30;
-  const h = a.h ?? 30;
-  const common = { fill: "none", stroke: RED, strokeWidth: 3.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  switch (a.kind) {
-    case "tick":
-      return <motion.path {...common} d={`M${a.x} ${a.y + h * 0.55} L${a.x + w * 0.38} ${a.y + h} L${a.x + w} ${a.y}`} style={{ pathLength: v, opacity: v }} />;
-    case "cross":
-      return <motion.path {...common} d={`M${a.x} ${a.y} L${a.x + w} ${a.y + h} M${a.x + w} ${a.y} L${a.x} ${a.y + h}`} style={{ pathLength: v, opacity: v }} />;
-    case "circle":
-      return <motion.ellipse {...common} cx={a.x + w / 2} cy={a.y + h / 2} rx={w / 2 + 6} ry={h / 2} style={{ pathLength: v, opacity: v }} />;
-    default:
-      return (
-        <motion.text x={a.x} y={a.y} fill={RED} fontSize="22" style={{ fontFamily: "var(--font-hand)", opacity: v }}>
-          {a.text}
-        </motion.text>
-      );
-  }
+  return <motion.path d={`M${at.x} ${at.y + 22} L${at.x + 14} ${at.y + 38} L${at.x + 44} ${at.y}`} fill="none" stroke={RED} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" style={{ pathLength: v, opacity: v }} />;
 }
 
 function Chip({ value, className, tone, children }: { value: MotionValue<number>; className?: string; tone: "teal" | "orange" | "green" | "score" | "glass"; children: React.ReactNode }) {

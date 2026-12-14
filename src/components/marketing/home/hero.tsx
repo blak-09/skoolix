@@ -6,7 +6,6 @@ import { HeroShowcase, type ShowcaseText } from "./hero-showcase";
 export async function Hero() {
   const t = await getTranslations("mkt.home.hero");
   const ts = await getTranslations("mkt.home");
-  const tags = await getTranslations("mkt.tags");
   return (
     <Stage labelledBy="hero-title" width="max-w-6xl" className="pb-16 sm:pb-24">
       <div className="text-center">
@@ -22,7 +21,7 @@ export async function Hero() {
           <PillLink href="/contact" size="lg">
             {t("ctaDemo")}
           </PillLink>
-          <PillLink href="#live-demo" variant="secondary" size="lg" icon={<PlayCircle aria-hidden className="size-5" />}>
+          <PillLink href="#answer-key" variant="secondary" size="lg" icon={<PlayCircle aria-hidden className="size-5" />}>
             {t("ctaSee")}
           </PillLink>
         </div>
@@ -33,7 +32,7 @@ export async function Hero() {
       </div>
 
       <div className="mt-10 sm:mt-14">
-        <HeroShowcase text={{ ...(ts.raw("showcase") as Omit<ShowcaseText, "sampleTag">), sampleTag: tags("sample") }} />
+        <HeroShowcase text={ts.raw("showcase") as ShowcaseText} />
       </div>
     </Stage>
   );

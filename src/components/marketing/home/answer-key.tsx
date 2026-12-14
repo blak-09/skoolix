@@ -2,7 +2,18 @@
 
 import { motion } from "motion/react";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
-import { DEMO_MAX, DEMO_QUESTIONS, DEMO_TOTAL } from "../demo-sheet";
+/**
+ * The four final answers on the real Class 10 maths page shown in the hero (shared with permission),
+ * compared with the correct answers. The student got all four right.
+ */
+const ROWS = [
+  { no: "1", prompt: "HCF (24, 18)", written: "6", key: "6", ok: true },
+  { no: "1", prompt: "LCM (24, 18)", written: "72", key: "72", ok: true },
+  { no: "2", prompt: "LCM (120, 144)", written: "720", key: "720", ok: true },
+  { no: "2", prompt: "HCF (120, 144)", written: "24", key: "24", ok: true },
+] as { no: string; prompt: string; written: string; key: string; ok: boolean }[];
+const TOTAL = ROWS.filter((r) => r.ok).length;
+const MAX = ROWS.length;
 
 export interface AnswerKeyText {
   tableLabel: string;
@@ -14,7 +25,7 @@ export interface AnswerKeyText {
   wrong: string;
   note: string;
   total: string;
-  sampleTag: string;
+  tag: string;
 }
 
 const RED = "#D93A2B";
@@ -76,7 +87,7 @@ export function AnswerKeyTable({ text }: { text: AnswerKeyText }) {
   return (
     <figure className="relative rounded-2xl bg-s-paper p-4 text-[#2A3142] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)] ring-1 ring-s-border sm:p-6">
       <figcaption className="absolute -top-3 left-4 rounded-full bg-[#FFB347] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#070D1B]">
-        {text.sampleTag}
+        {text.tag}
       </figcaption>
       <table className="w-full text-left text-base">
         <caption className="sr-only">{text.tableLabel}</caption>
@@ -97,8 +108,8 @@ export function AnswerKeyTable({ text }: { text: AnswerKeyText }) {
           </tr>
         </thead>
         <tbody>
-          {DEMO_QUESTIONS.map((q, i) => (
-            <tr key={q.no} className="border-b border-[#9DB7D8]/70 align-top">
+          {ROWS.map((q, i) => (
+            <tr key={q.prompt} className="border-b border-[#9DB7D8]/70 align-top">
               <th scope="row" className="py-3 pr-2 font-semibold">
                 Q{q.no}
                 <span className="block whitespace-nowrap font-mono text-xs font-normal sm:text-sm text-[#4A5468]">
@@ -140,7 +151,7 @@ export function AnswerKeyTable({ text }: { text: AnswerKeyText }) {
           className="relative grid h-14 w-20 place-items-center font-hand text-3xl"
           style={{ color: RED_TEXT }}
         >
-          {DEMO_TOTAL}/{DEMO_MAX}
+          {TOTAL}/{MAX}
           <svg
             viewBox="0 0 80 56"
             className="absolute inset-0 size-full"
@@ -170,7 +181,7 @@ export function AnswerKeyTable({ text }: { text: AnswerKeyText }) {
                 viewport={{ once: true }}
                 transition={{
                   duration: 0.6,
-                  delay: 0.2 + DEMO_QUESTIONS.length * 0.3,
+                  delay: 0.2 + ROWS.length * 0.3,
                 }}
               />
             )}

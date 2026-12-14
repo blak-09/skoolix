@@ -37,51 +37,32 @@ test.describe("marketing website", () => {
     await expect(page.getByRole("status")).toContainText("nothing was sent yet");
   });
 
-  test("the live demo plays to the teacher's approval", async ({ page }) => {
-    await page.goto("/#live-demo");
-    const demo = page.locator("#live-demo");
-    await demo.getByRole("button", { name: "Teacher approves" }).click();
-    await demo.getByRole("button", { name: "Approve", exact: true }).click();
-    await expect(demo).toContainText("Approved by Ms. Meena");
-    await expect(demo).toContainText("4 / 5");
-    // Finished: the main button now replays from step 1.
-    await demo.getByRole("button", { name: "Replay", exact: true }).click();
-    await expect(demo.getByRole("button", { name: /Photo of the page/ })).toHaveAttribute("aria-current", "step");
-    await expect(demo).toContainText("Waiting for the teacher");
-  });
-
-  test("answer key: each sample answer is marked right or wrong against the key, with a note", async ({ page }) => {
+  test("answer key: the real page's answers are compared with the correct answers", async ({ page }) => {
     await page.goto("/#answer-key");
-    const table = page.getByRole("table", { name: "Sample: student's answers compared with the answer key" });
-    await expect(table.getByRole("row")).toHaveCount(6);
-    await expect(table.getByRole("row", { name: /Q3/ })).toContainText("Wrong");
-    await expect(table.getByRole("row", { name: /Q3/ })).toContainText("subtract 7, don't add");
-    await expect(table.getByRole("row", { name: /Q1/ })).toContainText("Right");
-    await expect(page.locator("#answer-key").getByText("Sample", { exact: true })).toBeVisible();
+    const table = page.getByRole("table", { name: /A real student's answers \(Class 10 maths, shared with permission\)/ });
+    await expect(table.getByRole("row")).toHaveCount(5);
+    await expect(table.getByRole("row", { name: /HCF \(24, 18\)/ })).toContainText("Right");
+    await expect(table.getByRole("row", { name: /LCM \(120, 144\)/ })).toContainText("720");
+    await expect(page.locator("#answer-key").getByText("Real copy · example of a check")).toBeVisible();
   });
 
-  test("reports: every sample chart says Sample and has its numbers as text", async ({ page }) => {
+  test("real notebook pages are labelled as real, shared with permission, and not marked by Skoolix", async ({ page }) => {
     await page.goto("/");
-    const reports = page.getByRole("region", { name: /See where a class is stuck/ });
-    const charts = reports.getByRole("figure");
-    await expect(charts).toHaveCount(3);
-    for (const chart of await charts.all()) await expect(chart.getByText("Sample", { exact: true })).toBeVisible();
-    await expect(reports).toContainText("Mon 82%");
+    const gallery = page.getByRole("group", { name: "Real notebooks we plan for" });
+    await expect(gallery.getByRole("img")).toHaveCount(6);
+    await expect(gallery.getByText("Real copy · shared with permission")).toHaveCount(6);
+    await expect(page.getByText("These pages were not marked by Skoolix.", { exact: false })).toBeVisible();
+    for (const img of await gallery.getByRole("img").all()) expect((await img.getAttribute("alt"))?.length).toBeGreaterThan(30);
   });
 
-  test("placeholder figures and quotes are labelled, never shown as real", async ({ page }) => {
+  test("no made-up numbers, quotes, logos or demo screens on the home page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("Placeholder", { exact: true }).first()).toBeVisible();
-    expect(await page.getByText("Placeholder", { exact: true }).count()).toBeGreaterThanOrEqual(5);
-    // Every sample picture (made from demo data) carries a visible "Sample" tag.
-    // Home: the hero's drawn sample sheet is tagged.
-    await expect(page.locator("#hero-title").locator("xpath=ancestor::section").getByText("Sample", { exact: true })).toBeVisible();
-    for (const path of ["/for-schools", "/for-coaching"]) {
-      await page.goto(path);
-      const figures = page.locator("main figure:has(img)");
-      expect(await figures.count()).toBeGreaterThanOrEqual(1);
-      for (const f of await figures.all()) await expect(f.getByText("Sample", { exact: true })).toBeAttached();
-    }
+    await expect(page.getByText("Placeholder", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Sample", { exact: true })).toHaveCount(0);
+    await expect(page.locator("#live-demo")).toHaveCount(0);
+    // The hero shows the real maths page, labelled as a real copy.
+    await expect(page.getByRole("img", { name: /^A real Class 10 maths notebook page, shared with permission/ })).toBeVisible();
+    await expect(page.locator("#hero-title").locator("xpath=ancestor::section").getByText("Real copy · example of a check")).toBeVisible();
   });
 
   for (const path of PAGES) {

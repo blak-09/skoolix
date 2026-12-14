@@ -2,38 +2,21 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Smoke test: the four things a visitor or pilot parent sees first.
- * Home, the live demo, the Hindi switch, and a checked copy in the parent app.
+ * Home, the real copies, the Hindi switch, and a checked copy in the parent app.
  */
 test.describe("smoke", () => {
-  test("home: the hero, sample images and no leftover placeholder text", async ({ page }) => {
+  test("home: the hero with a real copy and no leftover placeholder text", async ({ page }) => {
     const res = await page.goto("/");
     expect(res?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // The hero's sample sheet has a full description and a visible "Sample" tag.
-    const sheet = page.getByRole("img", { name: /^Sample: a handwritten Class 8 maths homework page being checked/ });
+    // The hero shows a real notebook page with a full description and a visible "Real copy" label.
+    const sheet = page.getByRole("img", { name: /^A real Class 10 maths notebook page/ });
     await expect(sheet).toBeVisible();
-    await expect(page.locator("#hero-title").locator("xpath=ancestor::section").getByText("Sample", { exact: true })).toBeVisible();
+    await expect(page.locator("#hero-title").locator("xpath=ancestor::section").getByText("Real copy · example of a check")).toBeVisible();
     // Text that used to leak onto the page.
     await expect(page.getByText("Keep the whole page inside the frame")).toHaveCount(0);
     await expect(page.getByText(/Placeholder Email and phone/i)).toHaveCount(0);
     expect(await page.locator("main").innerText()).not.toMatch(/\b(\d+)\. \1\. /);
-  });
-
-  test("live demo: 5 steps, play and pause, a Sample label and the approved result", async ({ page }) => {
-    await page.goto("/#live-demo");
-    const demo = page.locator("#live-demo");
-    await expect(demo.getByText("Sample", { exact: true })).toBeVisible();
-    const steps = demo.getByRole("listitem").filter({ has: page.getByRole("button") });
-    await expect(steps).toHaveCount(5);
-    const pause = demo.getByRole("button", { name: /pause/i });
-    const play = demo.getByRole("button", { name: /play/i });
-    await expect(pause.or(play)).toBeVisible();
-    if (await pause.isVisible()) await pause.click();
-    await expect(play).toBeVisible();
-    await demo.getByRole("button", { name: "Teacher approves" }).click();
-    await demo.getByRole("button", { name: "Approve", exact: true }).click();
-    await expect(demo).toContainText("Approved by Ms. Meena");
-    await expect(demo).toContainText("4 / 5");
   });
 
   test("Hindi switch: the page changes at once and the choice is remembered", async ({ page }) => {

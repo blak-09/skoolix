@@ -1,10 +1,9 @@
-import { ArrowRight, Bell, BookOpenCheck, Camera, ClipboardList, FileSpreadsheet, History, IndianRupee, Layers, ListChecks, Lock, Palette, PieChart, Quote, ShieldCheck, Smartphone, UserCheck } from "lucide-react";
+import { ArrowRight, Bell, Camera, ClipboardList, FileSpreadsheet, History, IndianRupee, Layers, ListChecks, Lock, Palette, PieChart, ShieldCheck, Smartphone, UserCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { PhoneFrame } from "../phone-frame";
 import { Reveal } from "../reveal";
-import { PlaceholderTag } from "../section";
 import { DrawLine } from "../draw-line";
 import { PillLink, Stage, StageBadge, StageHeading } from "../stage";
 
@@ -69,79 +68,6 @@ export async function SchoolsAndCoaching() {
         ))}
       </div>
     </Stage>
-  );
-}
-
-/** Small charts drawn as plain HTML on the server: no chart library on the website. Sample numbers. */
-export async function Analytics() {
-  const t = await getTranslations("mkt.home.analytics");
-  const tags = await getTranslations("mkt.tags");
-  const days = t.raw("days") as string[];
-  const topics = t.raw("topics") as string[];
-  const classes = t.raw("classes") as string[];
-  const completion = [82, 76, 88, 71, 90, 64];
-  const weakness = [42, 35, 21, 14];
-  const perf = [68, 74, 61, 79];
-  return (
-    <Stage labelledBy="analytics-title">
-      <StageHeading id="analytics-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} lead={t("lead")} />
-      <div className="mt-14 grid gap-5 lg:grid-cols-3">
-        <ChartCard title={t("completion")} tag={tags("sample")}>
-          <div className="flex h-44 items-end gap-2" aria-hidden>
-            {completion.map((v, i) => (
-              <div key={days[i]} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-sm font-semibold text-s-text">{v}%</span>
-                <div className="w-full rounded-t-[4px] bg-gradient-to-t from-[#15707A] to-[#2BB8C4]" style={{ height: `${v * 0.75}%` }} />
-                <span className="text-sm text-s-muted">{days[i]}</span>
-              </div>
-            ))}
-          </div>
-          <p className="sr-only">{days.map((d, i) => `${d} ${completion[i]}%`).join(", ")}</p>
-        </ChartCard>
-        <ChartCard title={t("weakness")} tag={tags("sample")}>
-          <ul className="space-y-4">
-            {topics.map((tp, i) => (
-              <li key={tp}>
-                <div className="mb-1.5 flex justify-between text-sm">
-                  <span className="font-medium text-s-text">{tp}</span>
-                  <span className="font-semibold text-s-text">{weakness[i]}%</span>
-                </div>
-                <div className="h-2.5 rounded-full bg-s-border" aria-hidden>
-                  <div className="h-2.5 rounded-full bg-[#F28C28]" style={{ width: `${weakness[i] * 2}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </ChartCard>
-        <ChartCard title={t("performance")} tag={tags("sample")}>
-          <ul className="space-y-4">
-            {classes.map((c, i) => (
-              <li key={c} className="flex items-center gap-3">
-                <span className="w-10 text-sm font-semibold text-s-text">{c}</span>
-                <div className="h-6 flex-1 rounded-[4px] bg-s-border" aria-hidden>
-                  <div className="h-6 rounded-[4px] bg-[#2BB8C4]" style={{ width: `${perf[i]}%` }} />
-                </div>
-                <span className="w-10 text-right text-sm font-semibold text-s-text">{perf[i]}%</span>
-              </li>
-            ))}
-          </ul>
-        </ChartCard>
-      </div>
-    </Stage>
-  );
-}
-
-function ChartCard({ title, tag, children }: { title: string; tag: string; children: React.ReactNode }) {
-  return (
-    <Reveal className="h-full">
-      <figure className="s-glass h-full p-5">
-        <figcaption className="mb-5 flex items-start justify-between gap-2">
-          <span className="font-semibold text-s-text">{title}</span>
-          <PlaceholderTag className="shrink-0">{tag}</PlaceholderTag>
-        </figcaption>
-        {children}
-      </figure>
-    </Reveal>
   );
 }
 
@@ -268,71 +194,6 @@ export async function SecurityCards() {
           {t("link")}
         </PillLink>
       </div>
-    </Stage>
-  );
-}
-
-export async function Impact() {
-  const t = await getTranslations("mkt.home.impact");
-  const tags = await getTranslations("mkt.tags");
-  const items = t.raw("items") as { value: string; label: string }[];
-  return (
-    <Stage labelledBy="impact-title">
-      <StageHeading id="impact-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} />
-      <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((it, i) => (
-          <li key={it.label}>
-            <Reveal delay={i * 0.08} className="s-glass h-full p-5">
-              <PlaceholderTag>{tags("placeholder")}</PlaceholderTag>
-              <p className="s-grad-text mt-4 font-display text-5xl font-bold">{it.value}</p>
-              <p className="mt-2 text-s-muted">{it.label}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 text-center text-base text-s-muted">{t("note")}</p>
-    </Stage>
-  );
-}
-
-export async function Testimonials() {
-  const t = await getTranslations("mkt.home.testimonials");
-  const tags = await getTranslations("mkt.tags");
-  const items = t.raw("items") as { quote: string; who: string; where: string }[];
-  return (
-    <Stage labelledBy="testimonials-title" className="bg-s-bg-2">
-      <StageHeading id="testimonials-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} />
-      <p className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2 text-center text-base text-s-muted">
-        <PlaceholderTag>{tags("placeholder")}</PlaceholderTag> {t("note")}
-      </p>
-      <ul className="mt-10 grid gap-5 md:grid-cols-3">
-        {items.map((it, i) => (
-          <li key={it.who}>
-            <Reveal delay={i * 0.08} className="h-full">
-              <figure className="h-full rounded-[14px] border border-dashed border-s-border-strong bg-s-glass p-6">
-                <Quote className="size-7 text-s-accent" aria-hidden />
-                <blockquote className="mt-3 text-lg italic text-s-text">{it.quote}</blockquote>
-                <figcaption className="mt-4 text-sm">
-                  <span className="block font-semibold text-s-text">{it.who}</span>
-                  <span className="text-s-muted">{it.where}</span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-      <article className="mt-6 flex flex-col gap-4 rounded-[14px] border border-dashed border-s-border-strong p-6 sm:flex-row sm:items-start" aria-labelledby="case-title">
-        <BookOpenCheck className="size-9 shrink-0 text-s-accent-2" aria-hidden />
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-3">
-            <h3 id="case-title" className="text-xl font-semibold text-s-text">
-              {t("caseTitle")}
-            </h3>
-            <PlaceholderTag>{tags("placeholder")}</PlaceholderTag>
-          </div>
-          <p className="mt-2 text-s-muted">{t("caseText")}</p>
-        </div>
-      </article>
     </Stage>
   );
 }

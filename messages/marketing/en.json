@@ -247,7 +247,43 @@
         "badgeText": "Neat, joined-up, rushed, equations, Hindi",
         "titleMain": "Real notebooks are messy.",
         "titleAccent": "We plan for that.",
-        "toTeacher": "Goes to the teacher"
+        "toTeacher": "Goes to the teacher",
+        "realTitle": "Real notebooks we plan for",
+        "realLead": "Pages from real student notebooks, shared with permission: Hindi Social Science, Class 10 Maths and English. Ruled paper, two inks, crossed-out working, Hindi and English on one page.",
+        "realTag": "Real copy · shared with permission",
+        "realNote": "Shown to illustrate real handwriting. These pages were not marked by Skoolix.",
+        "realItems": [
+          {
+            "file": "hindi-sst-1",
+            "subject": "Hindi · Social Science",
+            "alt": "Real notebook page in Hindi: Social Science answers about money and credit, written in blue ink on ruled paper."
+          },
+          {
+            "file": "hindi-sst-2",
+            "subject": "Hindi · Social Science",
+            "alt": "Real notebook page in Hindi: answers about globalisation and foreign trade, with numbered questions circled."
+          },
+          {
+            "file": "maths-real-numbers",
+            "subject": "Class 10 · Maths",
+            "alt": "Real Class 10 maths notebook page: HCF and LCM of 24 and 18, and of 120 and 144, by prime factorisation."
+          },
+          {
+            "file": "maths-word-problems",
+            "subject": "Class 10 · Maths",
+            "alt": "Real Class 10 maths notebook page: word problems on buses for a picnic and traffic lights, solved with HCF and LCM."
+          },
+          {
+            "file": "english-triumph-1",
+            "subject": "English · Literature",
+            "alt": "Real English notebook page: questions in red ink and answers in blue on the chapter A Triumph of Surgery."
+          },
+          {
+            "file": "english-triumph-2",
+            "subject": "English · Literature",
+            "alt": "Real English notebook page: Think about it answers on A Triumph of Surgery, questions in red and answers in blue."
+          }
+        ]
       },
       "parents": {
         "eyebrow": "For parents",
@@ -588,24 +624,25 @@
           "Teacher looks at exceptions",
           "Parent informed"
         ],
-        "alt": "Sample: a handwritten Class 8 maths homework page being checked. It is photographed, the handwriting is read, answers 1, 2, 4 and 5 get red ticks, answer 3 (x = 19) gets a cross and the note “subtract 7, don't add”, the score is 4 out of 5, the teacher looks at question 3, and the parent is told the homework is checked.",
+        "alt": "A real Class 10 maths notebook page, shared with permission: HCF and LCM of 24 and 18, and of 120 and 144. As you scroll, it is photographed, the handwriting is read, all four answers get red ticks as an example of a check, the score is 4 out of 4, and the parent is told the homework is checked.",
         "photo": "Photo is clear",
         "reading": "Reading the handwriting",
-        "read": "5 of 5 answers read",
-        "score": "4 / 5",
+        "read": "4 of 4 answers read",
+        "score": "4 / 4",
         "scoreLabel": "Checked with AI help",
-        "teacher": "Teacher looks at Q3",
+        "teacher": "Nothing unclear: teacher not needed",
         "approved": "Teacher approved",
-        "parent": "Parent informed: homework checked, 4 / 5",
-        "scrollHint": "Scroll to see the page get checked"
+        "parent": "Parent informed: homework checked, 4 / 4",
+        "scrollHint": "Scroll to see the page get checked",
+        "tag": "Real copy · example of a check"
       },
       "answerKey": {
         "eyebrow": "Answer key",
         "badgeText": "Ticks, crosses and a short note",
         "titleMain": "Your answer key.",
         "titleAccent": "Red pen in seconds.",
-        "lead": "The teacher's key and marking rules decide every tick. The AI only applies them, and shows where each mark came from.",
-        "tableLabel": "Sample: student's answers compared with the answer key",
+        "lead": "The teacher's key and marking rules decide every tick. The AI only applies them, and shows where each mark came from. Below: the answers from the real maths page above.",
+        "tableLabel": "A real student's answers (Class 10 maths, shared with permission) compared with the correct answers",
         "colQ": "Question",
         "colWrote": "Student wrote",
         "colKey": "Answer key",
@@ -619,7 +656,8 @@
           "Marking rules can give method marks where working is shown.",
           "Each mistake gets a short note the student can act on.",
           "Unsure about an answer? It goes to the teacher, never a guess."
-        ]
+        ],
+        "tag": "Real copy · example of a check"
       }
     },
     "product": {

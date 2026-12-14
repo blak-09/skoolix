@@ -1,78 +1,24 @@
-import { BookOpen, Camera, CheckCircle2, ClipboardCheck, Eye, GraduationCap, Info, MessageCircle, School, ScanLine, Sparkles, Users } from "lucide-react";
+import { BookOpen, Camera, CheckCircle2, ClipboardCheck, Eye, MessageCircle, ScanLine, Sparkles, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { HandwritingCard, type HandwritingSample } from "@/components/features/handwriting-card";
 import { cn } from "@/lib/cn";
 import { PhoneFrame } from "../phone-frame";
 import { DrawLine } from "../draw-line";
 import { Reveal } from "../reveal";
-import { PlaceholderTag } from "../section";
 import { Stage, StageBadge, StageHeading } from "../stage";
 import { AnswerKeyTable, type AnswerKeyText } from "./answer-key";
 import { ModesEngine, type EngineText } from "./modes-engine";
+import { RealNotebooks, type RealItem } from "./real-notebooks";
 
 type TT = { title: string; text: string };
 
-export async function TrustedBy() {
-  const t = await getTranslations("mkt.home.trust");
-  const tags = await getTranslations("mkt.tags");
-  const items = t.raw("items") as string[];
-  const icons = [School, GraduationCap, BookOpen];
-  // The row is repeated so the slow scroll loops without a gap. Copies are hidden from screen readers.
-  const row = (copy: number) => (
-    <ul aria-hidden={copy > 0 || undefined} className="flex shrink-0 items-center gap-4 pr-4">
-      {[0, 1].flatMap((rep) =>
-        items.map((it, i) => {
-          const Icon = icons[i % icons.length];
-          return (
-            <li key={`${rep}-${it}`} aria-hidden={rep > 0 || undefined} className={cn("s-glass flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full px-6 py-3.5 text-lg font-semibold text-s-text")}>
-              <Icon className="size-6 text-s-accent" aria-hidden /> {it}
-            </li>
-          );
-        }),
-      )}
-    </ul>
-  );
-  return (
-    <section aria-labelledby="trust-title" className="s-stage relative overflow-clip border-y border-s-border bg-s-bg-2 py-12">
-      <h2 id="trust-title" className="mx-auto max-w-3xl px-5 text-center text-base font-semibold uppercase tracking-[0.12em] text-s-muted">
-        {t("title")}
-      </h2>
-      <div className="s-marquee-mask mt-8 flex overflow-hidden">
-        <div className="s-marquee flex">
-          {row(0)}
-          {row(1)}
-        </div>
-      </div>
-      <p className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2 px-5 text-center text-base text-s-muted">
-        <PlaceholderTag>{tags("placeholder")}</PlaceholderTag> {t("note")}
-      </p>
-    </section>
-  );
-}
-
 export async function Problem() {
   const t = await getTranslations("mkt.home.problem");
-  const tags = await getTranslations("mkt.tags");
-  const stats = t.raw("stats") as { value: string; label: string }[];
   const flow = t.raw("flow") as TT[];
   const icons = [BookOpen, Camera, Sparkles, Eye, MessageCircle];
   return (
     <Stage labelledBy="problem-title">
       <StageHeading id="problem-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} lead={t("lead")} />
-      <ul className="mt-14 grid gap-4 sm:grid-cols-3">
-        {stats.map((s, i) => (
-          <li key={s.label}>
-            <Reveal delay={i * 0.08} className="s-glass relative h-full p-6 sm:p-7">
-              <PlaceholderTag className="absolute right-4 top-4">{tags("placeholder")}</PlaceholderTag>
-              <p className="s-grad-text mt-6 font-display text-5xl font-bold tabular sm:text-6xl">{s.value}</p>
-              <p className="mt-3 text-lg text-s-muted">{s.label}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-center text-sm text-s-muted">{t("statsNote")}</p>
-
-      <h3 className="mt-20 text-center font-display text-2xl font-bold sm:text-3xl">{t("flowTitle")}</h3>
+      <h3 className="mt-16 text-center font-display text-2xl font-bold sm:text-3xl">{t("flowTitle")}</h3>
       <div className="relative mt-10">
         {/* the line joining the five steps: down the left on phones, across on wider screens */}
         <DrawLine className="bottom-10 left-7 top-10 w-0.5 md:inset-x-[10%] md:bottom-auto md:top-7 md:h-0.5 md:w-auto" />
@@ -113,9 +59,8 @@ export async function TwoModes() {
 
 export async function AnswerKey() {
   const t = await getTranslations("mkt.home.answerKey");
-  const tags = await getTranslations("mkt.tags");
   const keys = ["tableLabel", "colQ", "colWrote", "colKey", "colMark", "right", "wrong", "note", "total"] as const;
-  const text = { ...(Object.fromEntries(keys.map((k) => [k, t(k)])) as Omit<AnswerKeyText, "sampleTag">), sampleTag: tags("sample") };
+  const text = { ...(Object.fromEntries(keys.map((k) => [k, t(k)])) as Omit<AnswerKeyText, "tag">), tag: t("tag") };
   const points = t.raw("points") as string[];
   return (
     <Stage id="answer-key" labelledBy="key-title" className="bg-s-bg-2">
@@ -139,23 +84,10 @@ export async function AnswerKey() {
 
 export async function Handwriting() {
   const t = await getTranslations("mkt.home.hand");
-  const samples: HandwritingSample[] = ["neat", "cursive", "rough", "equations", "hindi"];
   return (
     <Stage labelledBy="hand-title">
       <StageHeading id="hand-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} lead={t("lead")} />
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {samples.map((s, i) => (
-          <li key={s}>
-            <Reveal delay={(i % 3) * 0.08} className="h-full transition-transform duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0">
-              <HandwritingCard sample={s} site lowNote={t("toTeacher")} className={cn("h-full", i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]")} />
-            </Reveal>
-          </li>
-        ))}
-        <li className="flex items-center gap-3 rounded-[14px] border border-dashed border-s-border-strong p-6 text-lg text-s-muted">
-          <Info className="size-6 shrink-0 text-s-accent" aria-hidden />
-          <p>{t("note")}</p>
-        </li>
-      </ul>
+      <RealNotebooks title={t("realTitle")} lead={t("realLead")} tag={t("realTag")} note={t("realNote")} items={t.raw("realItems") as RealItem[]} />
     </Stage>
   );
 }

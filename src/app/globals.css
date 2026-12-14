@@ -398,8 +398,7 @@
 
 /* Speed on cheap phones: sections far below the fold are not laid out or painted
    until the visitor scrolls near them. Their size is remembered once seen, so nothing jumps. */
-.site main > .s-stage ~ .s-stage ~ .s-stage,
-.site > footer {
+.site main > .s-stage ~ .s-stage ~ .s-stage {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
