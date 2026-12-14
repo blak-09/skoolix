@@ -10,16 +10,10 @@ import mathsWordProblems from "@/../public/samples/real/maths-word-problems.webp
  * Real notebook pages, shared with permission (no names, roll numbers or school names on them).
  * Labelled as real copies, and clearly not marked by Skoolix.
  */
-const FILES: Record<string, StaticImageData> = {
-  "hindi-sst-1": hindiSst1,
-  "hindi-sst-2": hindiSst2,
-  "maths-real-numbers": mathsRealNumbers,
-  "maths-word-problems": mathsWordProblems,
-  "english-triumph-1": englishTriumph1,
-  "english-triumph-2": englishTriumph2,
-};
+/** In the same order as `realItems` in the message files. */
+const FILES: StaticImageData[] = [hindiSst1, hindiSst2, mathsRealNumbers, mathsWordProblems, englishTriumph1, englishTriumph2];
 
-export type RealItem = { file: string; subject: string; alt: string };
+export type RealItem = { subject: string; alt: string };
 
 export function RealNotebooks({ title, lead, tag, note, items }: { title: string; lead: string; tag: string; note: string; items: RealItem[] }) {
   return (
@@ -29,11 +23,11 @@ export function RealNotebooks({ title, lead, tag, note, items }: { title: string
       </h3>
       <p className="mx-auto mt-3 max-w-2xl text-center text-lg text-s-muted">{lead}</p>
       <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-        {items.map((it) => (
-          <li key={it.file} className="w-[78%] shrink-0 snap-center sm:w-auto">
+        {items.map((it, i) => (
+          <li key={it.alt} className="w-[78%] shrink-0 snap-center sm:w-auto">
             <figure className="s-glass h-full overflow-hidden p-2">
               <div className="relative aspect-[3/4] overflow-hidden rounded-[10px]">
-                <Image src={FILES[it.file]} alt={it.alt} placeholder="blur" sizes="(min-width: 1024px) 23rem, (min-width: 640px) 45vw, 78vw" className="size-full object-cover object-top" />
+                <Image src={FILES[i]} alt={it.alt} placeholder="blur" sizes="(min-width: 1024px) 23rem, (min-width: 640px) 45vw, 78vw" className="size-full object-cover object-top" />
                 <span className="absolute left-2 top-2 rounded-full bg-[#14213D]/90 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">{tag}</span>
               </div>
               <figcaption className="px-2 pb-1 pt-3 text-base font-semibold text-s-text">{it.subject}</figcaption>
