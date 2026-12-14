@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/
 import { useSyncExternalStore } from "react";
 import { useDemo } from "@/lib/demo/settings";
 import * as api from "./index";
+import type { SubjectId } from "./types";
 
 const noop = () => () => {};
 
@@ -42,7 +43,8 @@ export const useJoinStatus = (linkId: string) => useApi("joinStatus", () => api.
 export const useTeacherToday = () => useApi("teacherToday", api.getTeacherToday);
 export const useRoster = (groupId: string) => useApi("roster", () => api.getRoster(groupId), [groupId]);
 export const useMyClasses = () => useApi("myClasses", api.getMyClasses);
-export const useAttendanceDay = (groupId: string, date: string) => useApi("attendanceDay", () => api.getAttendanceDay(groupId, date), [groupId, date]);
+export const useAttendanceDay = (groupId: string, date: string, subjectId: SubjectId | null = null) =>
+  useApi("attendanceDay", () => api.getAttendanceDay(groupId, date, subjectId), [groupId, date, subjectId]);
 export const useTeacherHomework = () => useApi("teacherHomework", api.getTeacherHomework);
 export const useHomeworkCheck = (id: string) => useApi("homeworkCheck", () => api.getHomeworkCheck(id), [id]);
 export const useTeacherTests = () => useApi("teacherTests", api.getTeacherTests);

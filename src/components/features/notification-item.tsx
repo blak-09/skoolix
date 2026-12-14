@@ -26,6 +26,7 @@ import { formatDate, formatTime } from "@/lib/format";
 
 const ICON: Record<NotificationKind, { icon: LucideIcon; className: string }> = {
   absent: { icon: CalendarX, className: "bg-danger-bg text-danger" },
+  absent_subject: { icon: CalendarX, className: "bg-danger-bg text-danger" },
   late: { icon: AlarmClock, className: "bg-warning-bg text-warning" },
   homework_new: { icon: NotebookPen, className: "bg-info-bg text-info" },
   homework_checked: { icon: BookCheck, className: "bg-success-bg text-success" },

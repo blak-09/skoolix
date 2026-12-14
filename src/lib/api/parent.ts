@@ -159,7 +159,7 @@ export function getAttendanceMonth(studentId: string, month: string): Promise<At
       const t = today();
       const days = Array.from({ length: count }, (_, i) => {
         const date = `${month}-${String(i + 1).padStart(2, "0")}`;
-        const rec = db.attendance.find((a) => a.studentId === studentId && a.date === date);
+        const rec = db.attendance.find((a) => a.studentId === studentId && a.date === date && !a.subjectId);
         const mark: DayMark = rec ? rec.status : new Date(y, m - 1, i + 1).getDay() === 0 ? "holiday" : date > t ? "future" : "not_marked";
         return { date, mark };
       });

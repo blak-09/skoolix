@@ -86,7 +86,10 @@
     "science": "Science",
     "english": "English",
     "hindi": "Hindi",
-    "social": "Social Science"
+    "social": "Social Science",
+    "physics": "Physics",
+    "chemistry": "Chemistry",
+    "biology": "Biology"
   },
   "nav": {
     "home": "Home",
@@ -113,6 +116,7 @@
   },
   "notify": {
     "absent": "{child} was marked absent on {date}.",
+    "absent_subject": "{child} was marked absent in {subject} class on {date}.",
     "late": "{child} came late on {date}.",
     "homework_new": "New {subject} homework: {title}.",
     "homework_checked": "{subject} homework checked with AI help: {marks} out of {max}.",
@@ -692,7 +696,7 @@
     },
     "att": {
       "title": "Attendance",
-      "intro": "Tap a name to change it: present, absent, late. Save once at the end.",
+      "intro": "Swipe right for present, left for absent, double tap for late. Or switch to the list. Save once at the end.",
       "noClasses": "You have no classes yet",
       "noStudents": "No students in this class yet",
       "sheetTitle": "Class {group}",
@@ -710,7 +714,26 @@
       "allHere": "Everyone is here today. No alerts were sent.",
       "edit": "Change attendance",
       "failed": "Could not save. Please try again.",
-      "roll": "Roll"
+      "roll": "Roll",
+      "period": "Period",
+      "register": "Whole day (class register)",
+      "sheetTitleSubject": "{group} · {subject}",
+      "modeLabel": "How to mark",
+      "modeSwipe": "Swipe",
+      "modeList": "List",
+      "swipeShort": "one child at a time",
+      "swipeHint": "Swipe right: present · Swipe left: absent · Double tap: late",
+      "progress": "{n} of {total}",
+      "progressLabel": "Children marked",
+      "cardRole": "student card",
+      "cardLabel": "Roll {roll}, {name}. Right arrow: present. Left arrow: absent. Down arrow: late.",
+      "announce": "{name}: {status}",
+      "undone": "Undone: {name}",
+      "undo": "Undo",
+      "restPresent": "Mark the other {n} present",
+      "registerSays": "Class register today: {status}",
+      "reviewNote": "Everyone is marked. Check the list, tap a name to change it, then save.",
+      "saveNoteSubject": "A parent is told only if the child came to school but missed this class."
     },
     "students": {
       "title": "Students",

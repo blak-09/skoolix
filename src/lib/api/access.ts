@@ -3,7 +3,7 @@
  * BACKEND: row-level security enforces these same rules in the database.
  */
 import type { CallContext } from "./client";
-import type { DemoDb, Notification, TestCopy } from "./types";
+import type { DemoDb, Notification, SubjectId, TestCopy } from "./types";
 import { sumMarks } from "@/lib/fixtures/ids";
 import { isoDay } from "@/lib/fixtures/rng";
 
@@ -14,6 +14,20 @@ let seq = 0;
 export const newId = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
 /* ---------- access helpers (BACKEND: row-level security does this) ---------- */
+
+/**
+ * The attendance a teacher may take for a group: `null` is the class register for the
+ * whole day (class teacher only), a subject is that subject's period (its teacher).
+ * A coaching batch has one subject, so it has only its register.
+ */
+export function attendancePeriods(db: DemoDb, teacherId: string, groupId: string): (SubjectId | null)[] {
+  const g = db.groups.find((x) => x.id === groupId);
+  if (!g) return [];
+  const subjects = db.assignments.filter((a) => a.groupId === groupId && a.teacherId === teacherId).map((a) => a.subjectId);
+  const isClassTeacher = g.classTeacherId === teacherId;
+  if (g.kind === "batch") return isClassTeacher || subjects.length ? [null] : [];
+  return [...(isClassTeacher ? [null] : []), ...subjects];
+}
 
 /** Students a parent may see: approved links only. */
 export function parentStudentIds(db: DemoDb, parentId: string): string[] {

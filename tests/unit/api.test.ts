@@ -38,10 +38,10 @@ describe("sample data", () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
   });
 
-  it("has 8 students per section, 24 teachers and homework in every status", () => {
+  it("has 8 students per section (classes 6 to 12), 24 teachers and homework in every status", () => {
     const db = createDemoDb({ today: TODAY });
-    expect(db.groups).toHaveLength(10);
-    expect(db.students).toHaveLength(80);
+    expect(db.groups).toHaveLength(12); // 6 A … 10 B, plus 11 A and 12 A
+    expect(db.students).toHaveLength(96);
     expect(db.teachers).toHaveLength(24);
     const statuses = new Set(db.submissions.map((s) => s.status));
     for (const s of ["not_submitted", "checking", "checked", "needs_teacher", "excused", "late"]) expect(statuses).toContain(s);

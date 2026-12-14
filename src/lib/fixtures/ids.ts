@@ -4,7 +4,7 @@ import type { TestCopy } from "@/lib/api/types";
  * Small constants about the sample data. Kept apart from build.ts so that pages
  * can use them without loading the whole sample-data generator.
  */
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 export const PRIVACY_NOTICE_VERSION = "2026-12-draft-1";
 
 /** Fixed ids for the people the demo logs in as. */

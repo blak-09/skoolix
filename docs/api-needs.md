@@ -76,8 +76,8 @@ Privacy notice version today: `2026-12-draft-1` (`src/server/privacy.ts`), pendi
 | `getTeacherToday` | — | cards: attendance to take, homework to look at, tests to review, requests | |
 | `getMyClasses` | — | own groups, class-teacher groups first | |
 | `getRoster` | groupId | students by roll number | Teacher (own group) or admin. |
-| `getAttendanceDay` | groupId, date | roster with any saved marks | |
-| `saveAttendance` | groupId, date, `{ studentId: present/absent/late }` | absent count, parents alerted | Saved once for the whole class. *Alerts parent* for absent or late. *Audited* (`attendance.save`). |
+| `getAttendanceDay` | groupId, date, period (subject, or none for the whole-day register) | roster with saved marks; for a period, also what the register says; the periods this teacher may take | Register: class teacher only. A subject period: that subject's teacher in that class. A coaching batch has only its register. No future dates. |
+| `saveAttendance` | groupId, date, `{ studentId: present/absent/late }`, period | absent count, parents alerted | Saved once for the class and period; a period never changes the day's count (the register does). Register: *alerts parent* for absent or late. Period: *alerts parent* (`absent_subject`) only if absent from that class while the register does not say absent for the day; no alert for late. Saving again never repeats an alert. *Audited* (`attendance.save`, with the subject). BACKEND: `attendance` needs a nullable `subject_id`, unique on (student, date, subject). |
 | `addRemark` | studentId, type, category, text, visibleToParent | — | The parent sees it only if visible. *Audited*. |
 | `addSportsEntry` | studentId, event, result, date, certificate | — | *Audited*. |
 | `getTeacherMeetings` / `answerMeeting` | meetingId, confirmed or declined, reply | — | The parent is told. *Audited* (`meeting.accept` / `meeting.decline`). |

@@ -37,7 +37,7 @@ test.describe("accessibility across school colours", () => {
   test("with reduced motion, numbers appear at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/admin");
-    await expect(page.getByText("80", { exact: true }).first()).toBeVisible({
+    await expect(page.getByText("96", { exact: true }).first()).toBeVisible({
       timeout: 3000,
     });
   });

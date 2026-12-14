@@ -11,7 +11,8 @@ export type ISODateTime = string;
 export type OrgType = "school" | "coaching";
 export type Role = "parent" | "teacher" | "admin";
 export type Locale = "en" | "hi";
-export type SubjectId = "maths" | "science" | "english" | "hindi" | "social";
+/** Classes 6 to 10 study science and social science; classes 11 and 12 (science stream) study physics, chemistry and biology. */
+export type SubjectId = "maths" | "science" | "english" | "hindi" | "social" | "physics" | "chemistry" | "biology";
 
 export interface Organisation {
   id: ID;
@@ -130,6 +131,8 @@ export interface AttendanceRecord {
   date: ISODate;
   status: AttendanceStatus;
   markedBy: ID;
+  /** The subject period this mark is for. Missing means the class register for the whole day. */
+  subjectId?: SubjectId;
 }
 
 /* ---------- Answer sheets (shared by homework and tests) ---------- */
@@ -352,6 +355,7 @@ export interface MeetingRequest {
 
 export type NotificationKind =
   | "absent"
+  | "absent_subject"
   | "late"
   | "homework_new"
   | "homework_checked"

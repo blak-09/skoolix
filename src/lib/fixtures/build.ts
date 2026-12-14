@@ -43,6 +43,9 @@ import { DEMO, DB_VERSION, PRIVACY_NOTICE_VERSION, sumMarks } from "./ids";
 export { DEMO, DB_VERSION, PRIVACY_NOTICE_VERSION, sumMarks } from "./ids";
 
 const SUBJECTS: SubjectId[] = ["maths", "science", "english", "hindi", "social"];
+/** Classes 11 and 12: the science stream. */
+const SENIOR_SUBJECTS: SubjectId[] = ["maths", "physics", "chemistry", "biology", "english"];
+const subjectsFor = (classLevel: number) => (classLevel > 10 ? SENIOR_SUBJECTS : SUBJECTS);
 const STYLES = ["neat", "neat", "cursive", "cursive", "rough"] as const;
 
 
@@ -50,6 +53,8 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
   const orgType = opts.orgType ?? "school";
   const today = opts.today ?? new Date();
   const rng = createRng(opts.seed ?? 20261214);
+  // Classes 11 and 12 draw from their own stream, so adding them left classes 6–10 unchanged.
+  const seniorRng = createRng((opts.seed ?? 20261214) + 1112);
   const now = today.toISOString();
   const dayAgo = (n: number) => addDays(today, -n);
 
@@ -61,9 +66,12 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
 
   const groups: Group[] =
     orgType === "school"
-      ? [6, 7, 8, 9, 10].flatMap((lv) =>
-          ["A", "B"].map((sec) => ({ id: `g-${lv}${sec.toLowerCase()}`, orgId: org.id, kind: "section" as const, name: `${lv} ${sec}`, classLevel: lv, classTeacherId: null })),
-        )
+      ? [
+          ...[6, 7, 8, 9, 10].flatMap((lv) =>
+            ["A", "B"].map((sec) => ({ id: `g-${lv}${sec.toLowerCase()}`, orgId: org.id, kind: "section" as const, name: `${lv} ${sec}`, classLevel: lv, classTeacherId: null })),
+          ),
+          ...[11, 12].map((lv) => ({ id: `g-${lv}a`, orgId: org.id, kind: "section" as const, name: `${lv} A`, classLevel: lv, classTeacherId: null })),
+        ]
       : [
           { id: "g-8m", name: "Class 8 Maths · Evening", classLevel: 8, schedule: "Mon, Wed, Fri · 5–7 PM" },
           { id: "g-9s", name: "Class 9 Science · Morning", classLevel: 9, schedule: "Tue, Thu, Sat · 7–9 AM" },
@@ -72,6 +80,10 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
           { id: "g-7m", name: "Class 7 Maths · Evening", classLevel: 7, schedule: "Tue, Thu · 5–7 PM" },
           { id: "g-6f", name: "Class 6 Foundation", classLevel: 6, schedule: "Mon to Fri · 4–5 PM" },
         ].map((b) => ({ ...b, orgId: org.id, kind: "batch" as const, classTeacherId: null }));
+
+  const seniorIds = new Set(groups.filter((g) => g.classLevel > 10).map((g) => g.id));
+  /** The random stream for a class: its own for classes 11 and 12. */
+  const rngFor = (groupId: string) => (seniorIds.has(groupId) ? seniorRng : rng);
 
   /* ---------- people ---------- */
   const admins: DemoDb["admins"] = [
@@ -107,8 +119,8 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
   });
   if (orgType === "school") {
     for (const g of groups) {
-      SUBJECTS.forEach((sub, si) => {
-        const t = sub === "maths" && ["g-8a", "g-8b", "g-9a"].includes(g.id) ? DEMO.teacherId : teachers[1 + ((g.classLevel * 5 + si) % (teachers.length - 1))].id;
+      subjectsFor(g.classLevel).forEach((sub, si) => {
+        const t = sub === "maths" && ["g-8a", "g-8b", "g-9a", "g-11a", "g-12a"].includes(g.id) ? DEMO.teacherId : teachers[1 + ((g.classLevel * 5 + si) % (teachers.length - 1))].id;
         assignments.push({ teacherId: t, groupId: g.id, subjectId: sub });
       });
     }
@@ -124,10 +136,11 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
   const usedNames = new Set<string>();
   let admission = orgType === "school" ? 1001 : 201;
   for (const g of groups) {
+    const R = rngFor(g.id);
     for (let r = 1; r <= 8; r++) {
       let name: string;
       do {
-        name = `${rng.pick(rng.chance(0.5) ? FIRST_NAMES_GIRLS : FIRST_NAMES_BOYS)} ${rng.pick(SURNAMES)}`;
+        name = `${R.pick(R.chance(0.5) ? FIRST_NAMES_GIRLS : FIRST_NAMES_BOYS)} ${R.pick(SURNAMES)}`;
       } while (usedNames.has(name));
       usedNames.add(name);
       students.push({ id: `s-${g.id.slice(2)}-${r}`, orgId: org.id, groupId: g.id, name, admissionNo: `${orgType === "school" ? "S" : "B"}-${admission++}`, rollNo: r, status: "active" });
@@ -147,12 +160,13 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
   let pendingInMeena = 0;
   for (const s of students) {
     if (DEMO.childIds.includes(s.id as (typeof DEMO.childIds)[number])) continue;
+    const R = rngFor(s.groupId);
     const surname = s.name.split(" ")[1];
-    const roll = rng.next();
+    const roll = R.next();
     if (roll < 0.18) continue; // parent has not joined yet
     const pid = `p-${s.id.slice(2)}`;
-    const rel = rng.chance(0.6) ? "mother" : "father";
-    parents.push({ id: pid, orgId: org.id, name: `${rng.pick(ADULT_FIRST)} ${surname}`, phone: `9${rng.int(7, 9)}${rng.int(100, 999)} ${rng.int(10000, 99999)}`, locale: rng.chance(0.35) ? "hi" : "en", channels: { inApp: true, whatsapp: rng.chance(0.6), sms: false, email: false } });
+    const rel = R.chance(0.6) ? "mother" : "father";
+    parents.push({ id: pid, orgId: org.id, name: `${R.pick(ADULT_FIRST)} ${surname}`, phone: `9${R.int(7, 9)}${R.int(100, 999)} ${R.int(10000, 99999)}`, locale: R.chance(0.35) ? "hi" : "en", channels: { inApp: true, whatsapp: R.chance(0.6), sms: false, email: false } });
     const pending = (s.groupId === meenaGroup && pendingInMeena < 3) || roll > 0.95;
     if (s.groupId === meenaGroup && pending) pendingInMeena++;
     links.push({
@@ -161,10 +175,10 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
       studentId: s.id,
       relationship: rel,
       status: pending ? "pending" : "approved",
-      requestedAt: atTime(dayAgo(pending ? rng.int(0, 3) : rng.int(20, 70)), rng.int(8, 21)),
+      requestedAt: atTime(dayAgo(pending ? R.int(0, 3) : R.int(20, 70)), R.int(8, 21)),
       // One request has a typo in the admission number, to show the mismatch warning.
       admissionNoEntered: pending && pendingInMeena === 2 ? s.admissionNo.replace(/\d$/, (d) => String((Number(d) + 1) % 10)) : s.admissionNo,
-      ...(pending ? {} : { decidedBy: rng.chance(0.5) ? DEMO.adminId : findGroup(groups, s.groupId).classTeacherId!, decidedAt: atTime(dayAgo(rng.int(5, 19)), 10) }),
+      ...(pending ? {} : { decidedBy: R.chance(0.5) ? DEMO.adminId : findGroup(groups, s.groupId).classTeacherId!, decidedAt: atTime(dayAgo(R.int(5, 19)), 10) }),
     });
   }
   const consents: DemoDb["consents"] = [
@@ -179,7 +193,7 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
     const d = dayAgo(back);
     if (!isSchoolDay(d)) continue;
     for (const s of students) {
-      const r = rng.next();
+      const r = rngFor(s.groupId).next();
       const isAarav = s.id === DEMO.childIds[0];
       // Aarav is absent twice and late once, so the parent screens have something to show.
       const status = isAarav && (back === 3 || back === 12) ? "absent" : isAarav && back === 6 ? "late" : r < 0.05 ? "absent" : r < 0.08 ? "late" : "present";
@@ -190,13 +204,14 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
   /* ---------- homework ---------- */
   const homework: HomeworkAssignment[] = [];
   const submissions: HomeworkSubmission[] = [];
-  const studentSkill = new Map(students.map((s) => [s.id, 0.55 + rng.next() * 0.4]));
+  const studentSkill = new Map(students.map((s) => [s.id, 0.55 + rngFor(s.groupId).next() * 0.4]));
   studentSkill.set(DEMO.childIds[0], 0.78);
-  const studentStyle = new Map(students.map((s) => [s.id, rng.pick(STYLES)]));
+  const studentStyle = new Map(students.map((s) => [s.id, rngFor(s.groupId).pick(STYLES)]));
   studentStyle.set(DEMO.childIds[0], "neat");
 
   for (const g of groups) {
-    const subs: SubjectId[] = orgType === "school" ? ["maths", "science"] : [assignments.find((a) => a.groupId === g.id)!.subjectId];
+    const R = rngFor(g.id);
+    const subs: SubjectId[] = orgType === "school" ? (g.classLevel > 10 ? ["maths", "physics"] : ["maths", "science"]) : [assignments.find((a) => a.groupId === g.id)!.subjectId];
     for (const sub of subs) {
       const sets = bankFor(sub, g.classLevel);
       const teacherId = assignments.find((a) => a.groupId === g.id && a.subjectId === sub)?.teacherId ?? teachers[0].id;
@@ -227,7 +242,7 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
 
         for (const st of students.filter((x) => x.groupId === g.id)) {
           let status: HomeworkStatus;
-          const r = rng.next();
+          const r = R.next();
           if (open) status = r < 0.45 ? "not_submitted" : r < 0.55 ? "checking" : r < 0.62 ? "needs_teacher" : "checked";
           else status = r < 0.07 ? "not_submitted" : r < 0.1 ? "excused" : r < 0.18 ? "needs_teacher" : r < 0.23 ? "late" : "checked";
           // Fixed stories for the demo child: one open item to upload, one not done, the rest checked.
@@ -242,18 +257,18 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
           if (status !== "not_submitted" && status !== "excused") {
             const style = studentStyle.get(st.id)!;
             const { page, ai } = makeAttempt({
-              rng,
+              rng: R,
               id: subm.id,
               questions: qs,
               skill: studentSkill.get(st.id)!,
               style: status === "needs_teacher" && style !== "rough" ? "rough" : style,
               header: `${st.name.split(" ")[0]} · ${g.name}`,
               checkedAt: atTime(created, 20),
-              skipLast: rng.chance(0.08) ? 1 : 0,
+              skipLast: R.chance(0.08) ? 1 : 0,
             });
             subm.pages = [page];
-            subm.submittedAt = atTime(status === "late" ? due : created, status === "late" ? 10 : rng.int(16, 21), rng.int(0, 59));
-            subm.submittedVia = rng.pick(["parent", "parent", "parent", "scan_corner", "teacher_bulk"] as const);
+            subm.submittedAt = atTime(status === "late" ? due : created, status === "late" ? 10 : R.int(16, 21), R.int(0, 59));
+            subm.submittedVia = R.pick(["parent", "parent", "parent", "scan_corner", "teacher_bulk"] as const);
             if (status === "checked" || status === "late" || status === "needs_teacher") {
               subm.ai = { ...ai, ...(status === "needs_teacher" ? { confidence: Math.min(ai.confidence, 0.72), flagReason: "low_confidence" as const } : {}) };
             }
@@ -289,7 +304,8 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
   const tests: Test[] = [];
   const copies: TestCopy[] = [];
   for (const g of groups) {
-    const subs: SubjectId[] = orgType === "school" ? SUBJECTS : [assignments.find((a) => a.groupId === g.id)!.subjectId];
+    const R = rngFor(g.id);
+    const subs: SubjectId[] = orgType === "school" ? subjectsFor(g.classLevel) : [assignments.find((a) => a.groupId === g.id)!.subjectId];
     for (const sub of subs) {
       const sets = bankFor(sub, g.classLevel);
       const teacherId = assignments.find((a) => a.groupId === g.id && a.subjectId === sub)?.teacherId ?? teachers[0].id;
@@ -307,7 +323,7 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
         for (const st of students.filter((x) => x.groupId === g.id)) {
           const style = studentStyle.get(st.id)!;
           const { page, ai } = makeAttempt({
-            rng,
+            rng: R,
             id: `${id}-${st.rollNo}`,
             questions: qs,
             skill: Math.min(0.97, studentSkill.get(st.id)! + ri * 0.04),
@@ -320,11 +336,11 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
           if (round.status === "published") {
             const marks = Object.fromEntries(ai.questions.map((q) => [q.qNo, q.marks]));
             // Teachers sometimes change a mark: that is the point of review.
-            if (rng.chance(0.15)) {
+            if (R.chance(0.15)) {
               const q = ai.questions.find((x) => x.verdict === "partial" || x.verdict === "wrong");
               if (q) marks[q.qNo] = Math.min(q.max, q.marks + 1);
             }
-            copy.review = { marks, comment: rng.pick(["Good effort. Revise the steps.", "Well done. Keep practising.", "Careful with signs.", "Neat work."]), approvedBy: teacherId, approvedAt: atTime(dayAgo(round.ago - 2), 17) };
+            copy.review = { marks, comment: R.pick(["Good effort. Revise the steps.", "Well done. Keep practising.", "Careful with signs.", "Neat work."]), approvedBy: teacherId, approvedAt: atTime(dayAgo(round.ago - 2), 17) };
             copy.status = "approved";
           }
           copies.push(copy);
@@ -336,23 +352,24 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
   /* ---------- remarks, sports, meetings ---------- */
   const remarks: Remark[] = [];
   for (const s of students) {
-    const n = s.id === DEMO.childIds[0] ? 4 : rng.int(0, 2);
+    const R = rngFor(s.groupId);
+    const n = s.id === DEMO.childIds[0] ? 4 : R.int(0, 2);
     for (let i = 0; i < n; i++) {
-      const positive = s.id === DEMO.childIds[0] ? i !== 1 : rng.chance(0.7);
+      const positive = s.id === DEMO.childIds[0] ? i !== 1 : R.chance(0.7);
       remarks.push({
         id: `r-${s.id.slice(2)}-${i}`,
         studentId: s.id,
         teacherId: findGroup(groups, s.groupId).classTeacherId!,
         type: positive ? "positive" : "attention",
-        category: rng.chance(0.6) ? "academic" : "behaviour",
-        text: positive ? rng.pick(POSITIVE_REMARKS) : rng.pick(ATTENTION_REMARKS),
-        date: isoDay(dayAgo(rng.int(1, 28))),
-        visibleToParent: s.id === DEMO.childIds[0] ? true : rng.chance(0.85),
+        category: R.chance(0.6) ? "academic" : "behaviour",
+        text: positive ? R.pick(POSITIVE_REMARKS) : R.pick(ATTENTION_REMARKS),
+        date: isoDay(dayAgo(R.int(1, 28))),
+        visibleToParent: s.id === DEMO.childIds[0] ? true : R.chance(0.85),
       });
     }
   }
   const sports: SportsEntry[] = [];
-  for (const s of rng.shuffle(students).slice(0, 22)) {
+  for (const s of rng.shuffle(students.filter((x) => !seniorIds.has(x.groupId))).slice(0, 22)) {
     const [event, result] = rng.pick(SPORTS_EVENTS);
     sports.push({ id: `sp-${s.id.slice(2)}`, studentId: s.id, event, result, date: isoDay(dayAgo(rng.int(3, 80))), hasCertificate: rng.chance(0.6) });
   }
@@ -439,7 +456,8 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
     createdAt: now,
     org,
     groups,
-    subjects: SUBJECTS.map((id) => ({ id, aiCheckable: id === "maths" || id === "science" })),
+    // Physics, chemistry and biology stay teacher-checked until the accuracy test (CLAUDE.md section 9) proves them.
+    subjects: [...SUBJECTS, "physics", "chemistry", "biology"].map((id) => ({ id: id as SubjectId, aiCheckable: id === "maths" || id === "science" })),
     admins,
     teachers,
     assignments,

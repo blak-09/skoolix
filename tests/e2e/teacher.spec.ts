@@ -7,6 +7,7 @@ test.describe("teacher journeys", () => {
     await expect(page.getByRole("heading", { name: "Class 8 B" })).toBeVisible();
     await settle(page);
     await expectAccessible(page);
+    await page.getByRole("radio", { name: "List" }).click();
     await page.getByRole("button", { name: "Mark all present" }).click();
     await page.getByRole("button", { name: /^Roll 1 / }).click(); // present → absent
     await expect(page.getByRole("button", { name: /^Roll 1 .* Absent$/ })).toBeVisible();
@@ -133,7 +134,7 @@ test.describe("teacher journeys", () => {
   test("teacher screens render in Hindi", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "locale", value: "hi", url: baseURL! }]);
     for (const [path, text] of [
-      ["/teacher/attendance", "हाज़िरी सेव करें"],
+      ["/teacher/attendance", "दाएँ स्वाइप: हाज़िर"],
       ["/teacher/homework", "होमवर्क दें"],
       ["/teacher/tests", "AI जाँच वाला नया टेस्ट"],
       ["/teacher/scan", "कौन-सा होमवर्क?"],

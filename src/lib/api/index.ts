@@ -32,6 +32,7 @@ import { needsLook } from "./teacher";
 export type * from "./types";
 
 import {
+  attendancePeriods,
   audit,
   canSeeStudent,
   notifyParents,
@@ -171,8 +172,9 @@ export function getParentHome(studentId: string): Promise<ParentHome | null> {
       const student = db.students.find((s) => s.id === studentId)!;
       const group = db.groups.find((g) => g.id === student.groupId)!;
       const monthStart = today().slice(0, 7);
+      // The class register decides the day; subject periods are extra detail.
       const att = db.attendance.filter(
-        (a) => a.studentId === studentId && a.date.startsWith(monthStart),
+        (a) => a.studentId === studentId && a.date.startsWith(monthStart) && !a.subjectId,
       );
       const present = att.filter((a) => a.status === "present").length;
       const late = att.filter((a) => a.status === "late").length;
@@ -359,6 +361,7 @@ export function getTeacherToday(): Promise<TeacherToday | null> {
             !db.attendance.some(
               (a) =>
                 a.date === today() &&
+                !a.subjectId &&
                 db.students.find((s) => s.id === a.studentId)?.groupId === g.id,
             ),
         ),
@@ -412,28 +415,44 @@ export function getRoster(groupId: string): Promise<Student[]> {
 }
 
 /**
- * Teacher (class teacher or subject teacher of the group): save a day's attendance once.
- * Each absent child's parents get one calm alert. Audited.
+ * Teacher: save attendance once for a day and period. The class register (`subjectId`
+ * null) is the class teacher's; a subject period is that subject teacher's.
+ * Parents get one calm alert: for the register, when the child is absent or late; for a
+ * period, only when the child missed that class although the register says they came.
+ * Saving again never repeats an alert. Audited.
  */
 export function saveAttendance(
   groupId: string,
   date: string,
   marks: Record<string, AttendanceStatus>,
+  subjectId: SubjectId | null = null,
 ): Promise<{ absent: number; parentsAlerted: number }> {
   return call("write", (ctx) =>
     mutate(ctx.orgType, (db) => {
       ensure(
         ctx.viewer.role === "teacher" &&
-          teacherGroupIds(db, ctx.viewer.userId).includes(groupId),
+          attendancePeriods(db, ctx.viewer.userId, groupId).includes(subjectId),
       );
+      ensure(/^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today(), "invalid");
       const roster = db.students.filter((s) => s.groupId === groupId);
       ensure(
-        Object.keys(marks).every((id) => roster.some((s) => s.id === id)),
+        Object.keys(marks).length > 0 &&
+          Object.keys(marks).every((id) => roster.some((s) => s.id === id)) &&
+          Object.values(marks).every((v) => v === "present" || v === "absent" || v === "late"),
         "invalid",
       );
+      const period = (a: { subjectId?: SubjectId }) => (a.subjectId ?? null) === subjectId;
       db.attendance = db.attendance.filter(
-        (a) => !(a.date === date && marks[a.studentId]),
+        (a) => !(a.date === date && marks[a.studentId] && period(a)),
       );
+      const alreadyTold = (studentId: string, kind: string) =>
+        db.notifications.some(
+          (n) =>
+            n.studentId === studentId &&
+            n.kind === kind &&
+            n.params.date === date &&
+            (subjectId === null || n.params.subject === subjectId),
+        );
       let parentsAlerted = 0;
       for (const [studentId, status] of Object.entries(marks)) {
         const rec: AttendanceRecord = {
@@ -441,25 +460,27 @@ export function saveAttendance(
           date,
           status,
           markedBy: ctx.viewer.userId,
+          ...(subjectId ? { subjectId } : {}),
         };
         db.attendance.push(rec);
-        if (status === "absent" || status === "late") {
-          const before = db.notifications.length;
-          notifyParents(db, studentId, {
-            kind: status,
-            params: { date },
-            href: "/parent/attendance",
-          });
-          if (status === "absent")
-            parentsAlerted += db.notifications.length - before;
+        const before = db.notifications.length;
+        if (subjectId === null) {
+          if ((status === "absent" || status === "late") && !alreadyTold(studentId, status))
+            notifyParents(db, studentId, { kind: status, params: { date }, href: "/parent/attendance" });
+        } else if (status === "absent" && !alreadyTold(studentId, "absent_subject")) {
+          // Absent for the whole day already? The parent was told once; no second alert.
+          const register = db.attendance.find((a) => a.studentId === studentId && a.date === date && !a.subjectId);
+          if (register?.status !== "absent")
+            notifyParents(db, studentId, { kind: "absent_subject", params: { date, subject: subjectId }, href: "/parent/attendance" });
         }
+        if (status === "absent") parentsAlerted += db.notifications.length - before;
       }
       const absent = Object.values(marks).filter((s) => s === "absent").length;
       audit(
         db,
         ctx,
         "attendance.save",
-        `${db.groups.find((g) => g.id === groupId)!.name} · ${absent} absent`,
+        `${db.groups.find((g) => g.id === groupId)!.name}${subjectId ? ` · ${subjectId}` : ""} · ${absent} absent`,
       );
       return { absent, parentsAlerted };
     }),

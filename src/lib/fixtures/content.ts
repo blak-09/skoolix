@@ -123,6 +123,30 @@ export const BANK: Partial<Record<SubjectId, Record<number, { title: string; que
         ],
       },
     ],
+    11: [
+      {
+        title: "Sets and functions",
+        questions: [
+          { prompt: "If A = {1, 2, 3} and B = {2, 3, 4}, find A ∩ B.", answer: "{2, 3}", wrong: "{1, 2, 3, 4}", feedback: "∩ means common elements; ∪ means all.", marks: 1 },
+          { prompt: "How many subsets does a set with 3 elements have?", answer: "8", wrong: "6", feedback: "A set with n elements has 2ⁿ subsets.", marks: 1 },
+          { prompt: "If f(x) = 2x + 3, find f(4).", answer: "11", wrong: "9", feedback: "Put x = 4: 2 × 4 + 3.", marks: 1 },
+          { prompt: "Convert 60° to radians.", answer: "π/3", wrong: "π/6", feedback: "Multiply by π/180.", marks: 1 },
+          { prompt: "Find the 10th term of 2, 5, 8, …", answer: "29", wrong: "32", feedback: "aₙ = a + (n − 1)d = 2 + 9 × 3.", marks: 2 },
+        ],
+      },
+    ],
+    12: [
+      {
+        title: "Derivatives",
+        questions: [
+          { prompt: "Differentiate x³.", answer: "3x²", wrong: "x²", feedback: "Bring the power down and reduce it by 1.", marks: 1 },
+          { prompt: "d/dx (sin x) = ?", answer: "cos x", wrong: "−cos x", feedback: "The derivative of sin x is cos x.", marks: 1 },
+          { prompt: "Differentiate 5x² + 2x.", answer: "10x + 2", wrong: "10x", feedback: "Differentiate each term: 2x gives 2.", marks: 2 },
+          { prompt: "Find the slope of y = x² at x = 3.", answer: "6", wrong: "9", feedback: "Slope is dy/dx = 2x.", marks: 1 },
+          { prompt: "d/dx (eˣ) = ?", answer: "eˣ", wrong: "x eˣ⁻¹", feedback: "eˣ is its own derivative.", marks: 1 },
+        ],
+      },
+    ],
   },
   science: {
     6: [
@@ -182,6 +206,39 @@ export const BANK: Partial<Record<SubjectId, Record<number, { title: string; que
 
 /** Short-answer questions for subjects that are teacher-checked (any class). */
 export const GENERIC_BANK: Partial<Record<SubjectId, { title: string; questions: BankQ[] }[]>> = {
+  physics: [
+    {
+      title: "Units and motion",
+      questions: [
+        { prompt: "SI unit of force?", answer: "newton (N)", wrong: "joule (J)", feedback: "Joule is the unit of energy.", marks: 1 },
+        { prompt: "A body starts from rest with a = 2 m/s². Velocity after 5 s?", answer: "10 m/s", wrong: "2.5 m/s", feedback: "v = u + at = 0 + 2 × 5.", marks: 2 },
+        { prompt: "Dimensional formula of velocity?", answer: "[L T⁻¹]", wrong: "[L T]", feedback: "Velocity is length divided by time.", marks: 1 },
+        { prompt: "Which law says F = ma?", answer: "Newton's second law", wrong: "Newton's first law", feedback: "The first law is about inertia.", marks: 1 },
+      ],
+    },
+  ],
+  chemistry: [
+    {
+      title: "Some basic concepts",
+      questions: [
+        { prompt: "Molar mass of water (H₂O)?", answer: "18 g/mol", wrong: "16 g/mol", feedback: "2 × 1 + 16 = 18.", marks: 1 },
+        { prompt: "Avogadro's number?", answer: "6.022 × 10²³", wrong: "6.022 × 10²²", feedback: "Check the power of ten.", marks: 1 },
+        { prompt: "Atomic number of carbon?", answer: "6", wrong: "12", feedback: "12 is its mass number.", marks: 1 },
+        { prompt: "pH of a neutral solution at 25 °C?", answer: "7", wrong: "0", feedback: "Below 7 is acidic, above 7 is basic.", marks: 1 },
+      ],
+    },
+  ],
+  biology: [
+    {
+      title: "Cell: the unit of life",
+      questions: [
+        { prompt: "Powerhouse of the cell?", answer: "Mitochondria", wrong: "Nucleus", feedback: "Mitochondria make energy (ATP).", marks: 1 },
+        { prompt: "Which organelle makes proteins?", answer: "Ribosome", wrong: "Lysosome", feedback: "Lysosomes break things down.", marks: 1 },
+        { prompt: "Plant cell wall is made of?", answer: "Cellulose", wrong: "Chitin", feedback: "Chitin is in fungi and insects.", marks: 1 },
+        { prompt: "Who proposed the cell theory (with Schwann)?", answer: "Schleiden", wrong: "Darwin", feedback: "Schleiden and Schwann, 1838–39.", marks: 1 },
+      ],
+    },
+  ],
   english: [
     {
       title: "Grammar: tenses",

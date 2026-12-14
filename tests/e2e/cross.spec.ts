@@ -9,6 +9,7 @@ test.describe("cross-screen effects", () => {
     await expect(
       page.getByRole("heading", { name: "Class 8 B" }),
     ).toBeVisible();
+    await page.getByRole("radio", { name: "List" }).click();
     await page.getByRole("button", { name: "Mark all present" }).click();
     await page.getByRole("button", { name: /^Roll 1 / }).click(); // Aarav: present → absent
     await page.getByRole("button", { name: "Save attendance" }).click();

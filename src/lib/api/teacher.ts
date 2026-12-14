@@ -5,6 +5,7 @@
  * (BACKEND: row-level security on teacher_assignments and groups).
  */
 import {
+  attendancePeriods,
   audit,
   newId,
   notifyParents,
@@ -140,32 +141,46 @@ export function getMyClasses(): Promise<MyClass[]> {
 export interface AttendanceDay {
   group: Group;
   date: string;
-  rows: { student: Student; status: AttendanceStatus | null }[];
+  /** The period: a subject, or null for the class register of the whole day. */
+  subjectId: SubjectId | null;
+  /** Every period this teacher may take for this group. */
+  options: (SubjectId | null)[];
+  rows: {
+    student: Student;
+    status: AttendanceStatus | null;
+    /** For a subject period: what the class register says today, if it was taken. */
+    register: AttendanceStatus | null;
+  }[];
   saved: boolean;
 }
 
-/** Teacher (own group): the roster with today's marks, if already saved. */
+/** Teacher (own group): the roster with the marks already saved for this day and period. */
 export function getAttendanceDay(
   groupId: string,
   date: string,
+  subjectId: SubjectId | null = null,
 ): Promise<AttendanceDay> {
   return call("read", async (ctx) => {
     const db = await getDb(ctx.orgType);
     ensure(teaches(db, ctx, groupId));
     ensure(/^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today(), "invalid");
+    const options = attendancePeriods(db, ctx.viewer.userId, groupId);
+    ensure(options.includes(subjectId));
+    const mark = (studentId: string, period: SubjectId | null) =>
+      db.attendance.find((a) => a.studentId === studentId && a.date === date && (a.subjectId ?? null) === period)?.status ?? null;
     const rows = db.students
       .filter((s) => s.groupId === groupId && s.status === "active")
       .sort((a, b) => a.rollNo - b.rollNo)
       .map((student) => ({
         student,
-        status:
-          db.attendance.find(
-            (a) => a.studentId === student.id && a.date === date,
-          )?.status ?? null,
+        status: mark(student.id, subjectId),
+        register: subjectId ? mark(student.id, null) : null,
       }));
     return {
       group: groupOf(db, groupId),
       date,
+      subjectId,
+      options,
       rows,
       saved: rows.some((r) => r.status !== null),
     };
@@ -1179,7 +1194,7 @@ export function getStudentProfile(studentId: string): Promise<StudentProfile> {
       .toISOString()
       .slice(0, 10);
     const att = db.attendance.filter(
-      (a) => a.studentId === studentId && a.date >= since,
+      (a) => a.studentId === studentId && a.date >= since && !a.subjectId,
     );
     const n = (s: AttendanceStatus) => att.filter((a) => a.status === s).length;
     const subs = db.submissions.filter((s) => s.studentId === studentId);
