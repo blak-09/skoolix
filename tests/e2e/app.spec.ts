@@ -39,6 +39,15 @@ test.describe("teacher", () => {
     await settle(page);
     await expectAccessible(page);
   });
+
+  test("Live AI check says plainly when it is switched off (no key on the server)", async ({ page }) => {
+    await page.goto("/teacher/ai-check");
+    await expect(page.getByRole("heading", { name: "Live AI check" })).toBeVisible();
+    await expect(page.getByText("Live checking is switched off")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Check this copy" })).toHaveCount(0);
+    await settle(page);
+    await expectAccessible(page);
+  });
 });
 
 test.describe("admin", () => {
