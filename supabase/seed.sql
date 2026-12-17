@@ -85,3 +85,59 @@ insert into public.parent_links (org_id, parent_id, student_id, relationship, st
   ('a0000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000a101', 'a0000000-0000-4000-8000-0000000000a1', 'mother', 'approved', '00000000-0000-4000-8000-00000000a002', now()),
   ('a0000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000a102', 'a0000000-0000-4000-8000-0000000000a1', 'father', 'pending', null, null),
   ('b0000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000b101', 'b0000000-0000-4000-8000-0000000000a1', 'mother', 'approved', '00000000-0000-4000-8000-00000000b001', now());
+
+-- Homework and tests (0005_checking.sql) ---------------------------------------
+-- Every table gets rows in both organisations, so isolation tests prove "blocked", not "empty".
+insert into public.homework_assignments (id, org_id, group_id, subject_id, title, due_at, answer_key, check_mode, created_by) values
+  ('a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000c1', 'a0000000-0000-4000-8000-0000000000d1',
+   'HCF and LCM practice', now() + interval '1 day',
+   '[{"no":"1","answer":"6","marks":1},{"no":"2","answer":"72","marks":1}]', 'ai_auto', '00000000-0000-4000-8000-00000000a002'),
+  ('b0000000-0000-4000-8000-000000000101', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000c1', 'b0000000-0000-4000-8000-0000000000d1',
+   'Real numbers worksheet', now() + interval '1 day',
+   '[{"no":"1","answer":"24","marks":2}]', 'ai_auto', '00000000-0000-4000-8000-00000000b002');
+
+insert into public.homework_submissions (id, org_id, assignment_id, student_id, group_id, status, submitted_at, submitted_via, submitted_by, checked_by_kind, checked_at, total) values
+  ('a0000000-0000-4000-8000-000000000201', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-0000000000a1',
+   'a0000000-0000-4000-8000-0000000000c1', 'checked', now(), 'parent', '00000000-0000-4000-8000-00000000a101', 'teacher', now(), 2),
+  ('a0000000-0000-4000-8000-000000000202', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-0000000000a2',
+   'a0000000-0000-4000-8000-0000000000c1', 'needs_teacher', now(), 'scan', '00000000-0000-4000-8000-00000000a001', null, null, null),
+  ('b0000000-0000-4000-8000-000000000201', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000101', 'b0000000-0000-4000-8000-0000000000a1',
+   'b0000000-0000-4000-8000-0000000000c1', 'checked', now(), 'parent', '00000000-0000-4000-8000-00000000b101', 'teacher', now(), 2);
+
+insert into public.tests (id, org_id, group_id, subject_id, title, held_on, answer_key, created_by, published_at, published_by) values
+  ('a0000000-0000-4000-8000-000000000301', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000c1', 'a0000000-0000-4000-8000-0000000000d1',
+   'Unit test 1', current_date, '[{"no":"1","answer":"720","marks":2},{"no":"2","answer":"24","marks":2}]', '00000000-0000-4000-8000-00000000a002', null, null),
+  ('b0000000-0000-4000-8000-000000000301', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000c1', 'b0000000-0000-4000-8000-0000000000d1',
+   'Weekly test', current_date, '[{"no":"1","answer":"5","marks":5}]', '00000000-0000-4000-8000-00000000b002', now(), '00000000-0000-4000-8000-00000000b002');
+
+insert into public.test_copies (id, org_id, test_id, student_id, group_id, status, total) values
+  ('a0000000-0000-4000-8000-000000000401', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000301', 'a0000000-0000-4000-8000-0000000000a1',
+   'a0000000-0000-4000-8000-0000000000c1', 'suggested', null),
+  ('b0000000-0000-4000-8000-000000000401', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000301', 'b0000000-0000-4000-8000-0000000000a1',
+   'b0000000-0000-4000-8000-0000000000c1', 'published', 5);
+
+insert into public.copy_files (org_id, submission_id, test_copy_id, student_id, group_id, storage_path, page_no, mime, bytes, sha256) values
+  ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000201', null, 'a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000000c1',
+   'a0000000-0000-4000-8000-000000000001/hw/seed-a-1.jpg', 1, 'image/jpeg', 1000, repeat('a', 64)),
+  ('a0000000-0000-4000-8000-000000000001', null, 'a0000000-0000-4000-8000-000000000401', 'a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000000c1',
+   'a0000000-0000-4000-8000-000000000001/test/seed-a-1.jpg', 1, 'image/jpeg', 1000, repeat('b', 64)),
+  ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000201', null, 'b0000000-0000-4000-8000-0000000000a1', 'b0000000-0000-4000-8000-0000000000c1',
+   'b0000000-0000-4000-8000-000000000001/hw/seed-b-1.jpg', 1, 'image/jpeg', 1000, repeat('c', 64));
+
+insert into public.ai_results (org_id, submission_id, test_copy_id, group_id, student_id, result, confidence, completeness, total, model, cost_paise) values
+  ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000201', null, 'a0000000-0000-4000-8000-0000000000c1', 'a0000000-0000-4000-8000-0000000000a1',
+   '{"kind":"homework","status":"checked","flags":[],"questions":[{"no":"1","studentWrote":"6","verdict":"right","marks":1,"max":1,"reason":"Matches the key.","confidence":0.95},{"no":"2","studentWrote":"72","verdict":"right","marks":1,"max":1,"reason":"Matches the key.","confidence":0.95}],"total":2,"max":2,"confidence":0.95,"completeness":1,"feedback":"Well done.","model":"seed","costPaise":0}', 0.95, 1, 2, 'seed', 0),
+  ('a0000000-0000-4000-8000-000000000001', null, 'a0000000-0000-4000-8000-000000000401', 'a0000000-0000-4000-8000-0000000000c1', 'a0000000-0000-4000-8000-0000000000a1',
+   '{"kind":"test","status":"suggested","flags":[],"questions":[{"no":"1","studentWrote":"720","verdict":"right","marks":2,"max":2,"reason":"Matches the key.","confidence":0.92},{"no":"2","studentWrote":"12","verdict":"partly","marks":1,"max":2,"reason":"Method right, answer wrong.","confidence":0.92}],"total":3,"max":4,"confidence":0.92,"completeness":1,"feedback":"Check Q2.","model":"seed","costPaise":0}', 0.92, 1, 3, 'seed', 0),
+  ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000201', null, 'b0000000-0000-4000-8000-0000000000c1', 'b0000000-0000-4000-8000-0000000000a1',
+   '{"kind":"homework","status":"checked","flags":[],"questions":[{"no":"1","studentWrote":"x = 4","verdict":"right","marks":2,"max":2,"reason":"Matches the key.","confidence":0.9}],"total":2,"max":2,"confidence":0.9,"completeness":1,"feedback":"Good.","model":"seed","costPaise":0}', 0.9, 1, 2, 'seed', 0);
+
+insert into public.reviews (org_id, submission_id, test_copy_id, group_id, student_id, marks, total, feedback, source, reviewed_by) values
+  ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000201', null, 'a0000000-0000-4000-8000-0000000000c1', 'a0000000-0000-4000-8000-0000000000a1',
+   '[{"no":"1","marks":1,"max":1},{"no":"2","marks":1,"max":1}]', 2, 'Well done.', 'ai', '00000000-0000-4000-8000-00000000a002'),
+  ('b0000000-0000-4000-8000-000000000001', null, 'b0000000-0000-4000-8000-000000000401', 'b0000000-0000-4000-8000-0000000000c1', 'b0000000-0000-4000-8000-0000000000a1',
+   '[{"no":"1","marks":5,"max":5}]', 5, 'Good.', 'teacher', '00000000-0000-4000-8000-00000000b002');
+
+insert into public.ai_usage (org_id, student_id, kind, model, input_tokens, output_tokens, cost_paise) values
+  ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a1', 'homework', 'seed', 1500, 500, 15),
+  ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000a1', 'homework', 'seed', 1500, 500, 15);

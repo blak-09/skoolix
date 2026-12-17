@@ -1,0 +1,58 @@
+import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { LanguageSwitch } from "@/components/marketing/language-switch";
+import type { ReactNode } from "react";
+import { signOut } from "@/app/(live)/login/actions";
+
+/** Header for the real screens: school name, a few links, sign out. Phone first. */
+export async function LiveShell({ orgName, links, children }: { orgName: string; links: { href: string; label: string }[]; children: ReactNode }) {
+  const t = await getTranslations("live");
+  const locale = await getLocale();
+  return (
+    <>
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
+          <p className="min-w-0 flex-1 truncate font-display text-lg font-bold text-navy">{orgName}</p>
+          <nav aria-label={t("nav")} className="flex gap-1">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 font-semibold text-navy hover:bg-navy-50">
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <LanguageSwitch locale={locale} label={t("language")} />
+          <form action={signOut}>
+            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-3 font-semibold text-muted hover:bg-navy-50">
+              <LogOut className="size-5" aria-hidden />
+              {t("signOut")}
+            </button>
+          </form>
+        </div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-16 pt-5">
+        {children}
+      </main>
+    </>
+  );
+}
+
+export async function NoAccess() {
+  const t = await getTranslations("live");
+  return (
+    <main id="main" className="mx-auto max-w-md px-5 py-16 text-center">
+      <h1 className="font-display text-2xl font-bold text-navy">{t("noAccessTitle")}</h1>
+      <p className="mt-2 text-lg text-body">{t("noAccessBody")}</p>
+      <form action={signOut} className="mt-6">
+        <button type="submit" className="min-h-11 font-semibold text-brand-700 underline underline-offset-4">{t("signOut")}</button>
+      </form>
+    </main>
+  );
+}
+
+/** DD/MM/YYYY in India time. */
+export function formatDate(iso: string, withTime = false) {
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00+05:30` : iso);
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit", hour12: true } : {}) }).format(d);
+  return p.replace(",", "");
+}

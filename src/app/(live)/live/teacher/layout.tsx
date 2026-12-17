@@ -1,0 +1,16 @@
+import { getTranslations } from "next-intl/server";
+import { LiveShell, NoAccess } from "@/components/live/live-shell";
+import { liveArea } from "@/server/live";
+
+export const dynamic = "force-dynamic";
+
+export default async function TeacherLiveLayout({ children }: { children: React.ReactNode }) {
+  const area = await liveArea("teacher");
+  if (!area) return <NoAccess />;
+  const t = await getTranslations("live.teacher");
+  return (
+    <LiveShell orgName={area.org.org_name} links={[{ href: "/live/teacher", label: t("navWork") }]}>
+      {children}
+    </LiveShell>
+  );
+}
