@@ -114,18 +114,18 @@ describe("homework upload", () => {
     expect(db.submissions.find((s) => s.id === item.submission.id)!.status).toBe("not_submitted");
   });
 
-  it("a good photo is checked; the cost is logged; the result is checked or with the teacher", async () => {
+  it("a good photo logs cost but always awaits teacher review", async () => {
     const item = await openItem();
     const db = await getDb("school");
     const before = db.aiUsage.at(-1)!;
     const [checks, cost] = [before.checks, before.costPaise];
     const sub = await submitHomework(item.submission.id, [{ source: "sample", quality: good }, { source: "sample", quality: good }]);
-    expect(["checked", "late", "needs_teacher"]).toContain(sub.status);
+    expect(sub.status).toBe("needs_teacher");
     expect(sub.pages).toHaveLength(2);
     expect(db.aiUsage.at(-1)!.checks).toBe(checks + 1);
     expect(db.aiUsage.at(-1)!.costPaise).toBeGreaterThan(cost);
-    if (sub.status === "needs_teacher") expect(sub.ai).toBeUndefined();
-    else expect(sub.result?.marks).toBeTypeOf("number");
+    expect(sub.ai).toBeUndefined();
+    expect(sub.result).toBeUndefined();
   });
 
   it("cannot submit twice", async () => {

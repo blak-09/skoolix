@@ -25,7 +25,28 @@ Open http://localhost:3000 and log in with any demo email. No real email is sent
 
 To join as a new parent, log in with any new email, then use school code `SUNRSE` and admission number `S-1002` (Diya, 8 B).
 
-The demo keeps its data in `.data/`. Delete that folder to start fresh.
+Use synthetic data only. Keep local data in `.data/` private.
+
+## Database-backed dashboards
+
+Open `/login` with a seeded account to use the database locally. Set
+`SKOOLIX_BACKEND=1` in `.env.local` and restart Next.js to send the website’s
+sign-in link and demo dashboard URLs through the same login. A configured
+`DATABASE_URL` enables this automatically and requires Supabase Auth.
+Teachers review homework and tests, record attendance and post class updates.
+Parents request access at `/live/join`. Admins approve requests, import student
+CSVs, assign classes and view reports. Uploaded PDFs and photos remain private.
+See [backend readiness](docs/backend-readiness.md) for limits, access rules,
+synthetic tests and the separate approvals needed for a hosted project.
+
+## Handwriting checks
+
+Use only fabricated examples in an isolated test workspace.
+`npm.cmd run handwriting:prepare` creates the local template described in
+[the example](docs/handwriting.example.json). Use a separate, synthetic-only
+fixture directory for offline checks. Never reuse a folder containing student work.
+The optional `test:handwriting` and `test:gemini` commands contact an external
+provider and may incur charges. They are excluded from local verification.
 
 ## Checks
 
@@ -49,13 +70,6 @@ npm run build; npm run test:e2e
 - `npm run test:e2e`: browser tests on a phone and a laptop screen: accessibility (WCAG 2.2 AA, with axe), Hindi rendering, the full parent join and approval flow, and role guards.
 
 GitHub Actions runs all of these on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
-
-## Going live with Supabase
-
-1. Create a Supabase project in the **Mumbai** region.
-2. Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SESSION_SECRET`.
-3. Run `npm run db:migrate` to create the tables and security rules.
-4. In Supabase: change the email template for "Magic Link / OTP" to show `{{ .Token }}` (the 6-digit code), and turn off the Data API, because the browser never talks to Supabase directly.
 
 ## How it is built
 

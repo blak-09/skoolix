@@ -1,0 +1,73 @@
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { inArea, currentYearId } from "@/server/area";
+import { SchoolSetup } from "./school-setup";
+import { listSubjects, listAssignments, listGroups, listTeachers, listStudents, listParentRequests } from "@/server/data/admin";
+import { asViewer, type liveArea } from "@/server/live";
+
+async function decide(form:FormData) {
+  "use server";
+  try {
+    const id = z.uuid().parse(form.get("id"));
+    const decision = z.enum(["approved","rejected"]).parse(form.get("decision"));
+    const reason = String(form.get("reason") ?? "").trim().slice(0,250);
+    await inArea("admin",async(tx,{org})=>{
+      const [request] = await tx.query("select id from public.parent_links where id=$1 and org_id=$2 and status='pending'",[id,org.org_id]);
+      if (!request) throw new Error("not_allowed");
+      await tx.query("select public.decide_parent_link($1,$2,$3)",[id,decision,reason]);
+    });
+  } catch {
+    redirect("/live/admin?error=1");
+  }
+  revalidatePath("/live/admin");
+  revalidatePath("/live/parent");
+  redirect("/live/admin");
+}
+
+export async function Office({area}:{area:NonNullable<Awaited<ReturnType<typeof liveArea>>>}) {
+  const t=await getTranslations("live.family");
+  const setup=await getTranslations("live.setup");
+  const org=area.org.org_id;
+  const data=await asViewer(area.viewer, async tx=>{
+    const year=await currentYearId(tx,org);
+    return {
+      groups:year ? await listGroups(tx,org,year) : [],
+      students:year ? await listStudents(tx,org,year,{}) : [],
+      teachers:await listTeachers(tx,org),
+      subjects:await listSubjects(tx,org),
+      assignments:await listAssignments(tx,org),
+      results:await tx.query<{name:string; hw:number; tests:number}>(
+        `select g.name,
+           (select count(*)::int from public.homework_submissions s where s.group_id=g.id and s.status='checked' and s.checked_by is not null) as hw,
+           (select count(*)::int from public.test_copies c where c.group_id=g.id and c.status='published' and c.approved_by is not null) as tests
+         from public.groups g where g.org_id=$1 and g.academic_year_id=$2 order by g.name`,[org,year]),
+      pending:(await listParentRequests(tx,org)).filter(r=>r.status==="pending"),
+      audit:await tx.query<{table_name:string; action:string}>(
+        "select table_name, action from public.audit_log where org_id=$1 order by created_at desc limit 20",[org]),
+    };
+  });
+  return <div className="mt-6 grid gap-4">
+    <SchoolSetup groups={data.groups} teachers={data.teachers} subjects={data.subjects} />
+    <details><summary>{setup("results")}</summary>
+      {data.results.map((r,i)=><p key={i}>{r.name} · {setup("hw")} {r.hw} · {setup("tests")} {r.tests}</p>)}
+    </details>
+    {data.pending.map(r=><form action={decide} key={r.id} className="grid gap-2 rounded-xl border border-line bg-surface p-4">
+      <strong>{t("verify")}</strong>
+      <p>{r.parent_name} · {r.parent_email} · {r.relationship}</p>
+      <p>{r.student_name} · {r.admission_no} · {r.group_name}</p>
+      <input type="hidden" name="id" value={r.id} />
+      <label>{t("reason")}<input name="reason" maxLength={250} className="block min-h-11 w-full border border-line px-3" /></label>
+      <div className="flex gap-3">
+        <button className="min-h-11 rounded-lg border px-3" name="decision" value="rejected">{t("reject")}</button>
+        <button className="min-h-11 rounded-lg bg-navy px-3 text-white" name="decision" value="approved">{t("approve")}</button>
+      </div>
+    </form>)}
+    <details><summary>{t("groups")}</summary>{data.groups.map(r=><p key={r.id}>{r.name} · {r.class_teacher_name} · {r.students}</p>)}</details>
+    <details><summary>{t("teachers")}</summary>{data.teachers.map(r=><p key={r.user_id}>{r.name ?? r.email} · {r.status}</p>)}</details>
+    <details><summary>{setup("assign")}</summary>{data.assignments.map(r=><p key={r.id}>{r.teacher} · {r.group_name} · {r.subject}</p>)}</details>
+    <details><summary>{t("students")}</summary>{data.students.map(r=><p key={r.id}>{r.group_name} · {r.admission_no} · {r.full_name}</p>)}</details>
+    <details><summary>{t("audit")}</summary>{data.audit.map((r,i)=><p key={i}>{r.table_name} · {r.action}</p>)}</details>
+  </div>;
+}

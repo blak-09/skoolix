@@ -1,3 +1,4 @@
+import { RefreshChecks } from "./refresh-checks";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { WorkDetail } from "@/server/data/checking";
@@ -30,7 +31,7 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
         {hint && <p className="text-base text-muted">{hint}</p>}
         <ul className="mt-3 grid gap-2">
           {list.map((x) => (
-            <CopyCard key={x.studentId} kind={kind} workId={work.id} copy={x} keyLines={work.key} path={path} open={open && list.length <= 3} />
+            <CopyCard key={x.studentId + x.status + x.id} kind={kind} workId={work.id} copy={x} keyLines={work.key} path={path} open={open && list.length <= 3} />
           ))}
         </ul>
       </section>
@@ -38,6 +39,7 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
 
   return (
     <>
+      {checking.length > 0 && <RefreshChecks />}
       <Link href="/live/teacher" className="inline-flex min-h-11 items-center font-semibold text-brand-700">← {t("back")}</Link>
       <h1 className="font-display text-3xl font-bold text-navy">{work.title}</h1>
       <p className="text-lg text-body">

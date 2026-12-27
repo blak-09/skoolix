@@ -279,6 +279,7 @@ export function createDemoDb(opts: { orgType?: OrgType; today?: Date; seed?: num
                 max: ai.max,
                 feedback: wrong ? `Q${wrong.qNo}: ${wrong.feedback}` : "All correct. Well done!",
                 source: "ai",
+                by: teacherId,
                 at: atTime(created, 20),
               };
             }

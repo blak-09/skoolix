@@ -35,8 +35,12 @@ export async function migrate(db: Db, opts: { local: boolean; seed?: boolean }):
   for (const file of files) {
     const name = file.split(/[\\/]/).slice(-2).join("/");
     if (done.has(name)) continue;
-    await db.execScript(`begin;\n${readFileSync(file, "utf8")}\n;commit;`);
-    await db.asSystem((tx) => tx.query("insert into private.schema_migrations (name) values ($1)", [name]));
+    // Record the migration in the same transaction as its DDL.
+    const literal = name.replaceAll("'", "''");
+    await db.execScript(`begin;
+      ${readFileSync(file, "utf8")}
+      insert into private.schema_migrations (name) values ('${literal}');
+      commit;`);
     applied.push(name);
   }
   if (opts.seed && applied.length > 0 && !done.size) {

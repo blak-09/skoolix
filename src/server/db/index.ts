@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createPgliteDb } from "./pglite";
 import { createPostgresDb } from "./postgres";
+import { assertTarget } from "./target";
 import { migrate } from "./migrate";
 import type { Db } from "./types";
 
@@ -12,7 +13,12 @@ const g = globalThis as unknown as { __skoolixDb?: Promise<Db> };
 
 async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL;
-  if (url) return createPostgresDb(url);
+  if (url) {
+    assertTarget(process.env);
+    return createPostgresDb(url);
+  }
+  if (process.env.SKOOLIX_PROJECT_REF || process.env.SUPABASE_URL)
+    throw new Error("Cannot fall back to local login with a partial Supabase configuration");
   if (process.env.NODE_ENV === "production" && process.env.SKOOLIX_DEMO !== "1") {
     throw new Error("DATABASE_URL is not set");
   }

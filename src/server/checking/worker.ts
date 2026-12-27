@@ -21,6 +21,7 @@ interface Job {
   kind: "homework" | "test";
   target_id: string;
   attempts: number;
+  lease: string;
 }
 interface Target {
   org_id: string;
@@ -37,7 +38,6 @@ interface Settings {
   student_daily_cap: number;
   confidence_threshold: string;
   completeness_threshold: string;
-  auto_subject_ids: string[];
 }
 
 const MAX_ATTEMPTS = 4;
@@ -56,9 +56,10 @@ export async function processJobs(db: Db, cfg: AiConfig | null, store: FileStore
       log({ event: "ai_job_error", kind: job.kind, attempt: job.attempts, retry, reason: e instanceof AiVendorError ? e.reason : "unexpected" });
       if (retry) {
         // Back off 2, 4, 8 minutes, then give up and hand it to the teacher.
-        await db.asSystem((tx) => tx.query(`update private.ai_jobs set status = 'queued', locked_at = null, run_after = now() + make_interval(mins => $2), last_error = $3 where id = $1`, [job.id, 2 ** job.attempts, "vendor"]));
+        await db.asSystem((tx) => tx.query(`update private.ai_jobs set status = 'queued', locked_at = null, run_after = now() + make_interval(mins => $2), last_error = $3 where id = $1 and locked_at=$4::timestamptz`, [job.id, 2 ** job.attempts, "vendor", job.lease]));
       } else {
         await db.asSystem(async (tx) => {
+          if (!await ownsJob(tx, job)) return;
           await toTeacher(tx, job, ["ai_unavailable"]);
           await tx.query("update private.ai_jobs set status = 'failed', locked_at = null, last_error = $2 where id = $1", [job.id, e instanceof AiVendorError ? e.reason : "unexpected"]);
         });
@@ -76,7 +77,7 @@ async function claim(db: Db): Promise<Job | null> {
          select id from private.ai_jobs
          where (status = 'queued' and run_after <= now()) or (status = 'running' and locked_at < now() - interval '5 minutes')
          order by created_at limit 1 for update skip locked)
-       returning id, org_id, kind, target_id, attempts`,
+       returning id, org_id, kind, target_id, attempts, locked_at::text as lease`,
     ),
   );
   return job ?? null;
@@ -103,7 +104,7 @@ async function runJob(db: Db, cfg: AiConfig | null, store: FileStore, job: Job, 
   });
   if (!target || files.length === 0) {
     // The copy was changed or removed meanwhile: nothing to do.
-    await db.asSystem((tx) => tx.query("update private.ai_jobs set status = 'done', locked_at = null where id = $1", [job.id]));
+    await db.asSystem((tx) => tx.query("update private.ai_jobs set status = 'done', locked_at = null where id = $1 and locked_at=$2::timestamptz", [job.id, job.lease]));
     return;
   }
 
@@ -145,6 +146,10 @@ async function runJob(db: Db, cfg: AiConfig | null, store: FileStore, job: Job, 
   }
 
   await db.asSystem(async (tx) => {
+    // Reject stale verdicts when the copy was replaced or another worker reclaimed the job.
+    const table = job.kind === "test" ? "test_copies" : "homework_submissions";
+    const [pending] = await tx.query(`select id from public.${table} where id=$1 and status='checking' for update`, [job.target_id]);
+    if (!pending || !await ownsJob(tx, job)) return;
     await tx.query(
       `insert into public.ai_results (org_id, submission_id, test_copy_id, group_id, student_id, result, confidence, completeness, total, model, cost_paise)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
@@ -154,20 +159,9 @@ async function runJob(db: Db, cfg: AiConfig | null, store: FileStore, job: Job, 
       ],
     );
     if (job.kind === "homework") {
-      const auto = result.status === "checked" && settings.auto_subject_ids.includes(target.subject_id);
-      if (auto) {
-        // Auto mode: shown to the family as "checked with AI help". The teacher can still change it.
-        await tx.query(
-          `insert into public.reviews (org_id, submission_id, group_id, student_id, marks, total, feedback, source)
-           values ($1, $2, $3, $4, $5, $6, $7, 'ai')`,
-          [job.org_id, job.target_id, target.group_id, target.student_id, JSON.stringify(result.questions.map((q) => ({ no: q.no, marks: q.marks, max: q.max }))), result.total, result.feedback],
-        );
-        await tx.query("update public.homework_submissions set status = 'checked', checked_by_kind = 'ai', checked_at = now(), total = $2, flags = '{}' where id = $1", [job.target_id, result.total]);
-      } else {
-        // Confident but auto mode is not on for this subject yet: ready for one-tap approval.
-        const flags: WorkerFlag[] = result.flags.length ? result.flags : ["auto_off"];
-        await tx.query("update public.homework_submissions set status = 'needs_teacher', flags = $2 where id = $1", [job.target_id, flags]);
-      }
+      // Only a teacher may create a review, regardless of legacy auto settings.
+      const flags: WorkerFlag[] = result.flags.length ? result.flags : ["auto_off"];
+      await tx.query("update public.homework_submissions set status = 'needs_teacher', flags = $2 where id = $1 and status = 'checking'", [job.target_id, flags]);
     } else {
       await tx.query("update public.test_copies set status = $2, flags = $3 where id = $1", [job.target_id, result.flags.length ? "needs_teacher" : "suggested", result.flags]);
     }
@@ -190,8 +184,14 @@ async function findCached(db: Db, target: Target, submissionId: string, shas: st
   return hit ? hit.result : null;
 }
 
+async function ownsJob(tx: Tx, job: Job) {
+  const [row] = await tx.query("select id from private.ai_jobs where id=$1 and locked_at=$2::timestamptz and status='running' for update", [job.id,job.lease]);
+  return !!row;
+}
+
 async function finishWithoutAi(db: Db, job: Job, flags: WorkerFlag[]) {
   await db.asSystem(async (tx) => {
+    if (!await ownsJob(tx, job)) return;
     await toTeacher(tx, job, flags);
     await tx.query("update private.ai_jobs set status = 'done', locked_at = null where id = $1", [job.id]);
   });

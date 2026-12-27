@@ -138,9 +138,9 @@ export interface WorkDetail {
 export async function homeworkDetail(tx: Tx, id: string): Promise<WorkDetail | null> {
   const [a] = await tx.query<{ id: string; title: string; groupId: string; groupName: string; subjectName: string; dueAt: string; key: KeyLine[]; maxMarks: string; checkMode: "ai_auto" | "teacher_only" }>(
     `select a.id, a.title, a.group_id as "groupId", g.name as "groupName", s.name as "subjectName", a.due_at as "dueAt",
-            a.answer_key as key, a.max_marks as "maxMarks", a.check_mode as "checkMode"
+            public.teacher_key('homework',a.id) as key, a.max_marks as "maxMarks", a.check_mode as "checkMode"
      from public.homework_assignments a join public.groups g on g.id = a.group_id join public.subjects s on s.id = a.subject_id
-     where a.id = $1`,
+     where a.id = $1 and a.group_id in (select public.my_teacher_group_ids())`,
     [id],
   );
   if (!a) return null;
@@ -166,9 +166,9 @@ export async function homeworkDetail(tx: Tx, id: string): Promise<WorkDetail | n
 export async function testDetail(tx: Tx, id: string): Promise<WorkDetail | null> {
   const [t] = await tx.query<{ id: string; title: string; groupId: string; groupName: string; subjectName: string; heldOn: string; key: KeyLine[]; maxMarks: string; publishedAt: string | null }>(
     `select t.id, t.title, t.group_id as "groupId", g.name as "groupName", s.name as "subjectName", t.held_on::text as "heldOn",
-            t.answer_key as key, t.max_marks as "maxMarks", t.published_at as "publishedAt"
+            public.teacher_key('test',t.id) as key, t.max_marks as "maxMarks", t.published_at as "publishedAt"
      from public.tests t join public.groups g on g.id = t.group_id join public.subjects s on s.id = t.subject_id
-     where t.id = $1`,
+     where t.id = $1 and t.group_id in (select public.my_teacher_group_ids())`,
     [id],
   );
   if (!t) return null;
@@ -206,6 +206,7 @@ export async function parentChildren(tx: Tx, orgId: string): Promise<ChildView[]
      join public.students st on st.id = pl.student_id
      join public.enrollments e on e.student_id = st.id
      join public.groups g on g.id = e.group_id
+     join public.academic_years y on y.id=e.academic_year_id and y.is_current
      where pl.parent_id = auth.uid() and pl.status = 'approved' and pl.org_id = $1
      order by st.full_name`,
     [orgId],

@@ -14,7 +14,7 @@ export function sessionSecret(): Uint8Array {
     if (fromEnv.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters");
     return new TextEncoder().encode(fromEnv);
   }
-  if (process.env.NODE_ENV === "production" && process.env.SKOOLIX_DEMO !== "1") {
+  if (process.env.DATABASE_URL || (process.env.NODE_ENV === "production" && process.env.SKOOLIX_DEMO !== "1")) {
     throw new Error("SESSION_SECRET is not set");
   }
   const dir = join(process.cwd(), ".data");

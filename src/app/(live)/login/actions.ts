@@ -25,6 +25,7 @@ export async function sendCode(_prev: ActionState, formData: FormData): Promise<
   try {
     const { devCode } = await getOtpProvider(db).send(email);
     if (devCode) await setFlowCookie(DEV_CODE, devCode);
+    else await clearFlowCookie(DEV_CODE);
   } catch {
     return { message: "codeNotSent" };
   }
@@ -38,14 +39,19 @@ export async function verifyCode(_prev: ActionState, formData: FormData): Promis
   const email = await readFlowCookie(LOGIN_EMAIL);
   if (!email) redirect("/login");
   const code = String(formData.get("code") ?? "").replace(/\s/g, "");
-  if (!/^\d{6}$/.test(code)) return { fieldErrors: { code: "codeFormat" } };
+  if (!/^\d{6,10}$/.test(code)) return { fieldErrors: { code: "codeFormat" } };
   const ip = await clientIp();
   const db = await getDb();
   if (await isLocked(db, email)) {
     await recordAuthEvent(db, { email, outcome: "locked", ip });
     return { message: "locked" };
   }
-  const userId = await getOtpProvider(db).verify(email, code);
+  let userId: string | null;
+  try {
+    userId = await getOtpProvider(db).verify(email, code);
+  } catch {
+    return { message: "generic" };
+  }
   if (!userId) {
     await recordAuthEvent(db, { email, outcome: "login_failed", ip });
     return { message: (await isLocked(db, email)) ? "locked" : "wrongCode" };

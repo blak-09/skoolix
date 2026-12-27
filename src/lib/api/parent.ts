@@ -3,7 +3,7 @@
  * sports, meetings and settings. Every function checks that the child belongs to
  * this parent through an APPROVED link (BACKEND: row-level security on parent_links).
  */
-import { audit, canSeeStudent, newId, notifyParents, nowIso, publishedMarks, today } from "./access";
+import { audit, canSeeStudent, newId, nowIso, publishedMarks, today } from "./access";
 import { ApiError, call, ensure } from "./client";
 import { getDb, mutate } from "./store";
 import type {
@@ -221,7 +221,7 @@ export function getParentHomework(studentId: string): Promise<HomeworkItem[]> {
         .map((assignment) => {
           const submission = db.submissions.find((s) => s.assignmentId === assignment.id && s.studentId === studentId)!;
           // A result waiting for the teacher is not shown to the parent: strip the AI output.
-          const safe: HomeworkSubmission = submission.status === "needs_teacher" ? { ...submission, ai: undefined, possibleCopyOf: undefined } : { ...submission, possibleCopyOf: undefined };
+          const safe: HomeworkSubmission = submission.status === "needs_teacher" || (submission.result?.source === "ai" && !submission.result.by) ? { ...submission, status: "needs_teacher", result: undefined, ai: undefined, possibleCopyOf: undefined } : { ...submission, possibleCopyOf: undefined };
           return { assignment, submission: safe, teacher: teacherLabel(db, assignment.createdBy), canUpload: uploadable(submission) };
         })
         .filter((x) => x.submission)
@@ -238,7 +238,7 @@ export interface UploadPage {
 
 /**
  * Parent in child mode: submit photos of homework. Bad photos never reach the AI.
- * Then the (fake) AI checks it: confident and complete → checked; otherwise → with the teacher.
+ * Simulated AI suggestions always await teacher review.
  * BACKEND: files go to private storage; the check runs in a queue; cost is logged in ai_usage.
  */
 export function submitHomework(submissionId: string, pages: UploadPage[], via: "parent" | "scan_corner" | "teacher_bulk" = "parent"): Promise<HomeworkSubmission> {
@@ -260,7 +260,7 @@ export function submitHomework(submissionId: string, pages: UploadPage[], via: "
       const hw = db.homework.find((h) => h.id === sub.assignmentId)!;
       const student = db.students.find((s) => s.id === sub.studentId)!;
       const group = db.groups.find((g) => g.id === student.groupId)!;
-      const late = Date.now() > new Date(hw.dueAt).getTime() + hw.graceMinutes * 60000;
+      delete sub.result;
       sub.attemptNo += sub.submittedAt ? 1 : 0;
       sub.submittedAt = nowIso();
       sub.submittedVia = via;
@@ -290,15 +290,8 @@ export function submitHomework(submissionId: string, pages: UploadPage[], via: "
           usage.costPaise += ai.costPaise;
         }
         const sure = ai.confidence >= CONFIDENCE_THRESHOLD && ai.completeness >= COMPLETENESS_THRESHOLD;
-        if (sure) {
-          const wrong = ai.questions.find((q) => q.verdict !== "correct");
-          sub.status = late ? "late" : "checked";
-          sub.result = { marks: ai.total, max: ai.max, feedback: wrong ? `Q${wrong.qNo}: ${wrong.feedback}` : "All correct. Well done!", source: "ai", at: nowIso() };
-          notifyParents(db, student.id, { kind: "homework_checked", params: { subject: hw.subjectId, title: hw.title, marks: ai.total, max: ai.max }, href: "/parent/homework" });
-        } else {
-          sub.status = "needs_teacher";
-          sub.ai = { ...ai, flagReason: "low_confidence" };
-        }
+        sub.status = "needs_teacher";
+        if (!sure) sub.ai = { ...ai, flagReason: "low_confidence" };
       }
       audit(db, ctx, "homework.submit", `${hw.title} · ${student.name}`);
       const safe = { ...sub };

@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import { RefreshChecks } from "@/components/live/refresh-checks";
+import { Records } from "@/components/live/records";
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
 import { CopyUpload } from "@/components/live/copy-upload";
@@ -30,6 +31,7 @@ export default async function ParentLive() {
   return (
     <>
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
+      {kids.some(k=>k.homework.some(h=>h.status==="checking")) && <RefreshChecks />}
       {kids.map((k) => (
         <section key={k.studentId} className="mt-6" aria-labelledby={`kid-${k.studentId}`}>
           <h2 id={`kid-${k.studentId}`} className="font-display text-2xl font-bold text-navy">
@@ -66,11 +68,8 @@ export default async function ParentLive() {
                   {h.status === "checked" ? (
                     <>
                       <p className="text-lg font-semibold text-success">{t("score", { n: h.total ?? 0, of: h.max })}</p>
-                      {h.checkedByKind === "ai" && (
-                        <p className="flex items-center gap-2 text-base text-body">
-                          <Sparkles className="size-4" aria-hidden /> {t("aiHelp")}
-                        </p>
-                      )}
+                      <p>{t("teacherChecked")}</p>
+                      {h.marks?.map(m => <p key={m.no}>Q{m.no} · {m.marks} / {m.max}</p>)}
                       {h.feedback && <p className="rounded-[var(--radius-md)] bg-paper p-2 text-base text-ink">{h.feedback}</p>}
                     </>
                   ) : (
@@ -95,12 +94,14 @@ export default async function ParentLive() {
                   </p>
                   <p className="text-lg font-semibold text-navy">{t("score", { n: x.total, of: x.max })}</p>
                   <p className="text-base text-body">{t("teacherChecked")}</p>
+                  {x.marks.map(m => <p key={m.no}>Q{m.no} · {m.marks} / {m.max}</p>)}
                   {x.feedback && <p className="rounded-[var(--radius-md)] bg-paper p-2 text-base text-ink">{x.feedback}</p>}
                   <PageLinks files={x.files} label={t("page")} />
                 </Card>
               ))}
             </ul>
           )}
+          <Records area={area} student={k.studentId} />
         </section>
       ))}
     </>

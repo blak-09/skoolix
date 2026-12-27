@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/toast";
 import { LIVE_ACCEPT, shrinkPhoto } from "@/lib/ai/shrink";
 import { checkPhoto } from "@/lib/photo-quality";
 
-const ERRORS = ["not_allowed", "bad_file", "too_many_attempts", "rate_limited", "sign_in"] as const;
+const ERRORS = ["pdf_unavailable", "pdf_busy", "pdf_invalid", "pdf_pages", "size", "not_allowed", "bad_file", "too_many_attempts", "rate_limited", "sign_in"] as const;
 
 /**
  * Pick 1 to 6 page photos, check them on the phone (blurry, dark, cropped: retake at once,
@@ -26,13 +26,17 @@ export function CopyUpload({ kind, workId, studentId, label, variant = "cta" }: 
   async function send(files: File[]) {
     setMsg(null);
     if (files.length === 0) return;
-    if (files.length > 6) return setMsg(t("tooMany"));
+    if (files.length > 6) { if (input.current) input.current.value = ""; return setMsg(t("tooMany")); }
     setBusy(true);
     try {
       const form = new FormData();
       form.set(kind === "homework" ? "assignmentId" : "testId", workId);
       form.set("studentId", studentId);
-      for (const [i, f] of files.entries()) {
+      const pdf = files.find(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+      if (pdf && files.length !== 1) return setMsg(t("err_pdf_pages"));
+      if (pdf && pdf.size > 4194304) return setMsg(t("err_size"));
+      if (pdf) form.append("page", pdf, "copy.pdf");
+      else for (const [i, f] of files.entries()) {
         const q = await checkPhoto(f).catch(() => null);
         if (!q) return setMsg(t("unreadable", { n: i + 1 }));
         if (q.blurry || q.dark || q.cropped) return setMsg(t(q.blurry ? "blurry" : q.dark ? "dark" : "cropped", { n: i + 1 }));
@@ -56,10 +60,11 @@ export function CopyUpload({ kind, workId, studentId, label, variant = "cta" }: 
 
   return (
     <div className="grid gap-2">
-      <input ref={input} type="file" accept={LIVE_ACCEPT} multiple hidden onChange={(e) => send(Array.from(e.target.files ?? []))} />
+      <input ref={input} type="file" accept={LIVE_ACCEPT + ",application/pdf,.pdf"} multiple hidden onChange={(e) => send(Array.from(e.target.files ?? []))} />
       <Button type="button" variant={variant} icon={<Camera />} loading={busy} onClick={() => input.current?.click()} aria-describedby={msg ? msgId : undefined}>
         {busy ? t("sending") : label}
       </Button>
+      <small className="text-muted">{t("pdfHint")}</small>
       {msg && (
         <p id={msgId} role="alert" className="rounded-[var(--radius-md)] bg-danger-bg p-2 text-base text-danger">
           {msg}

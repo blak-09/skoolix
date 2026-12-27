@@ -85,6 +85,7 @@ export class DevOtpProvider implements OtpProvider {
 }
 
 export function getOtpProvider(db: Db): OtpProvider {
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) return new SupabaseOtpProvider();
-  return new DevOtpProvider(db);
+  if (!process.env.DATABASE_URL) return new DevOtpProvider(db);
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) throw new Error("Supabase Auth is not configured");
+  return new SupabaseOtpProvider();
 }

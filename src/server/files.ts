@@ -1,6 +1,7 @@
 import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { assertTarget } from "./db/target";
 
 /**
  * Private storage for copy photos (rule 5). The browser never reads it directly:
@@ -51,15 +52,23 @@ export class SupabaseFileStore implements FileStore {
     assertSafe(path);
     return `${this.url.replace(/\/$/, "")}/storage/v1/object/${this.bucket}/${path}`;
   }
-  private headers(extra: Record<string, string> = {}) {
-    return { authorization: `Bearer ${this.serviceKey}`, apikey: this.serviceKey, ...extra };
+  private headers(extra: Record<string, string> = {}): Record<string, string> {
+    const headers = { apikey: this.serviceKey, ...extra };
+    // Only the legacy service_role token is a JWT.
+    return this.serviceKey.startsWith("sb_secret_")
+      ? headers : { ...headers, authorization: `Bearer ${this.serviceKey}` };
   }
   async put(path: string, data: Buffer, mime: string) {
-    const res = await fetch(this.obj(path), { method: "POST", headers: this.headers({ "content-type": mime, "x-upsert": "false" }), body: new Uint8Array(data) });
+    const objectUrl = this.obj(path);
+    const bucket = await fetch(`${this.url.replace(/\/$/, "")}/storage/v1/bucket/${this.bucket}`, {
+      headers: this.headers(), cache: "no-store", redirect: "error",
+    });
+    if (!bucket.ok || (await bucket.json())?.public !== false) throw new Error("Private bucket required");
+    const res = await fetch(objectUrl, { method: "POST", redirect: "error", headers: this.headers({ "content-type": mime, "x-upsert": "false" }), body: new Uint8Array(data) });
     if (!res.ok) throw new Error(`storage put ${res.status}`);
   }
   async get(path: string) {
-    const res = await fetch(this.obj(path), { headers: this.headers(), cache: "no-store" });
+    const res = await fetch(this.obj(path), { headers: this.headers(), cache: "no-store", redirect: "error" });
     if (!res.ok) throw new Error(`storage get ${res.status}`);
     return Buffer.from(await res.arrayBuffer());
   }
@@ -68,6 +77,7 @@ export class SupabaseFileStore implements FileStore {
     paths.forEach(assertSafe);
     const res = await fetch(`${this.url.replace(/\/$/, "")}/storage/v1/object/${this.bucket}`, {
       method: "DELETE",
+      redirect: "error",
       headers: this.headers({ "content-type": "application/json" }),
       body: JSON.stringify({ prefixes: paths }),
     });
@@ -81,9 +91,12 @@ export function getFileStore(): FileStore {
   if (g.__skoolixFiles) return g.__skoolixFiles;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (url && key) {
+  if (process.env.DATABASE_URL) {
+    assertTarget(process.env);
+    if (!url || !key) throw new Error("Private storage is not configured");
     g.__skoolixFiles = new SupabaseFileStore(url, key);
   } else {
+    if (url || key || process.env.SKOOLIX_PROJECT_REF) throw new Error("Incomplete storage configuration");
     if (process.env.NODE_ENV === "production" && process.env.SKOOLIX_DEMO !== "1") throw new Error("file storage is not configured");
     g.__skoolixFiles = new LocalFileStore(process.env.SKOOLIX_FILES_DIR || join(process.cwd(), ".data", "files"));
   }

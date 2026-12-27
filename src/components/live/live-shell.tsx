@@ -14,7 +14,7 @@ export async function LiveShell({ orgName, links, children }: { orgName: string;
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
           <p className="min-w-0 flex-1 truncate font-display text-lg font-bold text-navy">{orgName}</p>
-          <nav aria-label={t("nav")} className="flex gap-1">
+          <nav aria-label={t("nav")} className="flex flex-wrap gap-1">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 font-semibold text-navy hover:bg-navy-50">
                 {l.label}

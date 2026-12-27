@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { aiConfig } from "@/lib/ai/config";
+import { websiteAiConfig } from "@/lib/ai/config";
 import { getDb } from "@/server/db";
 import { getFileStore } from "@/server/files";
 import { processJobs } from "@/server/checking/worker";
@@ -18,6 +18,6 @@ export async function GET(req: Request) {
   if (!secret || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
     return new Response(null, { status: 401 });
   }
-  const done = await processJobs(await getDb(), aiConfig(), getFileStore(), { limit: 20 });
+  const done = await processJobs(await getDb(), websiteAiConfig(), getFileStore(), { limit: 20 });
   return Response.json({ done }, { headers: { "cache-control": "no-store" } });
 }

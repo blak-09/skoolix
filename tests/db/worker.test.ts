@@ -1,7 +1,11 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { rasterize } from "@/server/checking/pdf";
+import { paper } from "../helpers/paper";
+import { aiConfig } from "@/lib/ai/config";
+import { parentChildren, testDetail } from "@/server/data/checking";
 import { AiVendorError, type AiChecker } from "@/lib/ai/checker";
 import type { AiConfig } from "@/lib/ai/config";
 import { processJobs } from "@/server/checking/worker";
@@ -87,13 +91,16 @@ describe("homework is checked automatically", () => {
     expect(await parentSees("reviews", id)).toBe(1);
   });
 
-  it("with auto mode on, a sure result is checked with AI help and the family sees it at once", async () => {
+  it("even legacy auto settings cannot release homework without teacher approval", async () => {
     await db.asSystem((tx) => tx.query("update public.ai_settings set auto_subject_ids = array[$1::uuid] where org_id = $2", [ID.mathsA, ID.orgA]));
     const id = await handIn();
     await processJobs(db, cfg, store, quiet);
-    expect(await statusOf(id)).toMatchObject({ status: "checked", total: "2.0" });
+    expect(await statusOf(id)).toMatchObject({ status: "needs_teacher", total: null });
+    expect(await parentSees("reviews", id)).toBe(0);
+    expect(await parentSees("ai_results", id)).toBe(0);
+    await as(db, ID.meenaA, tx => tx.query("select public.review_homework($1, null, null)", [id]));
     expect(await parentSees("reviews", id)).toBe(1);
-    expect(await parentSees("ai_results", id)).toBe(1);
+    expect(await parentSees("ai_results", id)).toBe(0);
     const [usage] = await db.asSystem((tx) => tx.query<{ cost_paise: string }>("select cost_paise from public.ai_usage where model = 'fake-1' order by created_at desc limit 1"));
     expect(Number(usage.cost_paise)).toBeGreaterThan(0);
   });
@@ -184,5 +191,39 @@ describe("test copies", () => {
   it("a parent cannot add a test copy, and a bad file is refused before anything is stored", async () => {
     expect(await submitTestCopy(db, store, asha, { testId: TEST, studentId: ID.aarav, pages: [photo()] })).toEqual({ ok: false, error: "not_allowed" });
     expect(await submitHomework(db, store, asha, { assignmentId: HW, studentId: ID.aarav, pages: [Buffer.from("%PDF-1.7" + "x".repeat(2000))] })).toEqual({ ok: false, error: "bad_file" });
+  });
+  it.runIf(!!process.env.SKOOLIX_PDFTOPPM)("PDF through Gemini adapter with offline response, teacher override and publication", async () => {
+    const pages = await rasterize(paper(2));
+    const local = aiConfig({GEMINI_API_KEY:"synthetic",AI_PILOT_CODE:"synthetic"});
+    expect(local).not.toBeNull();
+    const vendor = vi.fn(async (_url: string, options: RequestInit) => {
+      const request = JSON.parse(String(options.body));
+      expect(request.contents[0].parts.filter((part:{inlineData?: unknown})=>part.inlineData)).toHaveLength(2);
+      expect(String(options.body)).not.toContain(ID.aarav);
+      const raw = {...sure,questions:[
+        {...q("1","right",2), studentWrote:"720"}, {...q("2","wrong",0),studentWrote:"99"},
+      ]};
+      return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(raw)}]}}]});
+    });
+    const uploaded = await submitTestCopy(db,store,meena,{testId:TEST,studentId:ID.aarav,pages});
+    if (!uploaded.ok) throw Error("synthetic upload failed");
+    vi.stubGlobal("fetch",vendor);
+    try {
+      await processJobs(db,local,store,quiet);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(vendor).toHaveBeenCalledTimes(1);
+    const detail=await as(db,ID.meenaA,tx=>testDetail(tx,TEST));
+    const copy=detail?.copies.find(c=>c.id===uploaded.id);
+    expect(copy?.ai?.questions.map(x=>x.marks)).toEqual([2,0]);
+    expect(copy?.ai?.total).toBe(2);
+    const family=async()=> (await as(db,ID.ashaA,tx=>parentChildren(tx,ID.orgA)))[0].tests;
+    expect(await family()).toHaveLength(0);
+    const marks=[{no:"1",marks:1.5,max:2},{no:"2",marks:0,max:2}];
+    await as(db,ID.meenaA,tx=>tx.query("select public.approve_test_copies($1,$2,null)",[[uploaded.id],JSON.stringify(marks)]));
+    expect(await family()).toHaveLength(0);
+    await as(db,ID.meenaA,tx=>tx.query("select public.publish_test($1)",[TEST]));
+    expect((await family())[0]).toMatchObject({total:1.5,marks});
   });
 });

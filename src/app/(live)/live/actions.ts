@@ -1,5 +1,6 @@
 "use server";
 
+import { websiteAiConfig } from "@/lib/ai/config";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -11,7 +12,7 @@ import { dbErrorKey, type ActionState } from "@/server/action-state";
  * organisation (never one from the form); the database functions check everything again.
  */
 
-const KeyLine = z.object({ no: z.string().trim().min(1).max(8), answer: z.string().trim().min(1).max(500), marks: z.coerce.number().positive().max(100) });
+const KeyLine = z.object({ no: z.string().trim().min(1).max(8), answer: z.string().trim().min(1).max(500), marks: z.coerce.number().positive().max(100).multipleOf(0.5) });
 const Key = z.array(KeyLine).min(1).max(40);
 const Uuid = z.string().uuid();
 
@@ -43,7 +44,7 @@ export async function postHomework(_prev: ActionState, form: FormData): Promise<
       const [row] = await tx.query<{ id: string }>(
         `insert into public.homework_assignments (org_id, group_id, subject_id, title, due_at, answer_key, check_mode, created_by)
          values ($1, $2, $3, $4, ($5 || ' ' || $6 || ':00+05:30')::timestamptz, $7, $8, auth.uid()) returning id`,
-        [ctx.org.org_id, groupId, subjectId, base.data.title, base.data.date, base.data.time ?? "20:00", JSON.stringify(key.data), base.data.checkMode ?? "ai_auto"],
+        [ctx.org.org_id, groupId, subjectId, base.data.title, base.data.date, base.data.time ?? "20:00", JSON.stringify(key.data), websiteAiConfig() && base.data.checkMode === "ai_auto" ? "ai_auto" : "teacher_only"],
       );
       return row.id;
     });
@@ -95,7 +96,7 @@ export async function approveReadyHomework(assignmentId: string): Promise<{ ok: 
   }
 }
 
-const Marks = z.array(z.object({ no: z.string().min(1).max(8), marks: z.number().min(0).max(100), max: z.number().positive().max(100) })).min(1).max(40);
+const Marks = z.array(z.object({ no: z.string().min(1).max(8), marks: z.number().min(0).max(100).multipleOf(0.5), max: z.number().positive().max(100) })).min(1).max(40);
 
 /** The teacher's own marks (and feedback) for one homework copy. Audited in the database. */
 export async function saveHomeworkMarks(submissionId: string, marks: unknown, feedback: string, path: string): Promise<{ ok: boolean; message?: string }> {

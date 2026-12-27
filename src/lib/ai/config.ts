@@ -19,6 +19,13 @@ export interface AiConfig {
   dailyCap: number;
 }
 
+// External grading is limited to the disposable synthetic harness. A key alone never enables uploads.
+export function websiteAiConfig() {
+  if (process.env.DATABASE_URL || process.env.SKOOLIX_DATA_DIR !== "memory" ||
+      process.env.SKOOLIX_DEMO !== "1" || process.env.SKOOLIX_SYNTHETIC_AI !== "1") return null;
+  return aiConfig();
+}
+
 export function aiConfig(
   env: Record<string, string | undefined> = process.env,
 ): AiConfig | null {

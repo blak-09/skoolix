@@ -14,6 +14,11 @@ beforeAll(async () => {
     tx.query(`insert into public.invitations (org_id, email, role) values
       ($1, 'newteacher@sunrise.test', 'teacher'), ($2, 'newteacher@brightfuture.test', 'teacher')`, [ID.orgA, ID.orgB]),
   );
+  await db.asSystem(tx => tx.query(
+    `insert into public.class_records(org_id,group_id,student_id,teacher_id,kind,day,status)
+     values($1,$2,$3,$4,'attendance',current_date,'present'),($5,$6,$7,$8,'attendance',current_date,'present')`,
+    [ID.orgA,ID.group8B,ID.aarav,ID.meenaA,ID.orgB,ID.groupB,ID.rohanB,ID.teacherB],
+  ));
   orgTables = (
     await db.asSystem((tx) =>
       tx.query<{ table_name: string }>(`

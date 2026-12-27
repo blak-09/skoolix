@@ -96,13 +96,13 @@ insert into public.homework_assignments (id, org_id, group_id, subject_id, title
    'Real numbers worksheet', now() + interval '1 day',
    '[{"no":"1","answer":"24","marks":2}]', 'ai_auto', '00000000-0000-4000-8000-00000000b002');
 
-insert into public.homework_submissions (id, org_id, assignment_id, student_id, group_id, status, submitted_at, submitted_via, submitted_by, checked_by_kind, checked_at, total) values
+insert into public.homework_submissions (id, org_id, assignment_id, student_id, group_id, status, submitted_at, submitted_via, submitted_by, checked_by_kind, checked_by, checked_at, total) values
   ('a0000000-0000-4000-8000-000000000201', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-0000000000a1',
-   'a0000000-0000-4000-8000-0000000000c1', 'checked', now(), 'parent', '00000000-0000-4000-8000-00000000a101', 'teacher', now(), 2),
+   'a0000000-0000-4000-8000-0000000000c1', 'checked', now(), 'parent', '00000000-0000-4000-8000-00000000a101', 'teacher', '00000000-0000-4000-8000-00000000a002', now(), 2),
   ('a0000000-0000-4000-8000-000000000202', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-0000000000a2',
-   'a0000000-0000-4000-8000-0000000000c1', 'needs_teacher', now(), 'scan', '00000000-0000-4000-8000-00000000a001', null, null, null),
+   'a0000000-0000-4000-8000-0000000000c1', 'needs_teacher', now(), 'scan', '00000000-0000-4000-8000-00000000a001', null, null, null, null),
   ('b0000000-0000-4000-8000-000000000201', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000101', 'b0000000-0000-4000-8000-0000000000a1',
-   'b0000000-0000-4000-8000-0000000000c1', 'checked', now(), 'parent', '00000000-0000-4000-8000-00000000b101', 'teacher', now(), 2);
+   'b0000000-0000-4000-8000-0000000000c1', 'checked', now(), 'parent', '00000000-0000-4000-8000-00000000b101', 'teacher', '00000000-0000-4000-8000-00000000b002', now(), 2);
 
 insert into public.tests (id, org_id, group_id, subject_id, title, held_on, answer_key, created_by, published_at, published_by) values
   ('a0000000-0000-4000-8000-000000000301', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000c1', 'a0000000-0000-4000-8000-0000000000d1',
@@ -110,11 +110,11 @@ insert into public.tests (id, org_id, group_id, subject_id, title, held_on, answ
   ('b0000000-0000-4000-8000-000000000301', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000c1', 'b0000000-0000-4000-8000-0000000000d1',
    'Weekly test', current_date, '[{"no":"1","answer":"5","marks":5}]', '00000000-0000-4000-8000-00000000b002', now(), '00000000-0000-4000-8000-00000000b002');
 
-insert into public.test_copies (id, org_id, test_id, student_id, group_id, status, total) values
+insert into public.test_copies (id, org_id, test_id, student_id, group_id, status, total, approved_by, approved_at) values
   ('a0000000-0000-4000-8000-000000000401', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000301', 'a0000000-0000-4000-8000-0000000000a1',
-   'a0000000-0000-4000-8000-0000000000c1', 'suggested', null),
+   'a0000000-0000-4000-8000-0000000000c1', 'suggested', null, null, null),
   ('b0000000-0000-4000-8000-000000000401', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000301', 'b0000000-0000-4000-8000-0000000000a1',
-   'b0000000-0000-4000-8000-0000000000c1', 'published', 5);
+   'b0000000-0000-4000-8000-0000000000c1', 'published', 5, '00000000-0000-4000-8000-00000000b002', now());
 
 insert into public.copy_files (org_id, submission_id, test_copy_id, student_id, group_id, storage_path, page_no, mime, bytes, sha256) values
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000201', null, 'a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000000c1',

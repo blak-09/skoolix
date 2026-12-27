@@ -17,7 +17,7 @@ const row = (no: number): Row => ({ id: nextId++, no: String(no), answer: "", ma
  * Post homework or create a test, with the answer key typed once. The AI checks every copy
  * against this key, so the teacher never has to explain it again.
  */
-export function WorkForm({ kind, options, today }: { kind: "homework" | "test"; options: TeachOption[]; today: string }) {
+export function WorkForm({ kind, options, today, aiEnabled = false }: { aiEnabled?: boolean; kind: "homework" | "test"; options: TeachOption[]; today: string }) {
   const t = useTranslations("live.form");
   const [rows, setRows] = useState<Row[]>(() => [row(1), row(2), row(3)]);
   const set = (id: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -53,8 +53,8 @@ export function WorkForm({ kind, options, today }: { kind: "homework" | "test"; 
           </div>
           {kind === "homework" && (
             <Field label={t("checkMode")} hint={t("checkModeHint")} required>
-              <Select name="checkMode" defaultValue="ai_auto">
-                <option value="ai_auto">{t("modeAi")}</option>
+              <Select name="checkMode" defaultValue={aiEnabled ? "ai_auto" : "teacher_only"}>
+                <option disabled={!aiEnabled} value="ai_auto">{t("modeAi")}</option>
                 <option value="teacher_only">{t("modeTeacher")}</option>
               </Select>
             </Field>

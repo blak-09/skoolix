@@ -37,6 +37,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, open: startOpen =
   const max = marks.reduce((n, m) => n + m.max, 0);
   const handedIn = copy.id !== null && copy.files.length > 0;
   const locked = kind === "test" && copy.status === "published";
+  const checking = ["checking","submitted","uploaded"].includes(copy.status);
   // Reasons matter only while the copy waits for the teacher.
   const flags = copy.status === "needs_teacher" ? copy.flags.filter((f) => f !== "auto_off") : [];
 
@@ -114,7 +115,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, open: startOpen =
                     <p className="text-base font-semibold text-navy">
                       {t("q", { no: m.no })} {k && <span className="font-normal text-muted">· {t("keySays", { a: k.answer })}</span>}
                     </p>
-                    <Stepper value={m.marks} max={m.max} step={0.5} label={t("marksFor", { no: m.no })} onChange={(v) => !locked && setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, marks: v } : x)))} />
+                    <Stepper value={m.marks} max={m.max} step={0.5} label={t("marksFor", { no: m.no })} onChange={(v) => !locked && !checking && setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, marks: v } : x)))} />
                   </div>
                   {q && (
                     <p className="text-base text-body">
@@ -127,14 +128,14 @@ export function CopyCard({ kind, workId, copy, keyLines, path, open: startOpen =
           </ol>
           <p className="text-lg font-semibold text-navy" aria-live="polite">{t("score", { n: total, of: max })}</p>
           <Field label={t("feedback")} hint={t("feedbackHint")}>
-            <Textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={1000} rows={2} disabled={locked} />
+            <Textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={1000} rows={2} disabled={locked || checking} />
           </Field>
           {locked ? (
             <Button type="button" variant="secondary" disabled={pending} onClick={() => run(() => reopenTestCopy(copy.id!, workId))}>
               {t("reopen")}
             </Button>
           ) : (
-            <Button type="button" variant="primary" size="lg" loading={pending} onClick={save}>
+            <Button type="button" variant="primary" size="lg" disabled={checking} loading={pending} onClick={save}>
               {kind === "homework" ? t("saveHw") : t("approveOne")}
             </Button>
           )}

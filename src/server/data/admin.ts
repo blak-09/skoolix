@@ -19,6 +19,8 @@ export async function dashboardCounts(tx: Tx, orgId: string) {
     pending_links: number;
     approved_parents: number;
     pending_invites: number;
+    checks_this_month: number;
+    cost_paise: string;
   }>(
     `select
        (select count(*)::int from public.students where org_id = $1 and status = 'active') as students,
@@ -26,7 +28,9 @@ export async function dashboardCounts(tx: Tx, orgId: string) {
        (select count(*)::int from public.memberships where org_id = $1 and role = 'teacher' and status = 'active') as teachers,
        (select count(*)::int from public.parent_links where org_id = $1 and status = 'pending') as pending_links,
        (select count(distinct parent_id)::int from public.parent_links where org_id = $1 and status = 'approved') as approved_parents,
-       (select count(*)::int from public.invitations where org_id = $1 and status = 'pending') as pending_invites`,
+       (select count(*)::int from public.invitations where org_id = $1 and status = 'pending') as pending_invites,
+       count(*)::int as checks_this_month, coalesce(sum(cost_paise), 0)::text as cost_paise
+     from public.ai_usage where org_id = $1 and created_at >= date_trunc('month', now())`,
     [orgId],
   );
   return row;

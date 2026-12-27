@@ -1,6 +1,7 @@
 import "server-only";
+import { MAX_UPLOAD, PdfFailure, rasterize } from "./pdf";
 import { after } from "next/server";
-import { aiConfig } from "@/lib/ai/config";
+import { websiteAiConfig } from "@/lib/ai/config";
 import { getDb } from "@/server/db";
 import { getFileStore } from "@/server/files";
 import { hitRateLimit } from "@/server/auth/rate-limit";
@@ -14,16 +15,32 @@ export async function readUpload(req: Request): Promise<{ who: { userId: string;
   const db = await getDb();
   // 60 copies per 10 minutes per person: plenty for a scan corner, a stop for runaway scripts.
   if (!(await hitRateLimit(db, `upload:${viewer.userId}`, 60, 600))) return json({ error: "rate_limited" }, 429);
+  const size = Number(req.headers.get("content-length"));
+  if (!Number.isSafeInteger(size) || size < 1 || size > MAX_UPLOAD + 65536) return json({ error: "size" }, 413);
   let form: FormData;
   try {
     form = await req.formData();
   } catch {
     return json({ error: "bad_file" }, 400);
   }
+  const files = form.getAll("page");
+  if (!files.length || files.length > 6) return json({ error: "bad_file" }, 400);
   const pages: Buffer[] = [];
-  for (const f of form.getAll("page")) {
+  let total = 0;
+  for (const f of files) {
     if (typeof f === "string") return json({ error: "bad_file" }, 400);
-    pages.push(Buffer.from(await f.arrayBuffer()));
+    total += f.size;
+    if (total > MAX_UPLOAD) return json({ error: "size" }, 413);
+    const data = Buffer.from(await f.arrayBuffer());
+    if (data.subarray(0, 5).toString() === "%PDF-" || f.type === "application/pdf") {
+      if (files.length !== 1) return json({ error: "pdf_pages" }, 400);
+      try {
+        pages.push(...await rasterize(data));
+      } catch (error) {
+        const reason = error instanceof PdfFailure ? error.reason : "pdf_invalid";
+        return json({ error: reason }, reason === "pdf_busy" || reason === "pdf_unavailable" ? 503 : 400);
+      }
+    } else pages.push(data);
   }
   return { who: { userId: viewer.userId, ip: viewer.ip }, form, pages };
 }
@@ -32,7 +49,7 @@ export async function readUpload(req: Request): Promise<{ who: { userId: string;
 export function kickWorker() {
   after(async () => {
     try {
-      await processJobs(await getDb(), aiConfig(), getFileStore(), { limit: 3 });
+      await processJobs(await getDb(), websiteAiConfig(), getFileStore(), { limit: 3 });
     } catch (e) {
       console.error(JSON.stringify({ event: "ai_worker_failed", message: e instanceof Error ? e.name : "unknown" }));
     }

@@ -6,7 +6,7 @@ import { identityStatements, type Db, type Tx } from "./types";
  * The connection string is the Supabase pooler URL, kept in .env as DATABASE_URL.
  */
 export function createPostgresDb(url: string): Db {
-  const sql = postgres(url, { prepare: false, max: 5, idle_timeout: 20 });
+  const sql = postgres(url, { ssl: "verify-full", onnotice: () => {}, prepare: false, max: 5, idle_timeout: 20 });
 
   const wrap = (tx: postgres.TransactionSql): Tx => ({
     async query<T>(text: string, params: unknown[] = []) {

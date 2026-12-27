@@ -8,8 +8,9 @@ export default async function TeacherLiveLayout({ children }: { children: React.
   const area = await liveArea("teacher");
   if (!area) return <NoAccess />;
   const t = await getTranslations("live.teacher");
+  const records = await getTranslations("live.records");
   return (
-    <LiveShell orgName={area.org.org_name} links={[{ href: "/live/teacher", label: t("navWork") }]}>
+    <LiveShell orgName={area.org.org_name} links={[{ href: "/live/teacher", label: t("navWork") }, { href: "/live/teacher/records", label: records("title") }]}>
       {children}
     </LiveShell>
   );

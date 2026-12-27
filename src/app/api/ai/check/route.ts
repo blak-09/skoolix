@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aiConfig } from "@/lib/ai/config";
+import { websiteAiConfig } from "@/lib/ai/config";
 import { runCheck } from "@/lib/ai/run";
 import { clientIp } from "@/server/session";
 
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
       { status: 400, headers: NO_STORE },
     );
   }
-  const out = await runCheck(form, (await clientIp()) ?? "unknown", aiConfig());
+  const out = await runCheck(form, (await clientIp()) ?? "unknown", websiteAiConfig());
   return out.ok
     ? NextResponse.json(out.result, { headers: NO_STORE })
     : NextResponse.json(
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
 /** Lets the screen know whether live checking is switched on, without saying anything else. */
 export async function GET() {
   return NextResponse.json(
-    { live: aiConfig() !== null },
+    { live: websiteAiConfig() !== null },
     { headers: NO_STORE },
   );
 }

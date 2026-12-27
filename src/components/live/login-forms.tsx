@@ -26,7 +26,7 @@ export function CodeForm() {
     <ActionForm action={verifyCode} submit={t("verify")}>
       {(s) => (
         <Field label={t("code")} hint={t("codeHint")} error={s.fieldErrors?.code ? e(s.fieldErrors.code) : undefined} required>
-          <Input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus className="font-mono text-xl tracking-[0.3em]" />
+          <Input name="code" inputMode="numeric" autoComplete="one-time-code" minLength={6} maxLength={10} required autoFocus className="font-mono text-xl tracking-[0.3em]" />
         </Field>
       )}
     </ActionForm>
