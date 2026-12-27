@@ -6,6 +6,8 @@ import { CopyUpload } from "@/components/live/copy-upload";
 import { formatDate } from "@/components/live/live-shell";
 import { parentChildren } from "@/server/data/checking";
 import { asViewer, liveArea } from "@/server/live";
+import { familySummary } from "@/server/data/family-summary";
+import type { ChildView } from "@/server/data/checking";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("live.parent"))("title"), robots: { index: false } };
@@ -38,7 +40,8 @@ export default async function ParentLive() {
             {k.name} <span className="text-lg font-normal text-muted">· {k.groupName}</span>
           </h2>
 
-          <h3 className="mt-4 text-xl font-semibold text-navy">{t("toDo")}</h3>
+          <FamilySummary child={k} />
+          <h3 id={"due-" + k.studentId} className="mt-4 text-xl font-semibold text-navy">{t("toDo")}</h3>
           {k.toDo.length === 0 ? (
             <p className="text-base text-muted">{t("nothingDue")}</p>
           ) : (
@@ -106,6 +109,20 @@ export default async function ParentLive() {
       ))}
     </>
   );
+}
+
+function FamilySummary({ child }: { child: ChildView }) {
+  const { overdue, upcoming, waiting, rows } = familySummary(child, new Date());
+  return <Card className="mt-4 grid gap-2 p-4">
+    <h3 className="text-lg font-semibold">Homework reminders</h3>
+    <p>{overdue} overdue · {upcoming} upcoming · {waiting} awaiting review</p>
+    {!!(overdue + upcoming) && <a className="underline" href={"#due-" + child.studentId}>View assignments</a>}
+    {!!rows.length && <details>
+      <summary className="cursor-pointer font-semibold">Subject totals</summary>
+      <p>Based on released results shown below. These are not final grades.</p>
+      {rows.map(row => <p key={row.name}>{row.name} · {row.count} results · {row.earned} / {row.possible}</p>)}
+    </details>}
+  </Card>;
 }
 
 function PageLinks({ files, label }: { files: string[]; label: string }) {

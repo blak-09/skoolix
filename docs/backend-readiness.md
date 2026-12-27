@@ -2,9 +2,18 @@
 
 ## Local scope
 
-Use a disposable workspace without environment files, credentials or real samples. Use synthetic school accounts only. The database-backed area starts at `/login`. Admins manage classes, teacher assignments, CSV imports and family access. Teachers enter attendance and updates at `/live/teacher/records`. Parents join via `/live/join`.
+The public password demo opens sample dashboards. Its cookie has no authority over /live. Production OTP actions are paused. The database workflows below require an authenticated school session. For testing, use the disposable backend harness without any environment files, credentials or real samples.
 
-Upload one PDF or photos, up to six pages and 4 MiB combined. The server requires an approved absolute path in `SKOOLIX_PDFTOPPM` for PDF rendering. It converts pages to images, cleans up temporary files and stores the images privately. Missing rendering support blocks PDFs. Use photos in that case. Do not assume the local executable is present on a hosted server.
+### School operations
+
+- Admins preview student CSVs before confirming. Preview is read-only. The server checks the file and current school year again in the import transaction. Invalid or duplicate admissions block the batch.
+- Admins handle school-wide family requests. Class teachers see pending requests for their own students. Each decision goes through the database function that locks the request, checks scope and records the decision. Rejection requires a reason.
+- Teachers record attendance and updates at /live/teacher/records. Identical page uploads are grouped within one work item across different submissions. Only the teacher sees these matches. This does not detect similar handwriting or assign a penalty.
+- Families see homework reminders and subject totals calculated from released results on their dashboard. The summary covers the displayed records, up to 20 homework submissions and 20 published tests per child. It is not a report card. No external notifications are sent automatically.
+
+### Copies
+
+The web uploader converts one PDF into up to six JPEG images in the browser with PDF.js. The PDF and combined output each have a 4 MiB limit. Only the images are uploaded. Direct API callers sending raw PDFs still require the configured server renderer. A teacher may request a draft on a device with the multimodal Chrome model already available. Unsupported devices require manual marking.
 
 When AI is unavailable, teachers mark the copy. External checking in the website requires the isolated synthetic demo harness with an in-memory database, explicit opt-in and provider configuration. Remote database mode blocks that opt-in. Never use the harness for student data. Changing this boundary requires a separate data handling decision and implementation review.
 

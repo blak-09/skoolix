@@ -11,28 +11,14 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and log in with any demo email. No real email is sent: the 6-digit code is shown on screen.
-
-| Email | Who |
-| --- | --- |
-| principal@sunrise.test | Admin of Sunrise Public School (code `SUNRSE`) |
-| meena@sunrise.test | Teacher, class teacher of 8 B |
-| ravi@sunrise.test | Teacher, Science in 7 A |
-| asha@parents.test | Parent, approved mother of Aarav (8 B) |
-| vikram@parents.test | Parent, request still waiting |
-| owner@brightfuture.test | Admin of Bright Future Coaching (code `BRIGHT`) |
-| founder@skoolix.test | Skoolix team (creates organisations) |
-
-To join as a new parent, log in with any new email, then use school code `SUNRSE` and admission number `S-1002` (Diya, 8 B).
-
-Use synthetic data only. Keep local data in `.data/` private.
+Open /login, choose Teacher, Parent or Admin, and use the public demo password shown on the page. This opens browser fixtures only. The sample cookie cannot open /live, access private files or create a Supabase session. Do not enter personal details.
 
 ## Database-backed dashboards
 
-Open `/login` with a seeded account to use the database locally. Set
-`SKOOLIX_BACKEND=1` in `.env.local` and restart Next.js to send the website’s
-sign-in link and demo dashboard URLs through the same login. A configured
-`DATABASE_URL` enables this automatically and requires Supabase Auth.
+Production OTP login is paused. Existing authenticated sessions still use the database. The public demo does not exercise the database workflows below.
+
+For local browser tests, use an isolated copy without environment files. The backend test configuration starts a disposable in-memory database. It enables /login?mode=local-test with a simulated inbox only in that harness. Never load the demo seed into a hosted database.
+
 Teachers review homework and tests, record attendance and post class updates.
 Parents request access at `/live/join`. Admins approve requests, import student
 CSVs, assign classes and view reports. Uploaded PDFs and photos remain private.

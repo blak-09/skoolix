@@ -6,22 +6,28 @@ import { Card } from "@/components/ui/card";
 import { formatDate } from "@/components/live/live-shell";
 import { teacherHomework, teacherTests } from "@/server/data/checking";
 import { asViewer, liveArea } from "@/server/live";
+import { listParentRequests } from "@/server/data/admin";
+import { FamilyRequests } from "@/components/live/office";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("live.teacher"))("title"), robots: { index: false } };
 }
 
 /** The teacher's one list: what needs a tap today comes first. */
-export default async function TeacherLive() {
+export default async function TeacherLive({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const area = await liveArea("teacher");
   if (!area) return null; // the layout already says "no access"
   const t = await getTranslations("live.teacher");
-  const [hw, tests] = await asViewer(area.viewer, (tx) => Promise.all([teacherHomework(tx, area.org.org_id), teacherTests(tx, area.org.org_id)]));
+  const [hw, tests, pending] = await asViewer(area.viewer, (tx) => Promise.all([
+    teacherHomework(tx, area.org.org_id), teacherTests(tx, area.org.org_id), listParentRequests(tx, area.org.org_id, true),
+  ]));
   const todo = hw.reduce((n, h) => n + h.ready + h.look, 0) + tests.reduce((n, x) => n + x.suggested + x.look, 0);
   return (
     <>
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
       <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : t("allClear")}</p>
+      {(await searchParams).error && <p role="alert">Request could not be updated. Check the request and provide a reason when declining.</p>}
+      <FamilyRequests role="teacher" pending={pending} />
       <div className="mt-5 grid grid-cols-2 gap-3">
         <Link href="/live/teacher/homework/new" className={buttonVariants({ variant: "cta", size: "lg" })}>
           <Plus aria-hidden /> {t("newHomework")}

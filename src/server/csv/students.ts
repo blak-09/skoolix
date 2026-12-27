@@ -55,6 +55,8 @@ export function parseStudentCsv(text: string): { rows: CsvRow[]; fatal: string |
     transformHeader: (h) => norm(h),
   });
   const headers = parsed.meta.fields ?? [];
+  if (parsed.errors.length || Object.keys(parsed.meta.renamedHeaders ?? {}).length)
+    return { rows: [], fatal: "csv.invalid_format" };
   const pick = (key: keyof typeof HEADER_ALIASES) => headers.find((h) => HEADER_ALIASES[key].includes(h));
   const col = { admissionNo: pick("admissionNo"), name: pick("name"), groupName: pick("groupName"), rollNo: pick("rollNo") };
   if (!col.admissionNo || !col.name || !col.groupName) return { rows: [], fatal: "csv.missing_columns" };

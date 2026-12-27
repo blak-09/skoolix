@@ -54,6 +54,12 @@ test("two-page PDF stays private through review and reaches the family only afte
   }).toPass({timeout:30000});
   const photos=row.locator('a[href^="/api/copies/file/"]');
   await expect(photos).toHaveCount(2);
+  await expect(page.getByText(/Review identical uploads/)).toHaveCount(0);
+  const second=page.locator("li").filter({hasText:"Diya Singh"});
+  await second.locator('input[type="file"]').setInputFiles({name:"same.pdf",mimeType:"application/pdf",buffer:syntheticPdf(2)});
+  await expect(page.getByText("Review identical uploads (2)")).toBeVisible();
+  await expect(second).toContainText("AI is off");
+  await expect(page.getByRole("button",{name:/Publish 1 result/})).toHaveCount(0);
   const file=(await photos.first().getAttribute("href"))!;
   expect((await page.request.get(file)).headers()["content-type"]).toContain("image/jpeg");
   await expect(row.getByText("Check with AI on this device")).toBeVisible();
@@ -104,6 +110,8 @@ test("two-page PDF stays private through review and reaches the family only afte
   await expect(result).toContainText("1 / 2");
   await expect(result).toContainText("Q1 · 1 / 1");
   await expect(result).toContainText("Q2 · 0 / 1");
+  await expect(family.getByText(/Review identical uploads/)).toHaveCount(0);
+  await expect(family.getByText("Subject totals")).toBeVisible();
   expect((await family.request.get(file)).headers()["content-type"]).toBe("image/jpeg");
   await family.close();
 });
@@ -152,6 +160,11 @@ test("new family needs school approval and admin CSV import updates totals", asy
   await page.getByRole("button",{name:"Request parent access"}).click();
   await expect(page).toHaveURL(/\/live\/parent$/);
   await expect(page.getByText("Diya Singh",{exact:false})).toHaveCount(0);
+  const teacher=await browser.newPage({baseURL:info.project.use.baseURL});
+  await login(teacher,"meena@sunrise.test","teacher");
+  await expect(teacher.getByText("Family access requests", { exact: false })).toBeVisible();
+  await expect(teacher.locator("form").filter({hasText:"Diya Singh"}).first()).toBeVisible();
+  await teacher.close();
   const office=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(office,"principal@sunrise.test","admin");
   const request=office.locator("form").filter({hasText:"Synthetic Parent"});
@@ -161,8 +174,15 @@ test("new family needs school approval and admin CSV import updates totals", asy
   await expect(page.getByText(/Diya Singh/).first()).toBeVisible();
   await office.getByText("Set up classes and subjects",{exact:true}).click();
   await office.locator('[name="csv"]').setInputFiles({
+    name:"duplicate.csv",mimeType:"text/csv",buffer:Buffer.from("admission_no,student_name,class,roll_no\nS-1001,Synthetic Duplicate,8 B,40"),
+  });
+  await expect(office.getByText(/Existing 1/)).toBeVisible();
+  await expect(office.locator('[name="confirm"]')).toHaveCount(0);
+  await expect(office.getByText("Active students").locator("..").locator("dd")).toHaveText("3");
+  await office.locator('[name="csv"]').setInputFiles({
     name:"class.csv",mimeType:"text/csv",buffer:Buffer.from("admission_no,student_name,class,roll_no\nX-40,Synthetic Learner,8 B,40"),
   });
+  await expect(office.getByText(/Ready to import 1 of 1/)).toBeVisible();
   await office.locator('[name="confirm"]').check();
   await office.getByRole("button",{name:"Import students"}).click();
   await expect(office.getByText("Active students").locator("..").locator("dd")).toHaveText("4");

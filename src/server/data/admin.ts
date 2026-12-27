@@ -187,7 +187,7 @@ export type ParentRequestRow = {
 };
 
 /** Parent link requests the viewer may see (RLS: admin = all, class teacher = own section). */
-export async function listParentRequests(tx: Tx, orgId: string): Promise<ParentRequestRow[]> {
+export async function listParentRequests(tx: Tx, orgId: string, classOnly = false): Promise<ParentRequestRow[]> {
   return tx.query<ParentRequestRow>(
     `select pl.id, pl.status, pl.relationship, pl.requested_at, pl.decided_at, pl.decision_reason,
             p.full_name as parent_name, p.email as parent_email, p.phone as parent_phone,
@@ -200,8 +200,9 @@ export async function listParentRequests(tx: Tx, orgId: string): Promise<ParentR
      join public.students s on s.id = pl.student_id
      left join public.profiles p on p.id = pl.parent_id
      where pl.org_id = $1
+       and (not $2::boolean or (pl.status='pending' and pl.student_id in (select public.my_class_teacher_student_ids())))
      order by (pl.status = 'pending') desc, pl.requested_at desc
      limit 200`,
-    [orgId],
+    [orgId, classOnly],
   );
 }

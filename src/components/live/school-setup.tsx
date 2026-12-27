@@ -3,9 +3,29 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { currentYearId, inArea } from "@/server/area";
-import { commitStudentImport } from "@/server/data/import-students";
+import { commitStudentImport, previewStudentImport } from "@/server/data/import-students";
+import { ImportPanel } from "./import-panel";
 import { MAX_BYTES } from "@/server/csv/students";
 import type { GroupRow, TeacherRow } from "@/server/data/admin";
+
+async function preview(form: FormData) {
+  "use server";
+  const file = form.get("csv");
+  if (!(file instanceof File) || !file.size || file.size > MAX_BYTES) throw new Error("invalid");
+  const csv = await file.text();
+  return inArea("admin", async (tx, {org}) => {
+    const year = await currentYearId(tx, org.org_id);
+    if (!year) throw new Error("no_year");
+    const report = await previewStudentImport(tx, org.org_id, year, csv, {createMissingGroups:true});
+    return {
+      fatal: report.fatal, total: report.totalRows, ready: report.ready.length,
+      duplicates: report.alreadyInSystem.length, invalid: report.problems.length,
+      groups: report.missingGroups,
+      issues: [...report.problems, ...report.alreadyInSystem.map(({line}) => ({line, reasons:["already enrolled"]}))]
+        .sort((a,b) => a.line-b.line).slice(0,20).map(({line,reasons}) => ({line,reasons})),
+    };
+  });
+}
 
 async function update(form: FormData) {
   "use server";
@@ -51,14 +71,7 @@ export async function SchoolSetup({groups,teachers,subjects}:{
   const t = await getTranslations("live.setup");
   return <details className="rounded-xl border border-line bg-surface p-4">
     <summary className="cursor-pointer font-semibold">{t("title")}</summary>
-    <form action={update} className="mt-4 grid gap-3">
-      <input name="kind" type="hidden" value="import" />
-      <strong>{t("csv")}</strong>
-      <code className="break-words">admission_no,student_name,class,roll_no</code>
-      <input name="csv" type="file" accept=".csv,text/csv" required aria-label={t("csv")} />
-      <label><input name="confirm" type="checkbox" required /> {t("confirm")}</label>
-      <button className={button}>{t("import")}</button>
-    </form>
+    <ImportPanel previewAction={preview} saveAction={update} />
     <form action={update} className="mt-5 grid gap-3">
       <input name="kind" type="hidden" value="subject" />
       <input name="subject" className={field} maxLength={60} required placeholder={t("subject")} aria-label={t("subject")} />

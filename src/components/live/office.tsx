@@ -4,26 +4,47 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { inArea, currentYearId } from "@/server/area";
 import { SchoolSetup } from "./school-setup";
-import { listSubjects, listAssignments, listGroups, listTeachers, listStudents, listParentRequests } from "@/server/data/admin";
+import { type ParentRequestRow, listSubjects, listAssignments, listGroups, listTeachers, listStudents, listParentRequests } from "@/server/data/admin";
 import { asViewer, type liveArea } from "@/server/live";
 
-async function decide(form:FormData) {
+async function decide(role: "teacher" | "admin", form: FormData) {
   "use server";
+  z.enum(["admin", "teacher"]).parse(role);
   try {
     const id = z.uuid().parse(form.get("id"));
     const decision = z.enum(["approved","rejected"]).parse(form.get("decision"));
     const reason = String(form.get("reason") ?? "").trim().slice(0,250);
-    await inArea("admin",async(tx,{org})=>{
-      const [request] = await tx.query("select id from public.parent_links where id=$1 and org_id=$2 and status='pending'",[id,org.org_id]);
+    await inArea(role,async(tx,{org})=>{
+      const [request] = await tx.query(`select id from public.parent_links where id=$1 and org_id=$2 and status='pending'
+        and ($3::text='admin' or student_id in (select public.my_class_teacher_student_ids()))`,[id,org.org_id,role]);
       if (!request) throw new Error("not_allowed");
       await tx.query("select public.decide_parent_link($1,$2,$3)",[id,decision,reason]);
     });
   } catch {
-    redirect("/live/admin?error=1");
+    redirect("/live/" + role + "?error=1");
   }
   revalidatePath("/live/admin");
   revalidatePath("/live/parent");
-  redirect("/live/admin");
+  revalidatePath("/live/teacher");
+  redirect("/live/" + role);
+}
+
+export async function FamilyRequests({role, pending}: {role: "teacher" | "admin"; pending: ParentRequestRow[]}) {
+  if (!pending.length) return null;
+  const t = await getTranslations("live.family");
+  return <section className="mt-4 grid gap-3"><h2 className="text-xl font-bold">Family access requests ({pending.length})</h2>
+    {pending.map(r=><form action={decide.bind(null,role)} key={r.id} className="grid gap-2 rounded-xl border border-line bg-surface p-4">
+      <strong>{t("verify")}</strong>
+      <p>{r.parent_name} · {r.parent_email} · {r.relationship}</p>
+      <p>{r.student_name} · {r.admission_no} · {r.group_name}</p>
+      <input type="hidden" name="id" value={r.id} />
+      <label>{t("reason")}<input name="reason" maxLength={250} className="block min-h-11 w-full border border-line px-3" /></label>
+      <div className="flex gap-3">
+        <button className="min-h-11 rounded-lg border px-3" name="decision" value="rejected">{t("reject")}</button>
+        <button className="min-h-11 rounded-lg bg-navy px-3 text-white" name="decision" value="approved">{t("approve")}</button>
+      </div>
+    </form>)}
+  </section>;
 }
 
 export async function Office({area}:{area:NonNullable<Awaited<ReturnType<typeof liveArea>>>}) {
@@ -53,17 +74,7 @@ export async function Office({area}:{area:NonNullable<Awaited<ReturnType<typeof 
     <details><summary>{setup("results")}</summary>
       {data.results.map((r,i)=><p key={i}>{r.name} · {setup("hw")} {r.hw} · {setup("tests")} {r.tests}</p>)}
     </details>
-    {data.pending.map(r=><form action={decide} key={r.id} className="grid gap-2 rounded-xl border border-line bg-surface p-4">
-      <strong>{t("verify")}</strong>
-      <p>{r.parent_name} · {r.parent_email} · {r.relationship}</p>
-      <p>{r.student_name} · {r.admission_no} · {r.group_name}</p>
-      <input type="hidden" name="id" value={r.id} />
-      <label>{t("reason")}<input name="reason" maxLength={250} className="block min-h-11 w-full border border-line px-3" /></label>
-      <div className="flex gap-3">
-        <button className="min-h-11 rounded-lg border px-3" name="decision" value="rejected">{t("reject")}</button>
-        <button className="min-h-11 rounded-lg bg-navy px-3 text-white" name="decision" value="approved">{t("approve")}</button>
-      </div>
-    </form>)}
+    <FamilyRequests role="admin" pending={data.pending} />
     <details><summary>{t("groups")}</summary>{data.groups.map(r=><p key={r.id}>{r.name} · {r.class_teacher_name} · {r.students}</p>)}</details>
     <details><summary>{t("teachers")}</summary>{data.teachers.map(r=><p key={r.user_id}>{r.name ?? r.email} · {r.status}</p>)}</details>
     <details><summary>{setup("assign")}</summary>{data.assignments.map(r=><p key={r.id}>{r.teacher} · {r.group_name} · {r.subject}</p>)}</details>

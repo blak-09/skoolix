@@ -9,6 +9,9 @@ const ctx = (over: Partial<Parameters<typeof checkStudentRows>[1]> = {}) => ({
 });
 
 describe("parsing", () => {
+  it("rejects malformed rows before preview or import", () => {
+    expect(parseStudentCsv("admission_no,student_name,class\nS-1,A,8 B,extra").fatal).toBe("csv.invalid_format");
+  });
   it("accepts forgiving headers, any order, and Excel's byte-order mark", () => {
     const { rows, fatal } = parseStudentCsv("﻿Name,Admission Number,Section,Roll\nAarav Gupta,S-1,8-b,4\n");
     expect(fatal).toBeNull();

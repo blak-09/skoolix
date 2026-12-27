@@ -42,6 +42,17 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
       {checking.length > 0 && <RefreshChecks />}
       <Link href="/live/teacher" className="inline-flex min-h-11 items-center font-semibold text-brand-700">← {t("back")}</Link>
       <h1 className="font-display text-3xl font-bold text-navy">{work.title}</h1>
+      {!!work.matches.length && <details className="my-4 rounded-xl border border-line bg-warning-bg p-4">
+        <summary className="cursor-pointer font-semibold">Review identical uploads ({work.matches.length})</summary>
+        <p>These files match exactly. Check for shared worksheets or upload mistakes. Marks are unchanged.</p>
+        {work.matches.map(group => <div key={group[0].file} className="mt-3 flex gap-4 overflow-x-auto">
+          {group.map(({file,student,page}) => <a key={file} className="shrink-0 underline" target="_blank" rel="noopener" href={"/api/copies/file/" + file}>
+            {student} · Page {page}
+            {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private file */}
+            <img alt="" loading="lazy" className="h-48 w-auto" src={"/api/copies/file/" + file} />
+          </a>)}
+        </div>)}
+      </details>}
       <p className="text-lg text-body">
         {work.groupName} · {work.subjectName} · {kind === "homework" ? t("due", { date: formatDate(work.when, true) }) : formatDate(work.when)} · {t("maxMarks", { n: work.maxMarks })}
       </p>

@@ -132,6 +132,20 @@ export interface WorkDetail {
   checkMode?: "ai_auto" | "teacher_only";
   publishedAt?: string | null;
   copies: CopyView[];
+  matches: { file: string; student: string; page: number }[][];
+}
+
+// The scope is the current roster's latest copies for one work item. File hashes
+// stay in the database. Repeated pages in a single submission are not a match.
+async function matchingPages(tx: Tx, copies: CopyView[]): Promise<WorkDetail["matches"]> {
+  const pages = new Map(copies.flatMap(copy => copy.files.map((file, i) =>
+    [file, { file, student: copy.studentName, page: i + 1 }] as const)));
+  if (pages.size < 2) return [];
+  const groups = await tx.query<{ ids: string[] }>(
+    `select array_agg(id::text order by page_no, id) as ids from public.copy_files
+     where id = any($1::uuid[]) group by sha256
+     having count(distinct coalesce(submission_id, test_copy_id)) > 1`, [[...pages.keys()]]);
+  return groups.map(group => group.ids.map(id => pages.get(id)!));
 }
 
 /** One homework with every student of the group and their latest hand-in. */
@@ -160,7 +174,7 @@ export async function homeworkDetail(tx: Tx, id: string): Promise<WorkDetail | n
      order by nullif(regexp_replace(st.roll_no, '\\D', '', 'g'), '')::int nulls last, st.full_name`,
     [id, a.groupId],
   );
-  return { id: a.id, title: a.title, groupName: a.groupName, subjectName: a.subjectName, when: a.dueAt, key: a.key, maxMarks: Number(a.maxMarks), checkMode: a.checkMode, copies: copies.map(fixNumbers) };
+  return { id: a.id, title: a.title, groupName: a.groupName, subjectName: a.subjectName, when: a.dueAt, key: a.key, maxMarks: Number(a.maxMarks), checkMode: a.checkMode, copies: copies.map(fixNumbers), matches: await matchingPages(tx, copies) };
 }
 
 export async function testDetail(tx: Tx, id: string): Promise<WorkDetail | null> {
@@ -186,7 +200,7 @@ export async function testDetail(tx: Tx, id: string): Promise<WorkDetail | null>
      order by nullif(regexp_replace(st.roll_no, '\\D', '', 'g'), '')::int nulls last, st.full_name`,
     [id, t.groupId],
   );
-  return { id: t.id, title: t.title, groupName: t.groupName, subjectName: t.subjectName, when: t.heldOn, key: t.key, maxMarks: Number(t.maxMarks), publishedAt: t.publishedAt, copies: copies.map(fixNumbers) };
+  return { id: t.id, title: t.title, groupName: t.groupName, subjectName: t.subjectName, when: t.heldOn, key: t.key, maxMarks: Number(t.maxMarks), publishedAt: t.publishedAt, copies: copies.map(fixNumbers), matches: await matchingPages(tx, copies) };
 }
 
 export interface ChildView {
@@ -227,7 +241,8 @@ export async function parentChildren(tx: Tx, orgId: string): Promise<ChildView[]
               coalesce((select array_agg(f.id::text order by f.page_no) from public.copy_files f where f.submission_id = l.id), '{}') as files
        from public.homework_assignments a join public.subjects s on s.id = a.subject_id
        join lateral (select x.* from public.homework_submissions x where x.assignment_id = a.id and x.student_id = $1 order by x.attempt_no desc limit 1) l on true
-       left join lateral (select r.feedback, r.marks from public.reviews r where r.submission_id = l.id order by r.created_at desc limit 1) v on true
+       left join lateral (select r.feedback, r.marks from public.reviews r where r.submission_id = l.id
+         and l.status='checked' and r.reviewed_by=l.checked_by order by r.created_at desc limit 1) v on true
        where a.group_id = $2 and l.status not in ('not_submitted', 'excused')
        order by l.submitted_at desc nulls last limit 20`,
       [k.studentId, k.groupId],
@@ -236,7 +251,7 @@ export async function parentChildren(tx: Tx, orgId: string): Promise<ChildView[]
       `select c.id, t.title, s.name as "subjectName", t.held_on::text as "heldOn", r.total, t.max_marks as max, r.feedback, r.marks,
               coalesce((select array_agg(f.id::text order by f.page_no) from public.copy_files f where f.test_copy_id = c.id), '{}') as files
        from public.test_copies c join public.tests t on t.id = c.test_id join public.subjects s on s.id = t.subject_id
-       join lateral (select v.* from public.reviews v where v.test_copy_id = c.id order by v.created_at desc limit 1) r on true
+       join lateral (select v.* from public.reviews v where v.test_copy_id = c.id and v.reviewed_by=c.approved_by order by v.created_at desc limit 1) r on true
        where c.student_id = $1 and c.status = 'published'
        order by t.held_on desc limit 20`,
       [k.studentId],
