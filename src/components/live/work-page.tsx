@@ -31,7 +31,7 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
         {hint && <p className="text-base text-muted">{hint}</p>}
         <ul className="mt-3 grid gap-2">
           {list.map((x) => (
-            <CopyCard key={x.studentId + x.status + x.id} kind={kind} workId={work.id} copy={x} keyLines={work.key} path={path} open={open && list.length <= 3} />
+            <CopyCard key={x.studentId + x.status + x.id} kind={kind} workId={work.id} copy={x} keyLines={work.key} path={path} open={open && list.length <= 3} allowDevice={kind === "test" || work.checkMode === "ai_auto"} />
           ))}
         </ul>
       </section>

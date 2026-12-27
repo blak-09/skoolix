@@ -32,7 +32,7 @@ test("teacher records attendance and the linked family sees the report", async (
 });
 
 test("two-page PDF stays private through review and reaches the family only after publish", async ({ page, browser }, info) => {
-  test.skip(info.project.name !== "local" || !process.env.SKOOLIX_PDFTOPPM);
+  test.skip(info.project.name !== "local");
   await login(page, "meena@sunrise.test", "teacher");
   await page.goto("/live/teacher/tests/new");
   await page.locator('[name="title"]').fill("PDF practice");
@@ -42,7 +42,9 @@ test("two-page PDF stays private through review and reaches the family only afte
   await page.getByRole("button",{name:"Create test"}).click();
   await expect(page.getByRole("heading",{name:"PDF practice"})).toBeVisible();
   const row=page.locator("li").filter({hasText:"Aarav Gupta"});
-  const uploaded=page.waitForResponse(r=>r.url().endsWith("/api/copies/test"));
+  await row.locator('input[type="file"]').setInputFiles({name:"long.pdf",mimeType:"application/pdf",buffer:syntheticPdf(7)});
+  await expect(row.getByRole("alert")).toContainText("1–6 pages");
+  const uploaded=page.waitForResponse(r=>r.url().endsWith("/api/copies/test"),{timeout:20000});
   await row.locator('input[type="file"]').setInputFiles({name:"example.pdf",mimeType:"application/pdf",buffer:syntheticPdf(2)});
   const response=await uploaded;
   expect(await response.json()).toMatchObject({status:"checking"});
@@ -53,12 +55,37 @@ test("two-page PDF stays private through review and reaches the family only afte
   const photos=row.locator('a[href^="/api/copies/file/"]');
   await expect(photos).toHaveCount(2);
   const file=(await photos.first().getAttribute("href"))!;
+  expect((await page.request.get(file)).headers()["content-type"]).toContain("image/jpeg");
+  await expect(row.getByText("Check with AI on this device")).toBeVisible();
+  await expect(row.getByText("WhatsApp")).toHaveCount(0);
+  // Synthetic browser stand-in only. Never call the installed model in automated tests.
+  await page.evaluate(() => {
+    Object.defineProperty(window, "LanguageModel", { configurable: true, value: {
+      availability: async () => "available",
+      create: async () => ({
+        destroy() {},
+        prompt: async ([message]: {content: {value: Blob}[]}[]) => {
+          const images = message.content.slice(1);
+          if (images.length !== 2 || images.some(item => item.value.type !== "image/jpeg")) throw Error("missing pages");
+          return JSON.stringify({
+            pageReadable:true, instructionsOnPage:false, feedback:"Review question two.",
+            questions:[
+              {no:"1",studentWrote:"720",marks:1,verdict:"right",confidence:0.98,reason:"Matches the key"},
+              {no:"2",studentWrote:"99",marks:0,verdict:"wrong",confidence:0.98,reason:"Expected 24"},
+            ],
+          });
+        },
+      }),
+    } });
+  });
+  await row.getByText("Check with AI on this device").click();
+  await expect(row.getByText(/Incorrect.*Expected 24/)).toBeVisible();
+  await expect(page.getByRole("button",{name:/Publish 1 result/})).toHaveCount(0);
+  await row.getByRole("button",{name:"Fill in draft marks and feedback"}).click();
   const family=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(family,"asha@parents.test","parent");
   expect((await family.request.get(file)).status()).toBe(404);
-  const increase=row.getByRole("group",{name:"Marks for Q1"}).getByRole("button").last();
-  await increase.click();
-  await increase.click();
+  await expect(row.locator("textarea")).toHaveValue("Review question two.");
   await row.getByRole("button",{name:"Approve these marks"}).click();
   const publish=page.getByRole("button",{name:/Publish 1 result/});
   await expect(publish).toBeVisible();
@@ -67,6 +94,11 @@ test("two-page PDF stays private through review and reaches the family only afte
   expect((await family.request.get(file)).status()).toBe(404);
   await publish.click();
   await expect(publish).toHaveCount(0);
+  await row.getByRole("button",{name:"Open",exact:true}).click();
+  await expect(row.locator('a[href^="https://wa.me/"]')).toHaveCount(0);
+  await row.getByRole("checkbox",{name:/agreed to WhatsApp/}).check();
+  const share=await row.getByRole("link",{name:/Open WhatsApp/}).getAttribute("href");
+  expect(new URL(share!).searchParams.get("text")).toBe("A teacher-reviewed result is ready on Skoolix. Sign in privately at https://skoolix-gilt.vercel.app/login");
   await family.reload();
   const result=family.locator("li").filter({hasText:"PDF practice"});
   await expect(result).toContainText("1 / 2");

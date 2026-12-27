@@ -34,6 +34,7 @@
     "next": "16.5.1",
     "next-intl": "^4.17.2",
     "papaparse": "^5.7.1",
+    "pdfjs-dist": "6.5.438",
     "postgres": "^4.3.0",
     "radix-ui": "^1.8.4",
     "react": "19.3.1",

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { LIVE_ACCEPT, shrinkPhoto } from "@/lib/ai/shrink";
 import { checkPhoto } from "@/lib/photo-quality";
+import { PdfError, pdfPages } from "@/lib/pdf-pages";
 
 const ERRORS = ["pdf_unavailable", "pdf_busy", "pdf_invalid", "pdf_pages", "size", "not_allowed", "bad_file", "too_many_attempts", "rate_limited", "sign_in"] as const;
 
@@ -35,7 +36,14 @@ export function CopyUpload({ kind, workId, studentId, label, variant = "cta" }: 
       const pdf = files.find(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
       if (pdf && files.length !== 1) return setMsg(t("err_pdf_pages"));
       if (pdf && pdf.size > 4194304) return setMsg(t("err_size"));
-      if (pdf) form.append("page", pdf, "copy.pdf");
+      if (pdf) {
+        try {
+          const pages = await pdfPages(pdf);
+          pages.forEach((page, i) => form.append("page", page, "page-" + (i + 1) + ".jpg"));
+        } catch (error) {
+          return setMsg(t(error instanceof PdfError ? `err_${error.code}` : "err_pdf_invalid"));
+        }
+      }
       else for (const [i, f] of files.entries()) {
         const q = await checkPhoto(f).catch(() => null);
         if (!q) return setMsg(t("unreadable", { n: i + 1 }));

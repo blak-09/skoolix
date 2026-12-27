@@ -12,6 +12,7 @@ import { toast } from "@/components/ui/toast";
 import { excuseHomework, reopenTestCopy, saveHomeworkMarks, saveTestMarks } from "@/app/(live)/live/actions";
 import type { CopyView, KeyLine } from "@/server/data/checking";
 import { CopyUpload } from "./copy-upload";
+import { deviceDraft } from "@/lib/ai/device";
 
 export function badgeFor(kind: "homework" | "test", c: Pick<CopyView, "status" | "checkedByKind">): StatusKey {
   if (kind === "homework") {
@@ -25,11 +26,29 @@ export function badgeFor(kind: "homework" | "test", c: Pick<CopyView, "status" |
  * One student's copy for the teacher: status, why it needs a look, the photos, the AI's
  * suggestion (teacher only), and marks to change with + and −. Saving is audited.
  */
-export function CopyCard({ kind, workId, copy, keyLines, path, open: startOpen = false }: { kind: "homework" | "test"; workId: string; copy: CopyView; keyLines: KeyLine[]; path: string; open?: boolean }) {
+export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open: startOpen = false }: { kind: "homework" | "test"; workId: string; copy: CopyView; keyLines: KeyLine[]; path: string; allowDevice: boolean; open?: boolean }) {
   const t = useTranslations("live.review");
   const router = useRouter();
   const [open, setOpen] = useState(startOpen);
   const [pending, start] = useTransition();
+  const [draft, setDraft] = useState<CopyView["ai"]>(null);
+  const [working, setWorking] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [consent, setConsent] = useState(false);
+  const suggestion = draft ?? copy.ai;
+  async function checkHere() {
+    setWorking(true);
+    setNotice("");
+    try {
+      const result = await deviceDraft(kind, keyLines, copy.files);
+      if (result) setDraft(result);
+      else setNotice(t("deviceUnavailable"));
+    } catch {
+      setNotice(t("deviceFailed"));
+    } finally {
+      setWorking(false);
+    }
+  }
   const base = copy.review?.marks ?? copy.ai?.questions.map((q) => ({ no: q.no, marks: q.marks, max: q.max })) ?? keyLines.map((k) => ({ no: k.no, marks: 0, max: k.marks }));
   const [marks, setMarks] = useState(base);
   const [feedback, setFeedback] = useState(copy.review?.feedback ?? copy.ai?.feedback ?? "");
@@ -99,15 +118,32 @@ export function CopyCard({ kind, workId, copy, keyLines, path, open: startOpen =
             ))}
           </div>
 
-          {copy.ai && (
+          {allowDevice && !copy.review && !copy.flags.includes("teacher_only") && !locked && !checking && !draft && (
+            <div className="grid gap-2 rounded-lg bg-info-bg p-3">
+              <p>{t("deviceHint")}</p>
+              <Button type="button" variant="secondary" disabled={pending} loading={working} onClick={checkHere}>{t("deviceCheck")}</Button>
+              {notice && <p role="status">{notice}</p>}
+            </div>
+          )}
+          {suggestion && (
             <p className="flex items-center gap-2 text-base text-muted">
-              <Sparkles className="size-4" aria-hidden /> {t("aiSuggested", { n: copy.ai.total, of: copy.ai.max })}
+              <Sparkles className="size-4" aria-hidden /> {t("aiSuggested", { n: suggestion.total, of: suggestion.max })}
             </p>
+          )}
+          {draft && (
+            <div role="status" className="grid gap-2">
+              <p>{draft.feedback}</p>
+              {draft.flags.length ? <p className="text-warning">{draft.flags.map(f => t(`flag_${f}`)).join(" · ")} · {t("manual")}</p> :
+                <Button type="button" variant="secondary" onClick={() => {
+                  setMarks(draft.questions.map(({ no, marks, max }) => ({ no, marks, max })));
+                  setFeedback(draft.feedback);
+                }}>{t("useDraft")}</Button>}
+            </div>
           )}
 
           <ol className="grid gap-2">
             {marks.map((m, i) => {
-              const q = copy.ai?.questions.find((x) => x.no === m.no);
+              const q = suggestion?.questions.find((x) => x.no === m.no);
               const k = keyLines.find((x) => x.no === m.no);
               return (
                 <li key={m.no} className="grid gap-1 rounded-[var(--radius-md)] bg-paper p-2">
@@ -119,7 +155,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, open: startOpen =
                   </div>
                   {q && (
                     <p className="text-base text-body">
-                      {t("wrote", { w: q.studentWrote || "—" })} · <span className={q.confidence < 0.85 ? "font-semibold text-warning" : ""}>{q.reason}</span>
+                      {t("wrote", { w: q.studentWrote || "—" })} · {t(`verdict_${q.verdict}`)} · {q.marks} / {q.max} · <span className={q.confidence < 0.85 ? "font-semibold text-warning" : ""}>{q.reason}</span>
                     </p>
                   )}
                 </li>
@@ -135,9 +171,17 @@ export function CopyCard({ kind, workId, copy, keyLines, path, open: startOpen =
               {t("reopen")}
             </Button>
           ) : (
-            <Button type="button" variant="primary" size="lg" disabled={checking} loading={pending} onClick={save}>
+            <Button type="button" variant="primary" size="lg" disabled={checking || working} loading={pending} onClick={save}>
               {kind === "homework" ? t("saveHw") : t("approveOne")}
             </Button>
+          )}
+          {copy.review?.source === "teacher" && (locked || (kind === "homework" && copy.status === "checked")) && (
+            <section className="grid gap-2 rounded-lg bg-paper p-3">
+              <strong>WhatsApp</strong>
+              <p>{t("notification")}</p>
+              <label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> {t("consent")}</label>
+              {consent && <a className="font-semibold underline" target="_blank" rel="noopener noreferrer" href={"https://wa.me/?text=" + encodeURIComponent(t("notification"))}>{t("share")}</a>}
+            </section>
           )}
         </div>
       )}
