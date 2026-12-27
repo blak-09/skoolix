@@ -1,5 +1,12 @@
 import { expect, it } from "vitest";
 import { assertTarget } from "@/server/db/target";
+import { failureCategory } from "@/server/db/readiness";
+
+it("never forwards a driver message or unrecognized code to logs", () => {
+  expect(failureCategory(Object.assign(new Error("sensitive detail"), {code:"28P01"}))).toBe("credentials");
+  expect(failureCategory({code:"sensitive detail"})).toBe("other");
+  expect(failureCategory(null)).toBe("other");
+});
 
 const ref = "abcdefghijklmnopqrst";
 const env = {
