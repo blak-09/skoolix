@@ -188,3 +188,90 @@ test("new family needs school approval and admin CSV import updates totals", asy
   await expect(office.getByText("Active students").locator("..").locator("dd")).toHaveText("4");
   await office.close();
 });
+
+test("the public signup surface never grants a fixture session", async({page},info)=>{
+  test.skip(info.project.name!=="local");
+  await page.goto("/sign-in");
+  await expect(page.getByRole("heading",{name:"Welcome back"})).toBeVisible();
+  await expect(page.getByText("Open demo")).toHaveCount(0);
+  await expect(page.getByRole("checkbox",{name:/Remember me/})).toBeVisible();
+  await page.getByRole("link",{name:"Create account"}).click();
+  await expect(page.locator("[name=password]")).toHaveAttribute("minlength","12");
+  expect((await page.request.get("/api/account/avatar")).status()).toBe(401);
+  expect((await page.request.get("/live/platform/export")).status()).toBe(403);
+});
+
+test("a real stored enquiry is visible only in the platform inbox",async({page},info)=>{
+  test.skip(info.project.name!=="local");
+  await page.goto("/contact");
+  const form=page.locator("form").filter({has:page.locator('[name="org"]')});
+  for(const [key,value] of Object.entries({name:"Synthetic Contact",org:"Example Academy",city:"Mumbai",email:"contact@example.invalid",phone:"9876543210",requirements:"Review homework"}))
+    await form.locator('[name="'+key+'"]').fill(value);
+  await form.locator('[name="role"]').selectOption("owner");
+  await form.locator('[name="students"]').selectOption("lt200");
+  await form.locator('[name="orgType"][value="school"]').check();
+  await form.locator('[name="consent"]').check();
+  await form.locator("button[type=submit]").click();
+  await expect(page.getByText("Request received")).toBeVisible();
+  await login(page,"principal@sunrise.test","admin");
+  expect((await page.request.get("/live/platform/export")).status()).toBe(403);
+  await page.context().clearCookies();
+  await login(page,"founder@skoolix.test","platform");
+  await page.getByText(/Example Academy/).first().click();
+  await page.locator('textarea[name="notes"]').fill("Sample note");
+  await page.locator('select[name=status]').last().selectOption("contacted");
+  await page.getByRole("button",{name:"Save request"}).click();
+  await expect(page.getByText(/Example Academy.*contacted/)).toBeVisible();
+  const exported=await page.request.get("/live/platform/export?status=contacted");
+  expect(exported.status()).toBe(200);
+  expect(await exported.text()).toContain("Sample note");
+  for (const label of ["Pause requests","Open requests"]) {
+    const settings=page.locator("details").filter({hasText:"Platform settings"});
+    await page.waitForLoadState("networkidle");
+    await expect(settings).toBeAttached();
+    if (await settings.getAttribute("open") === null) await settings.locator("summary").click();
+    await expect(settings.getByRole("button",{name:label})).toBeVisible({timeout:5000});
+    await settings.getByRole("checkbox").check({timeout:5000});
+    await settings.getByRole("button",{name:label}).click();
+    await expect(settings).toContainText(label==="Pause requests"?"are paused":"are open");
+    await page.reload();
+  }
+});
+
+test("account edits persist and logout revokes the previous browser session",async({page,browser},info)=>{
+  test.skip(info.project.name!=="local");
+  await login(page,"ravi@sunrise.test","teacher");
+  await page.goto("/live/account");
+  await page.getByLabel("Full name").fill("Updated Teacher");
+  await page.getByRole("button",{name:"Save profile"}).click();
+  await expect(page.getByText("Your changes were saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Full name")).toHaveValue("Updated Teacher");
+  const other=await browser.newContext({baseURL:info.project.use.baseURL,storageState:await page.context().storageState()});
+  await page.getByRole("button",{name:"Sign out on all devices"}).click();
+  await expect(page).toHaveURL(/\/login$/);
+  const response=await other.request.get("/live/account",{maxRedirects:0});
+  expect(response.headers().location).toContain("/login");
+  await other.close();
+});
+
+test("school directory is scoped and a teacher invitation can be revoked",async({page},info)=>{
+  test.skip(info.project.name!=="local");
+  await login(page,"principal@sunrise.test","admin");
+  await page.goto("/live/directory");
+  await page.getByText("School, classes and staff").click();
+  await page.getByLabel("Teacher email").fill("invite@example.invalid");
+  await page.getByRole("button",{name:"Create invitation"}).click();
+  await expect(page).toHaveURL(/saved=1/);
+  await page.reload();
+  await page.getByText("School, classes and staff").click();
+  const invite=page.locator("form").filter({hasText:"invite@example.invalid"});
+  await invite.getByRole("checkbox").check();
+  await invite.getByRole("button",{name:"Revoke invitation"}).click();
+  await expect(invite).toHaveCount(0);
+  await page.context().clearCookies();
+  await login(page,"meena@sunrise.test","teacher");
+  await page.goto("/live/directory?role=teacher");
+  await expect(page.getByText(/Aarav Gupta/).first()).toBeVisible();
+  await expect(page.getByText("School, classes and staff")).toHaveCount(0);
+});

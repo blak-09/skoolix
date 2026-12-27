@@ -15,54 +15,26 @@ test.describe("marketing website", () => {
     }
     await expect(page).toHaveURL(/\/contact$/);
 
-    // Empty form: errors are shown and nothing is "sent".
-    await page.getByRole("button", { name: "Request a demo" }).last().click();
-    await expect(page.getByText("Please write your name.")).toBeVisible();
-    await expect(page.getByText("Please enter a 10-digit mobile number.")).toBeVisible();
+  const form=page.locator("form").filter({has:page.locator('[name="org"]')});
+  for(const [key,value] of Object.entries({name:"Synthetic Contact",org:"Example Academy",city:"Mumbai",email:isMobile ? "mobile@example.invalid" : "desk@example.invalid",phone:isMobile ? "9876543211" : "9876543210",requirements:"Review homework"}))
+    await form.locator('[name="'+key+'"]').fill(value);
+  await form.locator('[name="role"]').selectOption("owner");
+  await form.locator('[name="students"]').selectOption("lt200");
+  await form.locator('[name="orgType"][value="school"]').check();
+  await form.locator('[name="consent"]').check();
+  await form.locator("button[type=submit]").click();
+  await expect(page.getByText("Request received")).toBeVisible();
 
-    await page.getByLabel("Your name").fill("Test Principal");
-    await page.getByLabel("Your role").selectOption("principal");
-    await page.getByLabel("School or centre name").fill("Demo Public School");
-    await page.getByLabel("School", { exact: true }).check();
-    await page.getByLabel("City").fill("Delhi");
-    await page.getByLabel("Number of students").selectOption("200to500");
-    await page.getByLabel("Mobile number").fill("12345");
-    await page.getByLabel("Skoolix may contact me about this request.").check();
-    await page.getByRole("button", { name: "Request a demo" }).last().click();
-    await expect(page.getByText("Please enter a 10-digit mobile number.")).toBeVisible();
-
-    await page.getByLabel("Mobile number").fill("+91 98765 43210");
-    await page.getByRole("button", { name: "Request a demo" }).last().click();
-    await expect(page.getByRole("status")).toContainText("Thank you, Test");
-    await expect(page.getByRole("status")).toContainText("nothing was sent yet");
+    await expect(page.getByText(/[a-f0-9]{8}-[a-f0-9]{4}-/i)).toBeVisible();
   });
 
-  test("answer key: the real page's answers are compared with the correct answers", async ({ page }) => {
-    await page.goto("/#answer-key");
-    const table = page.getByRole("table", { name: /A real student's answers \(Class 10 maths, shared with permission\)/ });
-    await expect(table.getByRole("row")).toHaveCount(5);
-    await expect(table.getByRole("row", { name: /HCF \(24, 18\)/ })).toContainText("Right");
-    await expect(table.getByRole("row", { name: /LCM \(120, 144\)/ })).toContainText("720");
-    await expect(page.locator("#answer-key").getByText("Real copy · example of a check")).toBeVisible();
-  });
-
-  test("real notebook pages are labelled as real, shared with permission, and not marked by Skoolix", async ({ page }) => {
+  test("public sign-in redirects to the account form", async ({page}) => {
+    await page.goto("/sign-in");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.locator('input[type=password]').first()).toBeVisible();
+    await expect(page.getByTestId("dev-code")).toHaveCount(0);
     await page.goto("/");
-    const gallery = page.getByRole("group", { name: "Real notebooks we plan for" });
-    await expect(gallery.getByRole("img")).toHaveCount(6);
-    await expect(gallery.getByText("Real copy · shared with permission")).toHaveCount(6);
-    await expect(page.getByText("These pages were not marked by Skoolix.", { exact: false })).toBeVisible();
-    for (const img of await gallery.getByRole("img").all()) expect((await img.getAttribute("alt"))?.length).toBeGreaterThan(30);
-  });
-
-  test("no made-up numbers, quotes, logos or demo screens on the home page", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByText("Placeholder", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("Sample", { exact: true })).toHaveCount(0);
-    await expect(page.locator("#live-demo")).toHaveCount(0);
-    // The hero shows the real maths page, labelled as a real copy.
-    await expect(page.getByRole("img", { name: /^A real Class 10 maths notebook page, shared with permission/ })).toBeVisible();
-    await expect(page.locator("#hero-title").locator("xpath=ancestor::section").getByText("Real copy · example of a check")).toBeVisible();
+    await expect(page.locator('img[src*="samples"], #live-demo')).toHaveCount(0);
   });
 
   for (const path of PAGES) {

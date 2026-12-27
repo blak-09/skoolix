@@ -34,34 +34,19 @@ export interface DemoFormText {
   errors: Record<"name" | "role" | "org" | "orgType" | "city" | "phone" | "email" | "students" | "consent" | "server", string>;
   successTitle: string;
   successBody: string;
-  successDemoNote: string;
   optionalNote: string;
   again: string;
 }
 
-const schema = z.object({
-  name: z.string().trim().min(2, "name").max(80, "name"),
-  role: z.enum(["principal", "owner", "teacher", "admin", "other"], { message: "role" }),
-  org: z.string().trim().min(2, "org").max(120, "org"),
-  orgType: z.enum(["school", "coaching"], { message: "orgType" }),
-  city: z.string().trim().min(2, "city").max(60, "city"),
-  // Indian mobile: 10 digits starting 6 to 9; spaces, dashes and +91 are allowed while typing.
-  phone: z.string().transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+91|0)/, "")).pipe(z.string().regex(/^[6-9]\d{9}$/, "phone")),
-  email: z.union([z.literal(""), z.email("email")]),
-  students: z.enum(["lt200", "200to500", "500to1000", "gt1000"], { message: "students" }),
-  language: z.enum(["en", "hi"]),
-  message: z.string().max(1000).optional(),
-  consent: z.literal(true, { message: "consent" }),
-});
+import { schema } from "@/lib/leads";
+import { submitLead } from "@/app/lead-actions";
 type FormIn = z.input<typeof schema>;
 type FormOut = z.output<typeof schema>;
 
-/**
- * Demo or quote request. Phase 2 is frontend only: submitting does NOT send anything yet.
- * BACKEND LATER: post to our own /api/demo-request (rate-limited, stored, never logged with personal data).
- */
+
 export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { text: DemoFormText; variant?: "demo" | "quote"; defaultLanguage?: "en" | "hi" }) {
   const [done, setDone] = useState<string | null>(null);
+  const [failure, setFailure] = useState("");
   const successRef = useRef<HTMLDivElement>(null);
   const {
     register,
@@ -80,17 +65,21 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
   const err = (k: Exclude<keyof DemoFormText["errors"], "server">) => (errors[k] ? text.errors[k] : undefined);
 
   const onSubmit = async (v: FormOut) => {
-    await new Promise((r) => setTimeout(r, 700)); // pretend network
-    setDone(v.name.split(" ")[0]);
+    setFailure("");
+    try {
+      const result = await submitLead(variant,v);
+      if (result.id) setDone(result.id);
+      else setFailure(result.error || "Please try again.");
+    } catch { setFailure("We could not confirm your request. Please try again."); }
   };
 
   if (done) {
     return (
       <div ref={successRef} tabIndex={-1} role="status" className="rounded-[var(--radius-lg)] border border-success-border bg-success-bg p-6 focus:outline-none">
         <CheckCircle2 className="size-10 text-success" aria-hidden />
-        <h2 className="mt-3 font-display text-2xl font-bold text-navy">{text.successTitle.replace("{name}", done)}</h2>
-        <p className="mt-2 text-[17px] text-ink">{text.successBody}</p>
-        <p className="mt-3 text-sm text-muted">{text.successDemoNote}</p>
+        <h2 className="mt-3 font-display text-2xl font-bold text-navy">Request received</h2>
+        <p className="mt-2 text-[17px] text-ink">Your request has been saved. Keep this reference for follow-up.</p>
+        <p className="mt-3 text-sm text-muted">{done}</p>
         <Button
           variant="secondary"
           className="mt-5"
@@ -110,7 +99,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2" aria-label={variant === "quote" ? text.submitQuote : text.submit} aria-describedby="form-optional-note">
       <p id="form-optional-note" className="text-base text-body sm:col-span-2">
-        {text.optionalNote}
+        Work email is required. Requirements, preferred date and message are optional.
       </p>
       <Field mark={false} label={text.name} required error={err("name")}>
         <Input autoComplete="name" {...register("name")} />
@@ -164,7 +153,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
       <Field mark={false} label={text.phone} required hint={text.phoneHint} error={err("phone")}>
         <Input type="tel" inputMode="tel" autoComplete="tel-national" {...register("phone")} />
       </Field>
-      <Field mark={false} label={text.email} error={err("email")}>
+      <Field mark={false} label="Work email" required error={err("email")}>
         <Input type="email" inputMode="email" autoComplete="email" {...register("email")} />
       </Field>
       <fieldset className="sm:col-span-2">
@@ -178,6 +167,9 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           ))}
         </div>
       </fieldset>
+      <Field label="Preferred demo date" error={errors.preferred ? "Choose a valid date." : undefined}><Input type="date" {...register("preferred")} /></Field>
+      <Field label="Requirements" className="sm:col-span-2"><Textarea rows={2} maxLength={1000} {...register("requirements")} /></Field>
+      {failure && <p className="sm:col-span-2 text-danger" role="alert">{failure}</p>}
       <Field mark={false} label={text.message} className="sm:col-span-2">
         <Textarea rows={3} maxLength={1000} {...register("message")} />
       </Field>

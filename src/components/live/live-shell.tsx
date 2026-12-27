@@ -1,3 +1,4 @@
+import { getViewer } from "@/server/viewer";
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -8,13 +9,16 @@ import { signOut } from "@/app/(live)/login/actions";
 /** Header for the real screens: school name, a few links, sign out. Phone first. */
 export async function LiveShell({ orgName, links, children }: { orgName: string; links: { href: string; label: string }[]; children: ReactNode }) {
   const t = await getTranslations("live");
+  const viewer = await getViewer();
+  const brand = viewer?.memberships.find(m=>m.org_name===orgName)?.primary_color;
   const locale = await getLocale();
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+      <header style={brand?{borderTop:"4px solid "+brand}:undefined} className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
           <p className="min-w-0 flex-1 truncate font-display text-lg font-bold text-navy">{orgName}</p>
           <nav aria-label={t("nav")} className="flex flex-wrap gap-1">
+            <Link href="/live/account" className="inline-flex min-h-11 items-center px-3 font-semibold">Account</Link>
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 font-semibold text-navy hover:bg-navy-50">
                 {l.label}

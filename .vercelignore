@@ -1,0 +1,7 @@
+# Keep local checks, archived fixture screens and legacy notebook assets out of uploads.
+.data/
+.env*
+public/samples/
+tests/legacy-ui/
+test-results/
+playwright-report/

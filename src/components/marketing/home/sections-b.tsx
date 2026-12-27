@@ -1,8 +1,7 @@
-import { ArrowRight, Bell, Camera, ClipboardList, FileSpreadsheet, History, IndianRupee, Layers, ListChecks, Lock, Palette, PieChart, ShieldCheck, Smartphone, UserCheck } from "lucide-react";
+import { ArrowRight, ClipboardList, FileSpreadsheet, History, IndianRupee, Layers, ListChecks, Lock, Palette, PieChart, ShieldCheck, Smartphone, UserCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { PhoneFrame } from "../phone-frame";
 import { Reveal } from "../reveal";
 import { DrawLine } from "../draw-line";
 import { PillLink, Stage, StageBadge, StageHeading } from "../stage";
@@ -74,7 +73,6 @@ export async function SchoolsAndCoaching() {
 export async function PhoneApp() {
   const t = await getTranslations("mkt.home.phone");
   const screens = t.raw("screens") as TT[];
-  const hw = await getTranslations("mkt.home.parents.phone");
   return (
     <Stage labelledBy="phone-title" className="bg-s-bg-2">
       <StageHeading id="phone-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} lead={t("lead")} />
@@ -82,46 +80,7 @@ export async function PhoneApp() {
         {screens.map((s, i) => (
           <li key={s.title} className={cn("flex flex-col items-center text-center", i === 1 && "md:-translate-y-8")}>
             <Reveal delay={i * 0.1} className="flex flex-col items-center">
-              <PhoneFrame site className="w-60">
-                <div className="flex h-72 flex-col">
-                  {i === 0 && (
-                    <div className="relative flex flex-1 items-center justify-center rounded-xl bg-navy-800">
-                      <div className="absolute inset-6 rounded-lg border-2 border-dashed border-orange" aria-hidden />
-                      <div className="h-36 w-28 rotate-2 rounded bg-[repeating-linear-gradient(#FDFBF4_0,#FDFBF4_14px,#9DB7D8_15px)]" aria-hidden />
-                      <Camera className="absolute right-3 top-3 size-5 text-white" aria-hidden />
-                    </div>
-                  )}
-                  {i === 1 && (
-                    <ul className="space-y-2">
-                      {[
-                        ["bg-orange", hw("homeworkValue")],
-                        ["bg-teal-600", "4 / 5"],
-                        ["bg-teal-600", "5 / 5"],
-                        ["bg-navy-300", "…"],
-                      ].map(([c, v], k) => (
-                        <li key={k} className="flex items-center gap-2 rounded-xl bg-surface p-2.5">
-                          <span className={cn("h-8 w-1.5 rounded-full", c)} aria-hidden />
-                          <span className="h-2 flex-1 rounded bg-paper" aria-hidden />
-                          <span className="text-sm font-semibold text-navy">{v}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {i === 2 && (
-                    <ul className="space-y-2">
-                      {[0, 1, 2].map((k) => (
-                        <li key={k} className="flex gap-2 rounded-xl bg-surface p-2.5">
-                          <Bell className="size-4 shrink-0 text-teal-700" aria-hidden />
-                          <span className="flex-1 space-y-1.5" aria-hidden>
-                            <span className="block h-2 w-4/5 rounded bg-navy-100" />
-                            <span className="block h-2 w-3/5 rounded bg-paper" />
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </PhoneFrame>
+              <div className="s-glass grid h-36 w-60 place-items-center p-6 text-center font-semibold text-s-accent">{["School updates", "Homework", "Teacher feedback"][i]}</div>
               <h3 className="mt-6 text-lg font-semibold text-s-text">{s.title}</h3>
               <p className="mt-1 max-w-xs text-s-muted">{s.text}</p>
             </Reveal>

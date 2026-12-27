@@ -53,6 +53,8 @@ describe("parent screen", () => {
   });
 
   it("after approval and publishing, the parent sees the teacher-approved marks", async () => {
+    await db.asSystem(tx=>tx.query("insert into private.account_settings(user_id,updates) values($1,true)",[ID.ashaA]));
+    const queued=()=>db.asSystem(tx=>tx.query("select id from private.delivery where template='result'"));
     await as(db, ID.meenaA, async (tx) => {
       const ids = (await tx.query<{ id: string }>("select id from public.test_copies where test_id = $1 and status = 'suggested'", [TEST_A])).map((r) => r.id);
       await tx.query("select public.approve_test_copies($1, null, null)", [ids]);
@@ -60,10 +62,14 @@ describe("parent screen", () => {
       return ids;
     });
     expect((await as(db, ID.ashaA, (tx) => parentChildren(tx, ID.orgA)))[0].tests).toEqual([]);
+    expect(await queued()).toHaveLength(0);
     await as(db, ID.meenaA, (tx) => tx.query("select public.publish_test($1)", [TEST_A]));
     const [kid] = await as(db, ID.ashaA, (tx) => parentChildren(tx, ID.orgA));
     expect(kid.tests).toHaveLength(1);
     expect(kid.tests[0].total).toBeTypeOf("number");
+    expect(await queued()).toHaveLength(1);
+    await as(db, ID.meenaA, tx=>tx.query("select public.reopen_test_copy($1)",[kid.tests[0].id]));
+    expect(await queued()).toHaveLength(0);
   });
 
   it("a parent whose link is still pending sees no child", async () => {

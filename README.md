@@ -4,18 +4,9 @@ A school-branded website and phone app for Indian budget private schools (classe
 
 The full product brief is in [CLAUDE.md](CLAUDE.md). Design decisions are in [docs/decisions.md](docs/decisions.md).
 
-## Try the demo (no accounts needed)
+## Database-backed application
 
-```powershell
-npm install
-npm run dev
-```
-
-Open /login, choose Teacher, Parent or Admin, and use the public demo password shown on the page. This opens browser fixtures only. The sample cookie cannot open /live, access private files or create a Supabase session. Do not enter personal details.
-
-## Database-backed dashboards
-
-Production OTP login is paused. Existing authenticated sessions still use the database. The public demo does not exercise the database workflows below.
+Read [production setup](docs/production-setup.md) and [the source audit](docs/production-audit.md) before releasing. The public sign-in uses Supabase. Demo passwords and sample role selection have been removed.
 
 For local browser tests, use an isolated copy without environment files. The backend test configuration starts a disposable in-memory database. It enables /login?mode=local-test with a simulated inbox only in that harness. Never load the demo seed into a hosted database.
 

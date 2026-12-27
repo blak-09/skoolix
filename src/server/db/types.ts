@@ -14,7 +14,7 @@ export interface Db {
   asUser<T>(ctx: RequestContext, fn: (tx: Tx) => Promise<T>): Promise<T>;
   /**
    * Run as the database owner, bypassing RLS. Only for: migrations, rate limits,
-   * login-event records and development login codes. Never for reading school data.
+   * login-event records, verified private account operations, mail, platform administration and test login codes. Never for reading school data.
    */
   asSystem<T>(fn: (tx: Tx) => Promise<T>): Promise<T>;
   /** Run a multi-statement SQL file (migrations, seed). */

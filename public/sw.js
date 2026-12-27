@@ -2,19 +2,15 @@
  * Skoolix service worker: keeps the app working on a weak connection.
  *
  * - Built files (/_next/static, icons) are kept, because their names change when they change.
- * - App pages (/parent, /teacher, /admin) are fetched fresh, and the last copy is kept
- *   so the app shell opens offline. These pages hold no personal data in their HTML:
- *   the data comes from the data layer, which is never cached here.
+ * - Private routes are never cached.
  * - Anything else that fails offline shows /offline, in English and Hindi.
  * - Only our own domain, only GET. Nothing from other sites is ever cached.
  *
  * Bump VERSION whenever this file changes, so old caches are removed.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `skoolix-static-${VERSION}`;
-const PAGE_CACHE = `skoolix-pages-${VERSION}`;
 const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
-const APP_PAGE = /^\/(parent|teacher|admin)(\/|$)/;
 
 // The offline page is plain HTML that needs no JavaScript. Its scripts are removed, because
 // the files they point to may not be saved and would only fail to load with no internet.
@@ -38,7 +34,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("skoolix-") && k !== STATIC_CACHE && k !== PAGE_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("skoolix-") && k !== STATIC_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -87,21 +83,5 @@ self.addEventListener("fetch", (event) => {
 
   if (req.mode !== "navigate") return;
 
-  // Pages: network first. Keep the last good copy of app pages for offline use.
-  event.respondWith(
-    (async () => {
-      try {
-        const res = await fetch(req);
-        if (res.ok && APP_PAGE.test(url.pathname)) {
-          const cache = await caches.open(PAGE_CACHE);
-          cache.put(url.pathname, res.clone());
-        }
-        return res;
-      } catch {
-        const cache = await caches.open(PAGE_CACHE);
-        const page = APP_PAGE.test(url.pathname) ? (await cache.match(url.pathname)) ?? (await cache.match(`/${url.pathname.split("/")[1]}`)) : undefined;
-        return page ?? (await offlinePage()) ?? Response.error();
-      }
-    })(),
-  );
+  event.respondWith(fetch(req).catch(async () => (await offlinePage()) ?? Response.error()));
 });

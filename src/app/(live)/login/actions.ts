@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getDb } from "@/server/db";
 import { getOtpProvider } from "@/server/auth/provider";
 import { emailHash, hitRateLimit, isLocked, recordAuthEvent } from "@/server/auth/rate-limit";
-import { clearFlowCookie, clientIp, endSession, readFlowCookie, setFlowCookie, startSession } from "@/server/session";
+import { sessionUserId, clearFlowCookie, clientIp, endSession, readFlowCookie, setFlowCookie, startSession } from "@/server/session";
 import type { ActionState } from "@/server/action-state";
 import { localOtpHarness } from "@/server/backend-mode";
 
@@ -71,8 +71,8 @@ export async function verifyCode(_prev: ActionState, formData: FormData): Promis
 }
 
 export async function signOut(): Promise<void> {
-  const db = await getDb();
-  await recordAuthEvent(db, { email: "-", outcome: "logout", ip: await clientIp() }).catch(() => {});
+  const id = await sessionUserId();
+  if(id) await recordAuthEvent(await getDb(), { userId:id,email:"-",outcome:"logout",ip:await clientIp() }).catch(()=>{});
   await endSession();
   redirect("/login");
 }

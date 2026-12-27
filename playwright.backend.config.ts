@@ -20,7 +20,7 @@ export function backendConfig(gemini: boolean) {
       timeout: 180_000,
       reuseExistingServer: false,
       env: {
-        SKOOLIX_PROJECT_REF: "", DATABASE_URL: "", SUPABASE_URL: "", SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "",
+        SKOOLIX_TEST_HARNESS: "1", SKOOLIX_ORIGIN: baseURL, SKOOLIX_MAIL_ENABLED: "0", SKOOLIX_PROJECT_REF: "", DATABASE_URL: "", SUPABASE_URL: "", SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "",
         SKOOLIX_DEMO: "1", SKOOLIX_BACKEND: "1", SKOOLIX_DATA_DIR: "memory",
         SKOOLIX_FILES_DIR: "test-results/backend-files", SKOOLIX_INSECURE_COOKIES: "1",
         SESSION_SECRET: randomBytes(32).toString("hex"),

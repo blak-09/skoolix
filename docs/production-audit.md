@@ -1,0 +1,269 @@
+# Pre-change inventory
+
+Next 16 App Router, React 19, Supabase Auth and PostgreSQL, private Supabase Storage, Zod, Tailwind and next-intl. The test database uses PGlite.
+
+## Checklist
+
+- Retire browser fixture routes, sample cookie, developer login and optimistic contact confirmation from production.
+- Authenticate verified identities, prevent invitation claims with unverified emails, revoke sessions and isolate organizations.
+- Validate and persist leads, queue mail, scope lead management to platform administrators and audit changes.
+- Maintain the existing teacher approval requirement. Review private uploads and analytics.
+- Test production-only configuration separately from the offline harness. No live schema or provider changes without approval.
+
+## Implementation status
+
+- [x] Removed the sample session and client dashboards from routing. Archived the old screens and automation under tests/legacy-ui. Old role URLs now use the authenticated school workflows. The former developer OTP flow is restricted to a disposable in-memory test server.
+- [x] Implemented provider authentication, revocable application sessions, onboarding, profile settings, school membership switching and verified invitation claims. Readiness checks include all six new private tables.
+- [x] Added lead storage, consent validation, request throttling, status and scheduling, admin-only CSV export, activity history, queue retry and an audited intake switch. New accounts start without school permissions.
+- [x] Removed public notebook examples from active pages. Redirected old sample URLs and stopped offline caching of private pages. Existing source assets and repository history were preserved.
+- [ ] Verify production provider configuration, TLS connectivity, direct Supabase API access during suspension, RLS with hosted Auth, and a verified sender. Review existing public assets and previous deployments for residual access. Confirm backup and rollback procedures.
+- [ ] Close remaining workflow gaps. Manual marks without a copy, automated WhatsApp/SMS delivery, full school reporting, per-module archive and filtering controls and complete coverage of legacy screen workflows are outstanding. Check data retention and handle deletion requests with an authorized operator.
+- [ ] Validate rate limits under load, run independent security and accessibility reviews and confirm provider delivery against test recipients before launch.
+
+## Configuration references
+
+CRON_SECRET, DATABASE_URL, NEXT_PUBLIC_CONTACT_EMAIL, NEXT_PUBLIC_CONTACT_PHONE, NEXT_PUBLIC_CONTACT_WHATSAPP, NEXT_PUBLIC_SITE_URL, NODE_ENV, S, SESSION_SECRET, SKOOLIX_BACKEND, SKOOLIX_DATA_DIR, SKOOLIX_DEMO, SKOOLIX_FILES_DIR, SKOOLIX_INSECURE_COOKIES, SKOOLIX_PDFTOPPM, SKOOLIX_PROJECT_REF, SKOOLIX_SYNTHETIC_AI, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL, VERCEL, VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL
+
+## Baseline source inventory
+
+Static classification of 239 files, not a functional test.
+
+- app/actions.ts | write
+- app/layout.tsx | shared or server
+- app/manifest.ts | shared or server
+- app/robots.ts | shared or server
+- app/sitemap.ts | shared or server
+- components/app-providers.tsx | fixture dependency
+- components/providers.tsx | fixture dependency, browser
+- config/contact.ts | shared or server
+- i18n/messages.ts | shared or server
+- i18n/pick.ts | shared or server
+- i18n/request.ts | shared or server
+- lib/ai-rules.ts | shared or server
+- lib/cn.ts | shared or server
+- lib/color.ts | shared or server
+- lib/csv-export.ts | shared or server
+- lib/format.ts | shared or server
+- lib/pdf-pages.ts | shared or server
+- lib/photo-quality.ts | fixture dependency
+- lib/use-reduced-motion.ts | browser
+- server/action-state.ts | shared or server
+- server/area.ts | provider
+- server/backend-mode.ts | fixture dependency
+- server/files.ts | shared or server
+- server/live.ts | provider
+- server/privacy.ts | shared or server
+- server/secrets.ts | shared or server
+- server/session.ts | shared or server
+- server/viewer.ts | provider
+- stories/basics.stories.tsx | shared or server
+- stories/copy.stories.tsx | fixture dependency
+- stories/forms.stories.tsx | shared or server
+- stories/states.stories.tsx | shared or server
+- app/(app)/layout.tsx | fixture dependency
+- app/(auth)/layout.tsx | shared or server
+- app/(live)/layout.tsx | shared or server
+- app/(marketing)/layout.tsx | shared or server
+- app/(marketing)/page.tsx | shared or server
+- app/offline/page.tsx | shared or server
+- app/styleguide/layout.tsx | shared or server
+- app/styleguide/page.tsx | fixture dependency, browser
+- components/admin/audit-row.tsx | fixture dependency, browser
+- components/admin/org-logo.tsx | fixture dependency
+- components/auth/auth-shell.tsx | browser
+- components/demo/demo-drawer.tsx | fixture dependency, browser
+- components/features/bar-trend.tsx | browser
+- components/features/confidence-badge.tsx | shared or server
+- components/features/copy-viewer.tsx | fixture dependency, browser
+- components/features/handwriting-card.tsx | fixture dependency
+- components/features/notification-item.tsx | fixture dependency, browser
+- components/features/parent-requests.tsx | fixture dependency, browser
+- components/features/sheet-image.tsx | fixture dependency
+- components/layout/app-shell.tsx | fixture dependency, browser
+- components/layout/nav.ts | fixture dependency
+- components/live/action-form.tsx | browser
+- components/live/bulk-actions.tsx | browser
+- components/live/copy-review.tsx | browser
+- components/live/copy-upload.tsx | browser
+- components/live/import-panel.tsx | browser
+- components/live/live-providers.tsx | shared or server
+- components/live/live-shell.tsx | shared or server
+- components/live/login-forms.tsx | browser
+- components/live/office.tsx | write
+- components/live/public-frame.tsx | shared or server
+- components/live/records.tsx | shared or server
+- components/live/refresh-checks.tsx | browser
+- components/live/school-setup.tsx | write
+- components/live/work-form.tsx | browser
+- components/live/work-page.tsx | shared or server
+- components/marketing/demo-form.tsx | fixture dependency, browser
+- components/marketing/draw-line.tsx | browser
+- components/marketing/footer.tsx | shared or server
+- components/marketing/header.tsx | shared or server
+- components/marketing/language-switch.tsx | browser
+- components/marketing/legal-page.tsx | shared or server
+- components/marketing/logo.tsx | shared or server
+- components/marketing/mobile-menu.tsx | browser
+- components/marketing/nav-link.tsx | browser
+- components/marketing/nav-links.ts | shared or server
+- components/marketing/page-parts.tsx | shared or server
+- components/marketing/phone-frame.tsx | shared or server
+- components/marketing/reveal.tsx | browser
+- components/marketing/section.tsx | shared or server
+- components/marketing/seo.ts | shared or server
+- components/marketing/site-theme-script.ts | shared or server
+- components/marketing/site-theme.tsx | browser
+- components/marketing/smooth-scroll.tsx | browser
+- components/marketing/stage.tsx | shared or server
+- components/marketing/whatsapp-button.tsx | shared or server
+- components/parent/child-scope.tsx | fixture dependency, browser
+- components/parent/marks-trend.tsx | browser
+- components/pwa/pwa.tsx | browser
+- components/teacher/group-picker.tsx | fixture dependency, browser
+- components/teacher/remark-form.tsx | fixture dependency, browser
+- components/teacher/swipe-attendance.tsx | fixture dependency, browser
+- components/ui/avatar.tsx | shared or server
+- components/ui/badge.tsx | shared or server
+- components/ui/button.tsx | shared or server
+- components/ui/card.tsx | shared or server
+- components/ui/chip.tsx | browser
+- components/ui/dialog.tsx | browser
+- components/ui/feedback.tsx | browser
+- components/ui/field.tsx | browser
+- components/ui/otp-input.tsx | browser
+- components/ui/progress.tsx | shared or server
+- components/ui/query-view.tsx | browser
+- components/ui/segmented.tsx | browser
+- components/ui/stat-tile.tsx | shared or server
+- components/ui/stepper.tsx | browser
+- components/ui/switch.tsx | browser
+- components/ui/tabs.tsx | browser
+- components/ui/toast.tsx | browser
+- lib/ai/checker.ts | shared or server
+- lib/ai/config.ts | shared or server
+- lib/ai/device.ts | shared or server
+- lib/ai/gemini.ts | shared or server
+- lib/ai/run.ts | shared or server
+- lib/ai/schema.ts | shared or server
+- lib/ai/shrink.ts | shared or server
+- lib/api/access.ts | fixture dependency
+- lib/api/admin.ts | shared or server
+- lib/api/auth.ts | fixture dependency
+- lib/api/client.ts | fixture dependency
+- lib/api/hooks.ts | fixture dependency, browser
+- lib/api/index.ts | fixture dependency
+- lib/api/parent.ts | fixture dependency
+- lib/api/store.ts | fixture dependency
+- lib/api/teacher.ts | fixture dependency
+- lib/api/types.ts | shared or server
+- lib/demo/settings.ts | fixture dependency, browser
+- lib/fixtures/build.ts | fixture dependency
+- lib/fixtures/content.ts | fixture dependency
+- lib/fixtures/hindi.ts | shared or server
+- lib/fixtures/ids.ts | fixture dependency
+- lib/fixtures/rng.ts | shared or server
+- lib/fixtures/sheet-geometry.ts | shared or server
+- lib/fixtures/sheets.ts | fixture dependency
+- lib/theme/palette.ts | shared or server
+- server/auth/provider.ts | provider
+- server/auth/rate-limit.ts | provider
+- server/checking/http.ts | provider
+- server/checking/pdf.ts | shared or server
+- server/checking/upload.ts | provider
+- server/checking/worker.ts | provider
+- server/csv/students.ts | shared or server
+- server/data/admin.ts | provider
+- server/data/checking.ts | provider
+- server/data/class-records.ts | provider
+- server/data/family-summary.ts | shared or server
+- server/data/import-students.ts | provider
+- server/data/teacher.ts | provider
+- server/db/index.ts | shared or server
+- server/db/migrate.ts | provider
+- server/db/pglite.ts | shared or server
+- server/db/postgres.ts | provider
+- server/db/readiness.ts | shared or server
+- server/db/supabase-tls.ts | provider
+- server/db/target.ts | provider
+- server/db/types.ts | shared or server
+- app/(app)/admin/page.tsx | fixture dependency, browser
+- app/(app)/parent/page.tsx | fixture dependency, browser
+- app/(app)/teacher/page.tsx | fixture dependency, browser
+- app/(auth)/join/join-wizard.tsx | fixture dependency, browser
+- app/(auth)/join/page.tsx | shared or server
+- app/(auth)/sign-in/page.tsx | fixture dependency
+- app/(auth)/sign-in/sample-actions.ts | fixture dependency, write
+- app/(auth)/sign-in/sample-password.ts | fixture dependency
+- app/(auth)/sign-in/sign-in-screen.tsx | fixture dependency, browser
+- app/(live)/live/actions.ts | write
+- app/(live)/live/page.tsx | shared or server
+- app/(live)/login/actions.ts | provider, write
+- app/(live)/login/page.tsx | fixture dependency, provider
+- app/(marketing)/about/page.tsx | shared or server
+- app/(marketing)/contact/page.tsx | shared or server
+- app/(marketing)/for-coaching/page.tsx | shared or server
+- app/(marketing)/for-schools/page.tsx | shared or server
+- app/(marketing)/pricing/page.tsx | shared or server
+- app/(marketing)/privacy/page.tsx | shared or server
+- app/(marketing)/product/page.tsx | shared or server
+- app/(marketing)/security/page.tsx | shared or server
+- app/(marketing)/terms/page.tsx | shared or server
+- components/marketing/home/answer-key.tsx | browser
+- components/marketing/home/hero-showcase.tsx | browser
+- components/marketing/home/hero.tsx | shared or server
+- components/marketing/home/modes-engine.tsx | browser
+- components/marketing/home/real-notebooks.tsx | shared or server
+- components/marketing/home/sections-a.tsx | shared or server
+- components/marketing/home/sections-b.tsx | shared or server
+- app/(app)/admin/audit/page.tsx | fixture dependency, browser
+- app/(app)/admin/branding/page.tsx | fixture dependency, browser
+- app/(app)/admin/groups/page.tsx | fixture dependency, browser
+- app/(app)/admin/letter/page.tsx | fixture dependency, browser
+- app/(app)/admin/notifications/page.tsx | fixture dependency, browser
+- app/(app)/admin/reports/page.tsx | fixture dependency, browser
+- app/(app)/admin/requests/page.tsx | browser
+- app/(app)/admin/students/page.tsx | fixture dependency, browser
+- app/(app)/admin/teachers/page.tsx | fixture dependency, browser
+- app/(app)/parent/alerts/page.tsx | fixture dependency, browser
+- app/(app)/parent/attendance/page.tsx | fixture dependency, browser
+- app/(app)/parent/homework/page.tsx | fixture dependency, browser
+- app/(app)/parent/marks/page.tsx | fixture dependency, browser
+- app/(app)/parent/meetings/page.tsx | fixture dependency, browser
+- app/(app)/parent/remarks/page.tsx | fixture dependency, browser
+- app/(app)/parent/settings/page.tsx | fixture dependency, browser
+- app/(app)/parent/sports/page.tsx | fixture dependency, browser
+- app/(app)/teacher/ai-check/page.tsx | browser
+- app/(app)/teacher/attendance/page.tsx | fixture dependency, browser
+- app/(app)/teacher/homework/page.tsx | fixture dependency, browser
+- app/(app)/teacher/meetings/page.tsx | fixture dependency, browser
+- app/(app)/teacher/remarks/page.tsx | fixture dependency, browser
+- app/(app)/teacher/requests/page.tsx | browser
+- app/(app)/teacher/scan/page.tsx | fixture dependency, browser
+- app/(app)/teacher/students/page.tsx | fixture dependency, browser
+- app/(app)/teacher/tests/page.tsx | fixture dependency, browser
+- app/(live)/live/admin/page.tsx | shared or server
+- app/(live)/live/join/page.tsx | provider, write
+- app/(live)/live/parent/layout.tsx | shared or server
+- app/(live)/live/parent/page.tsx | shared or server
+- app/(live)/live/teacher/layout.tsx | shared or server
+- app/(live)/live/teacher/page.tsx | shared or server
+- app/(live)/login/verify/page.tsx | provider
+- app/api/ai/check/route.ts | route
+- app/api/copies/homework/route.ts | route, provider
+- app/api/copies/test/route.ts | route, provider
+- app/api/cron/ai-jobs/route.ts | route, provider
+- app/(app)/admin/students/import/page.tsx | fixture dependency, browser
+- app/(app)/parent/homework/upload/page.tsx | fixture dependency, browser
+- app/(app)/parent/marks/[copyId]/page.tsx | fixture dependency, browser
+- app/(app)/teacher/homework/new/page.tsx | fixture dependency, browser
+- app/(app)/teacher/homework/[assignmentId]/page.tsx | fixture dependency, browser
+- app/(app)/teacher/students/[studentId]/page.tsx | fixture dependency, browser
+- app/(app)/teacher/tests/marks/page.tsx | fixture dependency, browser
+- app/(app)/teacher/tests/new/page.tsx | fixture dependency, browser
+- app/(app)/teacher/tests/[testId]/page.tsx | fixture dependency, browser
+- app/(live)/live/teacher/records/page.tsx | write
+- app/api/copies/file/[id]/route.ts | route, provider
+- app/(live)/live/teacher/homework/new/page.tsx | shared or server
+- app/(live)/live/teacher/homework/[id]/page.tsx | shared or server
+- app/(live)/live/teacher/tests/new/page.tsx | shared or server
+- app/(live)/live/teacher/tests/[id]/page.tsx | shared or server

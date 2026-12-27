@@ -7,19 +7,28 @@ import { getDb, isLocalDemo } from "@/server/db";
 import { loginAvailable } from "@/server/db/readiness";
 import { sessionUserId } from "@/server/session";
 import { localOtpHarness } from "@/server/backend-mode";
-import { SignInScreen } from "../../(auth)/sign-in/sign-in-screen";
+import { AccountForm } from "@/components/live/account-form";
+import { modes } from "@/lib/account-validation";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("live.login"))("title"), robots: { index: false } };
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  if (await sessionUserId()) redirect("/live");
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string; error?:string; sent?:string; changed?:string }> }) {
+  const params=await searchParams;
+  if (!["forgot","reset"].includes(params.mode??"") && await sessionUserId()) redirect("/live");
   const t = await getTranslations("live.login");
-  const hosted = process.env.VERCEL_ENV === "production" || !isLocalDemo();
+  const hosted = !localOtpHarness();
   const available = !hosted || (!isLocalDemo() && await loginAvailable(getDb));
   if (!localOtpHarness() || (await searchParams).mode !== "local-test") {
-    return <PublicFrame><div data-login-ready={hosted ? String(available) : undefined}><SignInScreen /></div></PublicFrame>;
+    const mode=modes.find(m=>m===params.mode && m!=="change")??"login";
+    return <PublicFrame>
+      <h1 data-login-ready={hosted ? String(available) : undefined} className="text-3xl font-bold text-navy">{({login:"Welcome back",register:"Create your account",forgot:"Forgot password?",reset:"Choose a new password",verify:"Verify your email",change:"Change password"})[mode]}</h1>
+      {params.sent && <p role="status">If eligible, you will receive a code by email. Check your spam folder too.</p>}
+      {params.changed && <p role="status">Password updated. Sign in again.</p>}
+      {params.error && <p role="alert">Sign-in could not be completed. Please try again.</p>}
+      {available ? <Card className="mt-6"><CardBody><AccountForm key={mode} mode={mode} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /></CardBody></Card> : <p role="alert">{t("unavailable")}</p>}
+    </PublicFrame>;
   }
   return (
     <PublicFrame>

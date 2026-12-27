@@ -53,6 +53,7 @@ export default async function Join({searchParams}:{searchParams:Promise<{error?:
       <label><input type="checkbox" name="consent" required /> {t("consent")}</label>
       <button className="min-h-11 rounded-lg bg-navy text-white">{t("request")}</button>
     </form>
-    <form action={signOut}><button className="mt-4 underline">{(await getTranslations("live"))("signOut")}</button></form>
+    <Link href="/live/account" className="underline">Account settings</Link>
+      <form action={signOut}><button className="mt-4 underline">{(await getTranslations("live"))("signOut")}</button></form>
   </main>;
 }

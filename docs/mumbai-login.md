@@ -1,3 +1,5 @@
+> Historical setup only. See [current production instructions](production-setup.md) before changing any settings.
+
 # Skoolix Mumbai connection
 
 The target is project `lztfwdbielybwuzydvwv` in `ap-south-1`. Its private `copies` bucket accepts JPEG, PNG and WebP pages up to 4 MiB each. The website currently limits one upload to 4 MiB combined and six pages. Do not rerun the schema bootstrap. Do not import the local seed.

@@ -1,3 +1,4 @@
+import { localOtpHarness } from "@/server/backend-mode";
 import { NextResponse } from "next/server";
 import { websiteAiConfig } from "@/lib/ai/config";
 import { runCheck } from "@/lib/ai/run";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  if (!localOtpHarness()) return new Response(null, {status:404});
   let form: FormData;
   try {
     form = await req.formData();

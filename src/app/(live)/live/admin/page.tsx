@@ -1,3 +1,4 @@
+import { Refresh } from "@/components/live/refresh";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Office } from "@/components/live/office";
 import { Records } from "@/components/live/records";
@@ -14,7 +15,8 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
   const saved = Number((await searchParams).saved);
   const cost = new Intl.NumberFormat(await getLocale(), { style: "currency", currency: "INR" });
   return (
-    <LiveShell orgName={area.org.org_name} links={[]}>
+    <LiveShell orgName={area.org.org_name} links={[{href:"/live/directory",label:"Directory"}]}>
+      <Refresh />
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
       <p className="mt-2 text-body">{t(websiteAiConfig() ? "configured" : "manual")}</p>
       <dl className="mt-6 grid grid-cols-2 gap-4">

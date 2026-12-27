@@ -1,3 +1,4 @@
+import { Refresh } from "@/components/live/refresh";
 import { BookOpen, ClipboardCheck, Plus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -24,6 +25,7 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
   const todo = hw.reduce((n, h) => n + h.ready + h.look, 0) + tests.reduce((n, x) => n + x.suggested + x.look, 0);
   return (
     <>
+      <Refresh />
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
       <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : t("allClear")}</p>
       {(await searchParams).error && <p role="alert">Request could not be updated. Check the request and provide a reason when declining.</p>}

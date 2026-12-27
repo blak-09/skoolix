@@ -1,3 +1,4 @@
+import { Refresh } from "@/components/live/refresh";
 import { RefreshChecks } from "@/components/live/refresh-checks";
 import { Records } from "@/components/live/records";
 import { getTranslations } from "next-intl/server";
@@ -25,7 +26,8 @@ export default async function ParentLive() {
   if (kids.length === 0) {
     return (
       <>
-        <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
+        <Refresh />
+      <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
         <p className="mt-2 text-lg text-body">{t("noChild")}</p>
       </>
     );

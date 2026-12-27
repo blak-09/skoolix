@@ -1,13 +1,10 @@
 import { BookOpen, Camera, CheckCircle2, ClipboardCheck, Eye, MessageCircle, ScanLine, Sparkles, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/cn";
-import { PhoneFrame } from "../phone-frame";
 import { DrawLine } from "../draw-line";
 import { Reveal } from "../reveal";
 import { Stage, StageBadge, StageHeading } from "../stage";
-import { AnswerKeyTable, type AnswerKeyText } from "./answer-key";
 import { ModesEngine, type EngineText } from "./modes-engine";
-import { RealNotebooks, type RealItem } from "./real-notebooks";
 
 type TT = { title: string; text: string };
 
@@ -59,14 +56,12 @@ export async function TwoModes() {
 
 export async function AnswerKey() {
   const t = await getTranslations("mkt.home.answerKey");
-  const keys = ["tableLabel", "colQ", "colWrote", "colKey", "colMark", "right", "wrong", "note", "total"] as const;
-  const text = { ...(Object.fromEntries(keys.map((k) => [k, t(k)])) as Omit<AnswerKeyText, "tag">), tag: t("tag") };
   const points = t.raw("points") as string[];
   return (
     <Stage id="answer-key" labelledBy="key-title" className="bg-s-bg-2">
       <StageHeading id="key-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} lead={t("lead")} />
       <div className="mt-14 grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
-        <AnswerKeyTable text={text} />
+        <div className="s-glass p-8 text-xl text-s-text">A teacher checks the suggested marks before students and families can see a result.</div>
         <ul className="space-y-3">
           {points.map((p, i) => (
             <li key={p}>
@@ -87,14 +82,12 @@ export async function Handwriting() {
   return (
     <Stage labelledBy="hand-title">
       <StageHeading id="hand-title" badge={<StageBadge label={t("eyebrow")}>{t("badgeText")}</StageBadge>} title={t("titleMain")} accent={t("titleAccent")} lead={t("lead")} />
-      <RealNotebooks title={t("realTitle")} lead={t("realLead")} tag={t("realTag")} note={t("realNote")} items={t.raw("realItems") as RealItem[]} />
     </Stage>
   );
 }
 
 export async function ForParents() {
   const t = await getTranslations("mkt.home.parents");
-  const p = await getTranslations("mkt.home.parents.phone");
   const points = t.raw("points") as string[];
   return (
     <Stage labelledBy="parents-title">
@@ -112,39 +105,12 @@ export async function ForParents() {
         </ul>
         <div className="relative mx-auto">
           <div className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(43_184_196/0.25),transparent)]" aria-hidden />
-          <PhoneFrame site className="w-72">
-            <div className="rounded-2xl bg-gradient-to-br from-navy to-teal-700 p-3 text-white">
-              <p className="font-display text-lg font-bold">{p("child")}</p>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {[
-                [p("attendance"), p("attendanceValue")],
-                [p("homework"), p("homeworkValue")],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-xl border border-line bg-surface p-2.5">
-                  <p className="text-sm font-medium text-muted">{k}</p>
-                  <p className="font-display text-xl font-bold text-navy">{v}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 rounded-xl border-2 border-orange bg-surface p-2.5">
-              <p className="text-sm font-medium text-muted">{p("marks")}</p>
-              <p className="font-display text-xl font-bold text-navy">{p("marksValue")}</p>
-              <p className="text-sm font-semibold text-teal-800">{p("copy")} →</p>
-            </div>
-            <p className="mt-2 rounded-xl bg-surface p-2.5 text-sm leading-snug text-ink">
-              <span className="mr-1 inline-block size-2 rounded-full bg-teal-600" aria-hidden />
-              {p("remark")}
-            </p>
-          </PhoneFrame>
+          <div className="s-glass p-8 text-lg text-s-text">Only approved family accounts can open a child’s private reports.</div>
         </div>
         <Reveal delay={0.15}>
           <figure className="s-glass p-5">
             <figcaption className="text-sm font-semibold uppercase tracking-wider text-s-accent">{t("alertTitle")}</figcaption>
-            <blockquote className="mt-3 flex gap-3 rounded-2xl rounded-tl-sm border border-s-accent/30 bg-s-accent/10 p-4 text-lg leading-relaxed text-s-text">
-              <MessageCircle className="mt-1 size-5 shrink-0 text-s-accent" aria-hidden />
-              <p>{t("alertText")}</p>
-            </blockquote>
+            <p className="mt-3 text-s-text">See upcoming assignments, attendance and released results in your family dashboard.</p>
             <p className="mt-3 text-base text-s-muted">{t("alertNote")}</p>
           </figure>
         </Reveal>

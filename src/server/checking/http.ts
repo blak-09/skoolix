@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import "server-only";
 import { MAX_UPLOAD, PdfFailure, rasterize } from "./pdf";
 import { after } from "next/server";
@@ -10,6 +11,10 @@ import { processJobs } from "./worker";
 
 /** Shared steps of the upload routes: who is asking, a rate limit, and reading the photos. */
 export async function readUpload(req: Request): Promise<{ who: { userId: string; ip: string | null }; form: FormData; pages: Buffer[] } | Response> {
+  const origin = req.headers.get("origin");
+  const expected = process.env.SKOOLIX_ORIGIN || new URL(req.url).origin;
+  if (req.headers.get("sec-fetch-site") === "cross-site" || (origin && origin !== expected) || (!origin && process.env.VERCEL))
+    return json({ error: "not_allowed" }, 403);
   const viewer = await getViewer();
   if (!viewer) return json({ error: "sign_in" }, 401);
   const db = await getDb();
@@ -40,7 +45,18 @@ export async function readUpload(req: Request): Promise<{ who: { userId: string;
         const reason = error instanceof PdfFailure ? error.reason : "pdf_invalid";
         return json({ error: reason }, reason === "pdf_busy" || reason === "pdf_unavailable" ? 503 : 400);
       }
-    } else pages.push(data);
+    } else {
+      try {
+        const image=sharp(data,{limitInputPixels:16000000,failOn:"error"});
+        const meta=await image.metadata();
+        if (!["png","jpeg","webp"].includes(meta.format??"") || (meta.pages??1)>1)
+          return json({error:"bad_file"},400);
+        const clean=await image.rotate().resize({width:2400,height:2400,fit:"inside",withoutEnlargement:true})
+          .flatten({background:"white"}).jpeg({quality:92}).toBuffer();
+        if(clean.length>MAX_UPLOAD) return json({error:"size"},413);
+        pages.push(clean);
+      } catch { return json({error:"bad_file"},400); }
+    }
   }
   return { who: { userId: viewer.userId, ip: viewer.ip }, form, pages };
 }

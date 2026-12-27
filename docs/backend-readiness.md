@@ -2,7 +2,7 @@
 
 ## Local scope
 
-The public password demo opens sample dashboards. Its cookie has no authority over /live. Production OTP actions are paused. The database workflows below require an authenticated school session. For testing, use the disposable backend harness without any environment files, credentials or real samples.
+Use [production setup](production-setup.md) for the current authentication and release steps. Only the isolated browser test harness uses synthetic accounts.
 
 ### School operations
 
@@ -33,8 +33,8 @@ These checks cover application behavior. They cannot measure model accuracy, del
 ## Approval gates
 
 1. Select an empty, dedicated Supabase project. Proposed name **Skoolix**, Mumbai (`ap-south-1`). Confirm organization, plan, costs and actual project reference before provisioning or changing anything. Never reuse another application's project.
-2. Review [migrations](../supabase/migrations/) 0001 through 0008 on the exact target. Earlier scripts revoke public-schema privileges broadly. Review existing functions, grants, tables and backups manually. The migration guard checks project URLs, TLS, explicit `--target=<approved-reference>` and migration history. It cannot prove that all unrelated objects are absent. Never apply the demo seed remotely. Use a disposable staging project first.
-3. Separately approve email OTP configuration, a private `copies` bucket with direct client access denied, server-only database and Storage access, session signing and initial school administrator provisioning. Review the names in [the configuration template](../.env.example). Keep values out of chat, source control and logs. Check policies using synthetic accounts before inviting users.
+2. Review [migrations](../supabase/migrations/) 0001 through 0009 on the exact target. Earlier scripts revoke public-schema privileges broadly. Review existing functions, grants, tables and backups manually. The migration guard checks project URLs, TLS, explicit `--target=<approved-reference>` and migration history. It cannot prove that all unrelated objects are absent. Never apply the demo seed remotely. Use a disposable staging project first.
+3. Separately approve email/password, verification and Google configuration, a private `copies` bucket with direct client access denied, server-only database and Storage access, session signing and initial school administrator provisioning. Review the names in [the configuration template](../.env.example). Keep values out of chat, source control and logs. Check policies using synthetic accounts before inviting users.
 4. Approve a sandboxed, resource-limited PDF renderer for the target runtime. Verify upload limits, temporary file cleanup and file access with synthetic pages. Approve a separate preview deployment to Vercel project `skoolix` before production promotion. Keep external grading disabled. Stop on failed isolation checks and retain the previous deployment.
 
 See [Supabase row security](https://supabase.com/docs/guides/database/postgres/row-level-security) and [connection options](https://supabase.com/docs/guides/database/connecting-to-postgres).

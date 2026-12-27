@@ -18,6 +18,8 @@ grant usage on schema auth to anon, authenticated;
 create table if not exists auth.users (
   id         uuid primary key default gen_random_uuid(),
   email      text unique,
+  email_confirmed_at timestamptz default now(),
+  banned_until timestamptz,
   phone      text,
   created_at timestamptz not null default now()
 );

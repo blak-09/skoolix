@@ -22,22 +22,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: "#14213D", width: "device-width", initialScale: 1 };
 
-// Apply the saved school theme before first paint, so the colour does not flash.
-const themeScript = `try{var s=JSON.parse(localStorage.getItem("skoolix-demo-settings")||"{}");if(s.state&&s.state.themeId)document.documentElement.dataset.theme=s.state.themeId}catch(e){}`;
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const t = await getTranslations("ui");
   return (
     <html lang={locale} className={`${inter.variable} ${grotesk.variable} ${deva.variable} ${caveat.variable} ${kalam.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript + siteThemeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: siteThemeScript }} />
       </head>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only left-2 top-2 z-[70] rounded-md bg-navy px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed">
           {t("skipToContent")}
         </a>
-        {/* The website renders its words on the server; only the app (AppProviders) sends text to the browser. */}
+        <script defer src="/register-worker.js" />
         {children}
       </body>
     </html>

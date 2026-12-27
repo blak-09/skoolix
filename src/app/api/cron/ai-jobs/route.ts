@@ -1,3 +1,4 @@
+import { deliver } from "@/server/mail";
 import { timingSafeEqual } from "node:crypto";
 import { websiteAiConfig } from "@/lib/ai/config";
 import { getDb } from "@/server/db";
@@ -15,9 +16,10 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const given = req.headers.get("authorization") ?? "";
   const expected = `Bearer ${secret}`;
-  if (!secret || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
+  if (!secret || Buffer.byteLength(given) !== Buffer.byteLength(expected) || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
     return new Response(null, { status: 401 });
   }
   const done = await processJobs(await getDb(), websiteAiConfig(), getFileStore(), { limit: 20 });
-  return Response.json({ done }, { headers: { "cache-control": "no-store" } });
+  const delivered = await deliver(await getDb());
+  return Response.json({ done, delivered }, { headers: { "cache-control": "no-store" } });
 }

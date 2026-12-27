@@ -5,13 +5,15 @@ import type { Db } from "./types";
 export async function checkLoginDatabase(db: Db): Promise<boolean> {
   return db.asUser({ userId: null }, async tx => {
     const [row] = await tx.query<{ ready: boolean }>(`
-      select current_user = 'anon' and count(*) = 5
+      select current_user = 'anon' and count(*) = 11
         and bool_and(c.relrowsecurity)
         and not bool_or(has_table_privilege(current_user, c.oid, 'SELECT'))
         as ready
       from pg_catalog.pg_class c
-      where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
-        and c.relname in ('profiles','memberships','test_copies','reviews','class_records')
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      where c.relkind = 'r' and ((n.nspname = 'public'
+        and c.relname in ('profiles','memberships','test_copies','reviews','class_records'))
+        or (n.nspname = 'private' and c.relname in ('web_sessions','account_settings','leads','delivery','activity','platform_settings')))
     `);
     return row?.ready === true;
   });

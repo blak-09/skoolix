@@ -1,6 +1,5 @@
 import "server-only";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { localOtpHarness } from "../backend-mode";
 import { createPgliteDb } from "./pglite";
 import { createPostgresDb } from "./postgres";
 import { assertTarget } from "./target";
@@ -17,22 +16,8 @@ async function open(): Promise<Db> {
     assertTarget(process.env);
     return createPostgresDb(url);
   }
-  if (process.env.SKOOLIX_PROJECT_REF || process.env.SUPABASE_URL)
-    throw new Error("Cannot fall back to local login with a partial Supabase configuration");
-  if (process.env.NODE_ENV === "production" && process.env.SKOOLIX_DEMO !== "1") {
-    throw new Error("DATABASE_URL is not set");
-  }
-  // Local demo: an in-process Postgres saved under .data/ with demo data.
-  // SKOOLIX_DATA_DIR=memory gives a fresh, throw-away demo database (used by the browser tests).
-  const custom = process.env.SKOOLIX_DATA_DIR;
-  let db: Db;
-  if (custom === "memory") {
-    db = createPgliteDb();
-  } else {
-    const dir = custom || join(process.cwd(), ".data", "pglite");
-    mkdirSync(dir, { recursive: true });
-    db = createPgliteDb(dir);
-  }
+  if (!localOtpHarness()) throw new Error("Database is not configured");
+  const db = createPgliteDb();
   await migrate(db, { local: true, seed: true });
   return db;
 }

@@ -1,3 +1,4 @@
+import { localOtpHarness } from "./backend-mode";
 import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -97,7 +98,7 @@ export function getFileStore(): FileStore {
     g.__skoolixFiles = new SupabaseFileStore(url, key);
   } else {
     if (url || key || process.env.SKOOLIX_PROJECT_REF) throw new Error("Incomplete storage configuration");
-    if (process.env.NODE_ENV === "production" && process.env.SKOOLIX_DEMO !== "1") throw new Error("file storage is not configured");
+    if (!localOtpHarness()) throw new Error("file storage is not configured");
     g.__skoolixFiles = new LocalFileStore(process.env.SKOOLIX_FILES_DIR || join(process.cwd(), ".data", "files"));
   }
   return g.__skoolixFiles;
