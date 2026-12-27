@@ -5,9 +5,7 @@ test.describe("start page", () => {
   test("shows the three demo roles and passes the accessibility check", async ({ page }) => {
     await page.goto("/sign-in");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("button", { name: /I am a parent/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /I am a teacher/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /I run the school account/ })).toBeVisible();
+    await expect(page.getByLabel("Demo role").locator("option")).toHaveText(["Teacher", "Parent", "Admin"]);
     await expectAccessible(page);
   });
 });

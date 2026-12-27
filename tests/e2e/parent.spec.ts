@@ -24,25 +24,14 @@ async function pickPhoto(page: Page, blur: boolean) {
 }
 
 test.describe("sign-in and join", () => {
-  test("sign in with phone and a code opens the parent app", async ({ page }) => {
+  test("sample password opens the parent app", async ({ page }) => {
     await page.goto("/sign-in");
     await expectAccessible(page);
-    await page.getByLabel("Mobile number").fill("98111 22233");
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByRole("heading", { name: "Enter the code" })).toBeVisible();
-    await page.getByLabel("6-digit code 1/6").fill("000000");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("main").getByRole("alert")).toContainText("That code did not work");
-    await page.getByLabel("6-digit code 1/6").fill("123456");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByLabel("Demo role").selectOption("parent");
+    await page.getByLabel("Demo password", { exact: true }).fill("SkoolixDemo");
+    await page.getByRole("button", { name: "Open demo" }).click();
     await expect(page).toHaveURL(/\/parent$/);
     await expect(page.getByText("Aarav Gupta")).toBeVisible();
-  });
-
-  test("the demo role buttons open each app", async ({ page }) => {
-    await page.goto("/sign-in");
-    await page.getByRole("button", { name: /I am a teacher/ }).click();
-    await expect(page).toHaveURL(/\/teacher$/);
   });
 
   test("a parent cannot join without ticking consent; then the request waits for the teacher", async ({ page }) => {
@@ -160,12 +149,12 @@ test.describe("every parent screen", () => {
 });
 
 test.describe("Hindi", () => {
-  test("parent screens, sign-in and join render in Hindi", async ({ page, context, baseURL }) => {
+  test("sample login stays English when parent screens use Hindi", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "locale", value: "hi", url: baseURL! }]);
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     for (const [path, heading] of [
-      ["/sign-in", "साइन इन करें"],
+      ["/sign-in", "Demo sign-in"],
       ["/join", "अपने बच्चे के स्कूल से जुड़ें"],
       ["/parent/homework", "होमवर्क"],
       ["/parent/marks", "अंक"],

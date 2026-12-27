@@ -7,6 +7,7 @@ import { getOtpProvider } from "@/server/auth/provider";
 import { emailHash, hitRateLimit, isLocked, recordAuthEvent } from "@/server/auth/rate-limit";
 import { clearFlowCookie, clientIp, endSession, readFlowCookie, setFlowCookie, startSession } from "@/server/session";
 import type { ActionState } from "@/server/action-state";
+import { localOtpHarness } from "@/server/backend-mode";
 
 const LOGIN_EMAIL = "skx_login_email";
 const DEV_CODE = "skx_dev_code";
@@ -14,6 +15,7 @@ const emailSchema = z.string().trim().toLowerCase().max(200).email();
 
 /** Step 1: send a one-time code to the email. Limits: per address and per email. */
 export async function sendCode(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!localOtpHarness()) redirect("/login");
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) return { fieldErrors: { email: "emailInvalid" } };
   const email = parsed.data;
@@ -36,6 +38,7 @@ export async function sendCode(_prev: ActionState, formData: FormData): Promise<
 
 /** Step 2: check the code. 5 wrong codes lock this email for 15 minutes. */
 export async function verifyCode(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!localOtpHarness()) redirect("/login");
   const email = await readFlowCookie(LOGIN_EMAIL);
   if (!email) redirect("/login");
   const code = String(formData.get("code") ?? "").replace(/\s/g, "");

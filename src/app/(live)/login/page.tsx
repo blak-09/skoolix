@@ -6,16 +6,21 @@ import { PublicFrame } from "@/components/live/public-frame";
 import { getDb, isLocalDemo } from "@/server/db";
 import { loginAvailable } from "@/server/db/readiness";
 import { sessionUserId } from "@/server/session";
+import { localOtpHarness } from "@/server/backend-mode";
+import { SignInScreen } from "../../(auth)/sign-in/sign-in-screen";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("live.login"))("title"), robots: { index: false } };
 }
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   if (await sessionUserId()) redirect("/live");
   const t = await getTranslations("live.login");
   const hosted = process.env.VERCEL_ENV === "production" || !isLocalDemo();
   const available = !hosted || (!isLocalDemo() && await loginAvailable(getDb));
+  if (!localOtpHarness() || (await searchParams).mode !== "local-test") {
+    return <PublicFrame><div data-login-ready={hosted ? String(available) : undefined}><SignInScreen /></div></PublicFrame>;
+  }
   return (
     <PublicFrame>
       <h1 data-login-ready={hosted ? String(available) : undefined} className="font-display text-3xl font-bold text-navy">{t("title")}</h1>

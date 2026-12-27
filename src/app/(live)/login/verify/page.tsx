@@ -1,4 +1,5 @@
 import { isLocalDemo } from "@/server/db";
+import { localOtpHarness } from "@/server/backend-mode";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -12,6 +13,7 @@ export async function generateMetadata() {
 }
 
 export default async function VerifyPage() {
+  if (!localOtpHarness()) redirect("/login");
   const email = await readFlowCookie("skx_login_email");
   if (!email) redirect("/login");
   const devCode = isLocalDemo() ? await readFlowCookie("skx_dev_code") : null;

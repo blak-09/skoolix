@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { paper as syntheticPdf } from "../helpers/paper";
 
 async function login(page: Page, email: string, role: string) {
-  await page.goto("/sign-in");
+  await page.goto("/login?mode=local-test");
   const input = page.locator('input[name="email"]');
   await input.fill(email);
   await input.press("Enter");
