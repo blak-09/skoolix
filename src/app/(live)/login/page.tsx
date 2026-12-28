@@ -22,12 +22,20 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const available = !hosted || (!isLocalDemo() && await loginAvailable(getDb));
   if (!localOtpHarness() || (await searchParams).mode !== "local-test") {
     const mode=modes.find(m=>m===params.mode && m!=="change")??"login";
+    const googleError = params.error==="cancelled" ? "Google sign-in was cancelled. Choose an account to continue."
+      : params.error==="expired" ? "This Google sign-in link expired or was opened in a different browser. Start again here."
+      : "We couldn't finish Google sign-in. Try again or use your email.";
     return <PublicFrame>
-      <h1 data-login-ready={hosted ? String(available) : undefined} className="text-3xl font-bold text-navy">{({login:"Welcome back",register:"Create your account",forgot:"Forgot password?",reset:"Choose a new password",verify:"Verify your email",change:"Change password"})[mode]}</h1>
-      {params.sent && <p role="status">If eligible, you will receive a code by email. Check your spam folder too.</p>}
-      {params.changed && <p role="status">Password updated. Sign in again.</p>}
-      {params.error && <p role="alert">Sign-in could not be completed. Please try again.</p>}
-      {available ? <Card className="mt-6"><CardBody><AccountForm key={mode} mode={mode} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /></CardBody></Card> : <p role="alert">{t("unavailable")}</p>}
+      <h1 data-login-ready={hosted ? String(available) : undefined} className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+        {({login:"Welcome back",register:"Create your account",forgot:"Forgot password?",reset:"Choose a new password",verify:"Verify your email",change:"Change password"})[mode]}
+      </h1>
+      <p className="mt-2 mb-6 text-body">
+        {({login:"Sign in to your Skoolix account.",register:"Use the email your school has on file.",forgot:"Enter your account email to request a reset code.",reset:"Enter the code from your reset email and a new password.",verify:"Enter the verification code from your signup email.",change:"Update your password."})[mode]}
+      </p>
+      {params.sent && <p role="status" className="mb-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-800">If eligible, you will receive a code by email. Check your spam folder too.</p>}
+      {params.changed && <p role="status" className="mb-4 text-teal-800">Password updated. Sign in again.</p>}
+      {params.error && <p role="alert" className="mb-4 rounded-lg bg-danger-bg p-3 text-sm text-danger">{googleError}</p>}
+      {available ? <AccountForm key={mode} mode={mode} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /> : <p role="alert">{t("unavailable")}</p>}
     </PublicFrame>;
   }
   return (

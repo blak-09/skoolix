@@ -1,40 +1,87 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import type { Mode } from "@/lib/account-validation";
 import { authenticate, googleLogin } from "@/app/(live)/login/password";
 
 const labels = {login:"Sign in",register:"Create account",verify:"Verify email",forgot:"Send reset code",reset:"Reset password",change:"Change password"};
+const link = "font-semibold text-teal-700 underline-offset-4 hover:underline";
+const control = "min-h-12 rounded-xl border-[#c5cedb]";
 
-export function AccountForm({mode,google=false}:{mode:Mode; google?:boolean}) {
+function GoogleMark() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.74 3.27-8.09Z"/>
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.28-1.93-6.15-4.53H2.16v2.84A11 11 0 0 0 12 23Z"/>
+    <path fill="#FBBC05" d="M5.85 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.16a11 11 0 0 0 0 9.88Z"/>
+    <path fill="#EA4335" d="M12 5.37c1.62 0 3.06.56 4.21 1.65l3.15-3.15A10.57 10.57 0 0 0 12 1a11 11 0 0 0-9.84 6.06L5.85 9.9C6.72 7.3 9.14 5.37 12 5.37Z"/>
+  </svg>;
+}
+
+export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
   const [error,submit,busy]=useActionState(authenticate.bind(null,mode),"");
   const [show,toggle]=useState(false);
+  const [opening,setOpening]=useState(false);
+  const [googleError,setGoogleError]=useState("");
+  const [email,setEmail]=useState("");
   const newPassword=["register","change","reset"].includes(mode);
-  return <div className="grid gap-4">
+  const login=mode==="login";
+  useEffect(()=>{
+    const reset=()=>setOpening(false);
+    window.addEventListener("pageshow",reset);
+    return ()=>window.removeEventListener("pageshow",reset);
+  },[]);
+  async function openGoogle(){
+    if(opening || busy) return;
+    setOpening(true);
+    setGoogleError("");
+    try {
+      const result=await googleLogin();
+      if ("url" in result) {
+        window.location.assign(result.url);
+        return;
+      }
+      setGoogleError(result.error);
+    } catch {
+      setGoogleError("Could not reach Google sign-in. Check your connection and try again.");
+    }
+    setOpening(false);
+  }
+  return <div className="grid gap-5">
+    {google && (login||mode==="register") && <>
+      <Button type="button" onClick={openGoogle} variant="secondary" className={control} loading={opening} disabled={busy||opening} icon={<GoogleMark/>}>
+        {opening?"Opening Google…":"Continue with Google"}
+      </Button>
+      {googleError && <p role="alert" className="text-sm text-danger">{googleError}</p>}
+      <div className="flex items-center gap-4 text-sm text-muted"><span className="h-px flex-1 bg-slate-200"/>or use email<span className="h-px flex-1 bg-slate-200"/></div>
+    </>}
     <form action={submit} className="grid gap-4">
-      {mode!=="change" && <Field label="Email address" required><Input name="email" type="email" maxLength={200} autoComplete="email" /></Field>}
-      {(mode==="verify"||mode==="reset") && <Field label="Email code" required><Input name="token" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" /></Field>}
+      {mode!=="change" && <Field label="Email address" required mark={false}><Input className={control} name="email" type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} maxLength={200} autoComplete="email" /></Field>}
+      {(mode==="verify"||mode==="reset") && <Field label="Email code" required mark={false}><Input className={control+" tracking-[.24em]"} name="token" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" minLength={6} maxLength={10} /></Field>}
       {mode==="change" && <Field label="Current password" required><Input name="current" autoComplete="current-password" type={show?"text":"password"} /></Field>}
-      {(newPassword || mode==="login") && <>
-        <Field label={newPassword?"New password":"Password"} required hint={newPassword?"12 or more characters with uppercase, lowercase and a number. Maximum 72 bytes.":undefined}>
-          <Input name="password" type={show?"text":"password"} minLength={newPassword?12:1} maxLength={newPassword?72:256} autoComplete={newPassword?"new-password":"current-password"} />
+      {(newPassword || login) && <div className="relative">
+        <Field label={newPassword?"New password":"Password"} required mark={false} hint={newPassword?"Use at least 12 characters with uppercase, lowercase and a number. Maximum 72 bytes.":undefined}>
+          <Input className={control+" pr-14"} name="password" placeholder={login?"Enter your password":"Create a password"} type={show?"text":"password"} minLength={newPassword?12:1} maxLength={newPassword?72:256} autoComplete={newPassword?"new-password":"current-password"} />
         </Field>
-        <label><input type="checkbox" checked={show} onChange={e=>toggle(e.target.checked)}/> Show password</label>
-      </>}
-      {mode==="login" && <label><input type="checkbox" name="remember" /> Remember me for 14 days</label>}
-      {error && <p role="alert" className="text-danger">{error}</p>}
-      <Button type="submit" loading={busy}>{labels[mode]}</Button>
+        <button type="button" className="absolute top-8 right-1 grid size-11 place-items-center rounded-lg text-muted hover:text-navy" aria-label={show?"Hide password":"Show password"} onClick={()=>toggle(!show)}>
+          {show?<EyeOff size={19}/>:<Eye size={19}/>}
+        </button>
+      </div>}
+      {login && <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <label className="flex cursor-pointer items-center gap-2"><input className="size-4 accent-teal" type="checkbox" name="remember" /> Remember me</label>
+        <Link className={link} href="/login?mode=forgot">Forgot password?</Link>
+      </div>}
+      {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger">{error}</p>}
+      <Button type="submit" loading={busy} disabled={busy||opening} className="min-h-12 bg-teal hover:bg-teal-700">{labels[mode]}{!busy && <ArrowRight aria-hidden size={18}/>}</Button>
     </form>
-    {google && (mode==="login"||mode==="register") && <form action={googleLogin}><Button type="submit" variant="secondary" block>Continue with Google</Button></form>}
-    <nav className="flex flex-wrap gap-4 text-brand-700 underline">
-      {mode==="login" ? <>
-        <Link href="/login?mode=register">Create account</Link>
-        <Link href="/login?mode=forgot">Forgot password?</Link>
-        <Link href="/login?mode=verify">Verify email</Link>
-      </> : mode==="change"?<Link href="/login?mode=forgot">Reset by email</Link>:<Link href="/login">Back to sign in</Link>}
+    <nav className="grid justify-items-center gap-3 text-center text-sm text-body">
+      {login ? <>
+        <p>New to Skoolix? <Link className={link} href="/login?mode=register">Create account</Link></p>
+        <Link className="underline underline-offset-4" href="/login?mode=verify">Verify email</Link>
+      </> : mode==="change"?<Link className={link} href="/login?mode=forgot">Reset by email</Link>:<Link className={link} href="/login">Back to sign in</Link>}
     </nav>
   </div>;
 }

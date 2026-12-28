@@ -69,15 +69,23 @@ export async function authenticate(mode:Mode, _state:string, form:FormData): Pro
   redirect(next);
 }
 
-export async function googleLogin(){
-  let target="/login?error=1";
+export async function googleLogin(): Promise<{url:string} | {error:string}> {
+  const unavailable = {error:"Google sign-in is unavailable. Try again or use your email."};
+  if (process.env.SKOOLIX_GOOGLE_ENABLED !== "1") return unavailable;
   try {
-    if(process.env.SKOOLIX_GOOGLE_ENABLED==="1" && await hitRateLimit(await getDb(),"oauth:"+(await clientIp()??"unknown"),20,900)){
-      const {data,error}=await (await authClient(true)).signInWithOAuth({provider:"google",options:{
-        skipBrowserRedirect:true,redirectTo:siteOrigin()+"/auth/callback",
-      }});
-      if(!error && data.url && new URL(data.url).origin===new URL(process.env.SUPABASE_URL!).origin) target=data.url;
-    }
-  }catch { /* Return a safe sign-in error. */ }
-  redirect(target);
+    if (!await hitRateLimit(await getDb(),"oauth:"+(await clientIp()??"unknown"),20,900))
+      return {error:limited};
+    const {data,error}=await (await authClient(true)).signInWithOAuth({
+      provider:"google",
+      options:{
+        skipBrowserRedirect:true,
+        redirectTo:siteOrigin()+"/auth/callback",
+        queryParams:{prompt:"select_account"},
+      },
+    });
+    if (error || !data.url) return unavailable;
+    const url=new URL(data.url);
+    if (url.origin!==new URL(process.env.SUPABASE_URL!).origin || url.pathname!=="/auth/v1/authorize") return unavailable;
+    return {url:url.href};
+  } catch {return unavailable;}
 }
