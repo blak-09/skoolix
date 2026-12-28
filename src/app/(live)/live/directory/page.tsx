@@ -87,7 +87,7 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
   });
   if(!data) return <NoAccess/>;
   const params=new URLSearchParams({role:admin?"admin":"teacher",q,group:group??"",status,sort});
-  return <LiveShell orgName={area.org.org_name} links={[{href:admin?"/live/admin":"/live/teacher",label:"Dashboard"}]}>
+  return <LiveShell role={area.org.role} orgName={area.org.org_name} links={[{href:admin?"/live/admin":"/live/teacher",label:"Dashboard"}]}>
     <h1 className="text-3xl font-bold">School directory</h1>
     {p.error && <p role="alert">Update failed. Check for duplicates and confirm access.</p>}
     {p.saved && <p role="status">Saved.</p>}

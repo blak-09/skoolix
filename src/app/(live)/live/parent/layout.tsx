@@ -10,7 +10,7 @@ export default async function ParentLiveLayout({ children }: { children: React.R
   const t = await getTranslations("live.parent");
   const family = await getTranslations("live.family");
   return (
-    <LiveShell orgName={area.org.org_name} links={[{ href: "/live/parent", label: t("navHome") }, { href: "/live/join", label: family("request") }]}>
+    <LiveShell role={area.org.role} orgName={area.org.org_name} links={[{ href: "/live/parent", label: t("navHome") }, { href: "/live/join?role=parent", label: family("request") }]}>
       {children}
     </LiveShell>
   );

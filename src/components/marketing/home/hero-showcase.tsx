@@ -24,7 +24,7 @@ export interface ShowcaseText {
 }
 
 /** Scroll progress (0 to 1) at which each of the five stages starts. */
-const STAGES = [0, 0.14, 0.3, 0.62, 0.82];
+const STAGES = [0, 0.14, 0.3, 0.62, 0.90];
 const RED = "#D93A2B";
 const GREEN = "#2E9E5B";
 const BLUE = "#2BB8C4";
@@ -44,7 +44,7 @@ const answers = [
 /**
  * Hero showcase: a real Class 10 maths notebook page (shared with permission) that gets
  * checked as you scroll, as an example of how a check looks.
- * Notebook, photo, AI reads and marks it, the teacher sees only what is unclear, parent informed.
+ * Notebook, photo, AI reads and marks it, the teacher reviews the draft, parent informed.
  * With reduced motion it shows the finished, checked page and nothing moves.
  */
 export function HeroShowcase({ text }: { text: ShowcaseText }) {
@@ -69,8 +69,8 @@ export function HeroShowcase({ text }: { text: ShowcaseText }) {
       <div className={cn("flex flex-col items-center", !reduce && "sticky top-[5.5rem] h-[calc(100svh-6rem)] justify-center")}>
         <Sheet progress={progress} text={text} />
         {/* On phones the step's words sit under the page, so nothing covers the answers. */}
-        <p aria-hidden className="mt-4 min-h-6 text-center text-base font-semibold text-s-accent sm:hidden">
-          {[null, text.photo, text.reading, text.teacher, text.parent][shown]}
+        <p aria-hidden className="mt-3 min-h-12 text-center text-base font-semibold text-s-accent sm:hidden">
+          {[null, text.photo, text.reading, text.teacher, <span key="approved">{text.approved} · {text.score}<br />{text.parent}</span>][shown]}
         </p>
         <Legend text={text} active={shown} />
         {!reduce && (
@@ -99,11 +99,11 @@ function Sheet({ progress: p, text }: { progress: MotionValue<number>; text: Sho
   // Stage 3: a scan line reads the page, boxes appear around each answer, then marks.
   const scanY = useTransform(p, [0.3, 0.46], [0, H]);
   const scanOpacity = useTransform(p, [0.29, 0.31, 0.45, 0.47], [0, 1, 1, 0]);
-  // Stage 4: the score; the teacher looks at Q3 only. Stage 5: approved, parent informed.
+  // Stage 4: the score; the teacher reviews the draft. Stage 5: approved, parent informed.
   const score = useStep(p, 0.58, 0.64);
-  const teacher = useStep(p, 0.62, 0.7);
+  const teacher = useTransform(p, [0.62, 0.7, 0.78, 0.82], [0, 1, 1, 0]);
   const approved = useStep(p, 0.82, 0.88);
-  const parent = useStep(p, 0.86, 0.94);
+  const parent = useStep(p, 0.90, 0.97);
   const frameShown = useTransform(() => frame.get() * frameOut.get());
   const frameScale = useTransform(frame, [0, 1], [1.08, 1]);
   const readDone = useTransform(p, [0.46, 0.5, 0.56, 0.6], [0, 1, 1, 0]);

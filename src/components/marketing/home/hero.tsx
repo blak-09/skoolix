@@ -1,9 +1,11 @@
 import { CheckCircle2, PlayCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PillLink, Stage, StageBadge, StageHeading } from "../stage";
+import { HeroShowcase, type ShowcaseText } from "./hero-showcase";
 
 export async function Hero() {
   const t = await getTranslations("mkt.home.hero");
+  const ts = await getTranslations("mkt.home");
   return (
     <Stage labelledBy="hero-title" width="max-w-6xl" className="pb-16 sm:pb-24">
       <div className="text-center">
@@ -19,7 +21,7 @@ export async function Hero() {
           <PillLink href="/contact" size="lg">
             {t("ctaDemo")}
           </PillLink>
-          <PillLink href="#answer-key" variant="secondary" size="lg" icon={<PlayCircle aria-hidden className="size-5" />}>
+          <PillLink href="#copy-check" variant="secondary" size="lg" icon={<PlayCircle aria-hidden className="size-5" />}>
             {t("ctaSee")}
           </PillLink>
         </div>
@@ -29,11 +31,8 @@ export async function Hero() {
         </p>
       </div>
 
-      <div className="mt-10 sm:mt-14">
-        <ol className="grid gap-4 text-left sm:grid-cols-3">
-          {["Upload a PDF or page photos","Review each answer and adjust marks","Release results to approved families"].map((step,i)=>
-            <li key={step} className="s-glass p-6 text-lg text-s-text"><span className="mb-2 block font-bold text-s-accent">0{i+1}</span>{step}</li>)}
-        </ol>
+      <div id="copy-check" className="mt-10 motion-reduce:scroll-mt-24 sm:mt-14">
+        <HeroShowcase text={ts.raw("showcase") as ShowcaseText} />
       </div>
     </Stage>
   );

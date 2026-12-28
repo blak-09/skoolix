@@ -15,7 +15,7 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
   const saved = Number((await searchParams).saved);
   const cost = new Intl.NumberFormat(await getLocale(), { style: "currency", currency: "INR" });
   return (
-    <LiveShell orgName={area.org.org_name} links={[{href:"/live/directory",label:"Directory"}]}>
+    <LiveShell role={area.org.role} orgName={area.org.org_name} links={[{href:"/live/directory",label:"Directory"}]}>
       <Refresh />
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
       <p className="mt-2 text-body">{t(websiteAiConfig() ? "configured" : "manual")}</p>

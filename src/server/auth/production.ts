@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { decodeJwt } from "jose";
+import { signupDetails } from "@/lib/account-validation";
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { getDb } from "@/server/db";
@@ -53,6 +54,14 @@ export async function completeLogin(session:Session|null, remember:boolean) {
   });
   await db.asSystem(async tx=>{
     const created=await tx.query("insert into private.account_settings(user_id) values ($1) on conflict do nothing returning user_id",[user.id]);
+    // Self-reported details are only onboarding hints. Access comes from active memberships.
+    const details=signupDetails.safeParse(user.user_metadata);
+    if(created.length && details.success){
+      const profile=details.data;
+      await tx.query("update public.profiles set full_name=coalesce(full_name,$2),phone=coalesce(phone,$3) where id=$1",
+        [user.id,profile.full_name,profile.contact_phone||null]);
+      await tx.query("insert into private.activity(actor,event) values($1,$2)",[user.id,"interest_"+profile.interest]);
+    }
     if(created.length) await enqueue(tx,"welcome",user.email!,"Your account is verified. Sign in to complete your profile and join your school.");
     await tx.query("update public.profiles set email=$2 where id=$1 and email is distinct from $2",[user.id,user.email!.toLowerCase()]);
   });

@@ -86,14 +86,18 @@ export default async function Platform({searchParams}:{searchParams:Promise<Para
       from public.profiles`,[days]))[0],
     trend:await tx.query<{day:string;n:number}>(`select (created_at at time zone 'Asia/Kolkata')::date::text as day,count(*)::int as n
       from public.profiles where created_at>=now()-$1::int*interval '1 day' group by 1 order by 1 desc`,[days]),
-    users:await tx.query<{id:string;email:string;disabled:boolean;requested:boolean}>(`select p.id,p.email,a.disabled,a.deletion_requested_at is not null as requested
+    users:await tx.query<{id:string;email:string;roles:string|null;last_login:Date|null;disabled:boolean;requested:boolean}>(`select p.id,p.email,a.disabled,a.deletion_requested_at is not null as requested,
+      (select max(e.created_at) from private.auth_events e where e.user_id=p.id and e.outcome='login_ok') as last_login,
+      (select string_agg(o.name||' / '||initcap(m.role::text),', ' order by o.name,m.role)
+       from public.memberships m join public.organizations o on o.id=m.org_id
+       where m.user_id=p.id and m.status='active') as roles
       from public.profiles p left join private.account_settings a on a.user_id=p.id where not p.is_platform_admin and position(lower($1) in lower(p.email))>0
       order by a.deletion_requested_at nulls last,p.created_at desc,p.id limit 51 offset $2`,[user,usersPage*50]),
     events:await tx.query<{event:string;created_at:Date}>("select event,created_at from private.activity order by id desc limit 30"),
     failures:await tx.query<{id:string;template:string;failure:string}>("select id,template,failure from private.delivery where sent_at is null and attempts>=6 limit 30"),
     orgs:await tx.query<{id:string;name:string}>("select id,name from public.organizations where position(lower($1) in lower(name))>0 order by name,id limit 51 offset $2",[org,orgPage*50]),
   }));
-  return <LiveShell orgName="Skoolix platform" links={[]}>
+  return <LiveShell role="platform" orgName="Skoolix platform" links={[]}>
     <Refresh />
     <h1 className="text-3xl font-bold">Platform overview</h1>
     {p.failed && <p role="alert">Update failed. Check the fields and your permissions.</p>}
@@ -118,7 +122,9 @@ export default async function Platform({searchParams}:{searchParams:Promise<Para
       {!data.users.length && <p>No matching users.</p>}
       {pages("usersPage",usersPage,data.users.length)}
       {data.users.slice(0,50).map(u=><form key={u.id} action={manage} className="grid gap-2 border-t py-2">
-        {u.email} {u.requested && "· Deletion requested"}
+        <strong className="break-all">{u.email}</strong>
+        <span>{u.roles||"No active school role"}</span>
+        <span>Last sign-in · {u.last_login?stamp(u.last_login):"No sign-in recorded"}</span> {u.requested && "· Deletion requested"}
         <input type="hidden" name="id" value={u.id}/><label><input required type="checkbox" name="confirm"/> Confirm account change</label>
         <button className={field} name="action" value={u.disabled?"enable":"disable"}>{u.disabled?"Restore access":"Suspend access"}</button>
       </form>)}

@@ -5,6 +5,7 @@ import { useActionState, useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { RolePicker } from "./role-picker";
 import type { Mode } from "@/lib/account-validation";
 import { authenticate, googleLogin } from "@/app/(live)/login/password";
 
@@ -27,6 +28,9 @@ export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
   const [opening,setOpening]=useState(false);
   const [googleError,setGoogleError]=useState("");
   const [email,setEmail]=useState("");
+  const [name,setName]=useState("");
+  const [phone,setPhone]=useState("");
+  const registering=mode==="register";
   const newPassword=["register","change","reset"].includes(mode);
   const login=mode==="login";
   useEffect(()=>{
@@ -55,11 +59,17 @@ export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
       <Button type="button" onClick={openGoogle} variant="secondary" className={control} loading={opening} disabled={busy||opening} icon={<GoogleMark/>}>
         {opening?"Opening Google…":"Continue with Google"}
       </Button>
+      {registering && <p className="-mt-2 text-center text-sm text-body">With Google, you complete your school profile after sign-in.</p>}
       {googleError && <p role="alert" className="text-sm text-danger">{googleError}</p>}
       <div className="flex items-center gap-4 text-sm text-muted"><span className="h-px flex-1 bg-slate-200"/>or use email<span className="h-px flex-1 bg-slate-200"/></div>
     </>}
     <form action={submit} className="grid gap-4">
+      {registering && <>
+        <RolePicker/>
+        <Field label="Full name" required mark={false}><Input className={control} name="full_name" autoComplete="name" minLength={2} maxLength={120} placeholder="First and last name" value={name} onChange={e=>setName(e.target.value)}/></Field>
+      </>}
       {mode!=="change" && <Field label="Email address" required mark={false}><Input className={control} name="email" type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} maxLength={200} autoComplete="email" /></Field>}
+      {registering && <Field label="Phone number (optional)"><Input className={control} name="contact_phone" type="tel" autoComplete="tel" maxLength={24} placeholder="Mobile number with country code" value={phone} onChange={e=>setPhone(e.target.value)}/></Field>}
       {(mode==="verify"||mode==="reset") && <Field label="Email code" required mark={false}><Input className={control+" tracking-[.24em]"} name="token" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" minLength={6} maxLength={10} /></Field>}
       {mode==="change" && <Field label="Current password" required><Input name="current" autoComplete="current-password" type={show?"text":"password"} /></Field>}
       {(newPassword || login) && <div className="relative">
@@ -70,6 +80,7 @@ export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
           {show?<EyeOff size={19}/>:<Eye size={19}/>}
         </button>
       </div>}
+      {registering && <Field label="Confirm password" required mark={false}><Input className={control} name="confirmPassword" type={show?"text":"password"} autoComplete="new-password" minLength={12} maxLength={72} placeholder="Repeat your password"/></Field>}
       {login && <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <label className="flex cursor-pointer items-center gap-2"><input className="size-4 accent-teal" type="checkbox" name="remember" /> Remember me</label>
         <Link className={link} href="/login?mode=forgot">Forgot password?</Link>

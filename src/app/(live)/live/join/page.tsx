@@ -1,3 +1,4 @@
+import { schoolRole, roleNames } from "@/lib/account-validation";
 import { School } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -35,9 +36,31 @@ async function join(form:FormData) {
   redirect("/live/parent");
 }
 
-export default async function Join({searchParams}:{searchParams:Promise<{error?:string}>}) {
+async function checkInvitation(form:FormData) {
+  "use server";
+  const viewer=await getViewer();
+  if(!viewer) redirect("/login");
+  const role=schoolRole.safeParse(form.get("role"));
+  if(!role.success || role.data==="parent") redirect("/live/join");
+  const path="/live/join?role="+role.data;
+  if(!await hitRateLimit(await getDb(),"invitations:"+viewer.userId,10,600)) redirect(path+"&check=limited");
+  try {
+    await asViewer(viewer,tx=>tx.query("select public.claim_invitations()"));
+  } catch { redirect(path+"&check=failed"); }
+  const active=await asViewer(viewer,tx=>tx.query("select 1 from public.memberships where user_id=$1 and status='active' and role=$2",[viewer.userId,role.data]));
+  if(active.length) redirect("/live");
+  redirect(path+"&check=waiting");
+}
+
+export default async function Join({searchParams}:{searchParams:Promise<{error?:string;role?:string;check?:string}>}) {
   const viewer=await getViewer();
   if (!viewer) redirect("/login");
+  const params=await searchParams;
+  const picked=schoolRole.safeParse(params.role);
+  const [last]=await (await getDb()).asSystem(tx=>tx.query<{event:string}>(
+    "select event from private.activity where actor=$1 and event in ('interest_teacher','interest_admin','interest_parent') order by id desc limit 1",[viewer.userId]));
+  const preference=schoolRole.safeParse(last?.event.slice(9));
+  const role=params.error?"parent":picked.success?picked.data:preference.success?preference.data:null;
   const t = await getTranslations("live.family");
   const field="block min-h-11 w-full rounded-lg border border-line bg-surface px-3";
   return <main id="main" className="mx-auto max-w-xl px-4 py-8">
@@ -47,12 +70,26 @@ export default async function Join({searchParams}:{searchParams:Promise<{error?:
     </div>
     <div className="rounded-2xl bg-navy p-6 text-white">
       <School aria-hidden className="mb-3 text-orange" size={32}/>
-      <p className="font-display text-2xl font-bold">You&apos;re signed in</p>
-      <p className="mt-2 text-slate-200">Parents can request access below using the school code and admission number.</p>
-      <p className="mt-3 text-slate-200">Teacher or administrator? Ask your school to invite the email you used to sign in. Then sign out and sign back in.</p>
+      <h1 className="font-display text-2xl font-bold">Connect to your school</h1>
+      <p className="mt-2 break-all text-slate-200">Signed in as {viewer.email}</p>
+      {(viewer.memberships.length>0||viewer.isPlatformAdmin) && <Link href="/live" className="mt-3 inline-flex font-semibold underline">Open dashboard</Link>}
     </div>
-    <section className="mt-5 rounded-2xl bg-white p-6 shadow-card">
-    <h1 className="text-2xl font-bold">{t("request")}</h1>
+    <section className="mt-5 rounded-2xl bg-white p-5 shadow-card">
+      <h2 className="font-semibold text-navy">Choose your access type</h2>
+      <nav aria-label="School access type" className="my-4 grid grid-cols-3 gap-2">
+        {schoolRole.options.map(key=><Link key={key} href={"/live/join?role="+key} aria-current={role===key?"page":undefined}
+          className={"grid min-h-12 place-items-center rounded-xl border text-sm font-semibold "+(role===key?"border-teal bg-teal text-white":"border-slate-300 hover:bg-teal-50")}>{roleNames[key]}</Link>)}
+      </nav>
+      {!role && <p>Teachers and admins need an invitation. Parents can request access with a school code.</p>}
+      {role && role!=="parent" && <>
+        <h2 className="text-xl font-bold">{roleNames[role]} invitation</h2>
+        <p className="my-3">{role==="teacher"?"Ask your school admin to invite your sign-in email as a teacher.":"Ask the Skoolix platform administrator to invite your sign-in email as a school admin."} Selecting this option does not grant access.</p>
+        {params.check && <p role="status" className="mb-3 rounded-xl bg-teal-50 p-3 text-teal-800">{params.check==="waiting"?"No active invitation for this role. Check the invited email with your school.":params.check==="limited"?"Too many checks. Try again in ten minutes.":"Could not check invitations. Try again."}</p>}
+        <form action={checkInvitation}><input type="hidden" name="role" value={role}/><button className="min-h-12 w-full rounded-xl bg-navy text-white">Check invitation</button></form>
+        {role==="admin" && <Link className="mt-4 inline-block text-teal-700 underline" href="/contact">Contact Skoolix to set up a school</Link>}
+      </>}
+      {role==="parent" && <>
+    <h2 className="text-2xl font-bold">{t("request")}</h2>
     <p className="my-3">{t("notice")}</p>
     {(await searchParams).error && <p role="alert">{t("failed")}</p>}
     <form action={join} className="grid gap-4">
@@ -66,6 +103,7 @@ export default async function Join({searchParams}:{searchParams:Promise<{error?:
       <label><input type="checkbox" name="consent" required /> {t("consent")}</label>
       <button className="min-h-11 rounded-lg bg-navy text-white">{t("request")}</button>
     </form>
+      </>}
     </section>
   </main>;
 }

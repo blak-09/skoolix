@@ -1,3 +1,4 @@
+import { roleNames, type SchoolRole } from "@/lib/account-validation";
 import { getViewer } from "@/server/viewer";
 import { LogOut } from "lucide-react";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import type { ReactNode } from "react";
 import { signOut } from "@/app/(live)/login/actions";
 
 /** Header for the real screens: school name, a few links, sign out. Phone first. */
-export async function LiveShell({ orgName, links, children }: { orgName: string; links: { href: string; label: string }[]; children: ReactNode }) {
+export async function LiveShell({ orgName, links, children, role, account=false }: { role?:SchoolRole|"platform"; account?:boolean; orgName: string; links: { href: string; label: string }[]; children: ReactNode }) {
   const t = await getTranslations("live");
   const viewer = await getViewer();
   const brand = viewer?.memberships.find(m=>m.org_name===orgName)?.primary_color;
@@ -17,8 +18,9 @@ export async function LiveShell({ orgName, links, children }: { orgName: string;
       <header style={brand?{borderTop:"4px solid "+brand}:undefined} className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
           <p className="min-w-0 flex-1 truncate font-display text-lg font-bold text-navy">{orgName}</p>
+          {role && <span className="rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-800">{role==="platform"?"Platform admin":roleNames[role]}</span>}
           <nav aria-label={t("nav")} className="flex flex-wrap gap-1">
-            <Link href="/live/account" className="inline-flex min-h-11 items-center px-3 font-semibold">Account</Link>
+            {!account && <Link href="/live/account" className="inline-flex min-h-11 items-center px-3 font-semibold">Account</Link>}
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 font-semibold text-navy hover:bg-navy-50">
                 {l.label}
@@ -47,6 +49,7 @@ export async function NoAccess() {
     <main id="main" className="mx-auto max-w-md px-5 py-16 text-center">
       <h1 className="font-display text-2xl font-bold text-navy">{t("noAccessTitle")}</h1>
       <p className="mt-2 text-lg text-body">{t("noAccessBody")}</p>
+      <Link href="/live" className="mt-6 inline-block font-semibold text-teal-700 underline">View my access</Link>
       <form action={signOut} className="mt-6">
         <button type="submit" className="min-h-11 font-semibold text-brand-700 underline underline-offset-4">{t("signOut")}</button>
       </form>

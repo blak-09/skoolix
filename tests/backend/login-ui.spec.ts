@@ -17,3 +17,29 @@ test("login stays usable on phones and desktop, including cancelled Google sign-
     await expect(page).toHaveURL(/login\?error=cancelled$/);
   }
 });
+
+test("homepage opens the copy check and shows review before family access",async({page},info)=>{
+  test.skip(info.project.name!=="local");
+  for(const width of [375,1280]){
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.goto("/");
+    await page.getByRole("link",{name:"See it check homework"}).click();
+    await expect(page).toHaveURL(/#copy-check$/);
+    const check=page.locator("#copy-check");
+    await expect(check.locator("img")).toBeInViewport();
+    const stage=check.locator('[aria-current="step"]');
+    await expect.poll(()=>check.evaluate(el=>Math.abs(el.getBoundingClientRect().top-44))).toBeLessThan(50);
+    await expect(page.locator("html")).not.toHaveClass(/lenis-scrolling/);
+    await page.mouse.wheel(0,width===375?580:760);
+    await expect(stage).toHaveText("Teacher review");
+    await expect(page.locator("html")).not.toHaveClass(/lenis-scrolling/);
+    await page.mouse.wheel(0,390);
+    await expect(stage).toHaveText("Family access");
+    await expect(check.getByText("Teacher approved").filter({visible:true})).toBeInViewport();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.reload();
+    await expect(stage).toHaveText("Family access");
+  }
+});

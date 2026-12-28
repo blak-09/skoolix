@@ -3,7 +3,7 @@ import { BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 
 function Notebook() {
-  return <svg aria-hidden="true" viewBox="0 0 460 316" className="w-full max-w-[480px]">
+  return <svg aria-hidden="true" viewBox="0 0 460 316" className="w-full max-w-[480px] max-h-[38vh]">
     <defs>
       <linearGradient id="paper"><stop stopColor="#fffefa"/><stop offset="1" stopColor="#dfe9ed"/></linearGradient>
       <pattern id="rules" width="16" height="17" patternUnits="userSpaceOnUse"><path d="M0 16H16" stroke="#accdd4"/></pattern>
@@ -40,12 +40,12 @@ function Notebook() {
 
 export function PublicFrame({ children }: { children: ReactNode }) {
   return <main id="main" className="grid min-h-dvh bg-white lg:grid-cols-[46%_54%]">
-    <div className="relative flex flex-col overflow-hidden bg-navy px-6 py-5 text-white lg:p-[4vw]" style={{backgroundImage:"radial-gradient(ellipse at 85% 65%, #175063 0%, transparent 67%), radial-gradient(#ffffff18 1px, transparent 1px)",backgroundSize:"auto, 22px 22px"}}>
+    <div className="relative flex flex-col overflow-hidden bg-navy px-6 py-5 text-white lg:sticky lg:top-0 lg:h-dvh lg:min-h-[610px] lg:p-[4vw]" style={{backgroundImage:"radial-gradient(ellipse at 85% 65%, #175063 0%, transparent 67%), radial-gradient(#ffffff18 1px, transparent 1px)",backgroundSize:"auto, 22px 22px"}}>
       <Link href="/" className="flex w-fit items-center gap-3 font-display text-2xl font-bold tracking-tight">
         <span className="grid size-10 place-items-center rounded-xl bg-orange text-navy"><BookOpen aria-hidden size={24}/></span>
         <span>Skoolix <span className="text-orange">AI</span></span>
       </Link>
-      <div className="my-auto hidden flex-col items-center gap-8 py-8 lg:flex">
+      <div className="my-auto hidden flex-col items-center gap-6 py-4 lg:flex">
         <Notebook/>
         <div className="max-w-md text-center">
           <p className="font-display text-[clamp(2rem,3.1vw,3.45rem)] leading-[1.1] font-bold tracking-tight">From the classroom<br/><span className="text-[#8ce1d4]">to home.</span></p>

@@ -30,7 +30,7 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
       <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : t("allClear")}</p>
       {(await searchParams).error && <p role="alert">Request could not be updated. Check the request and provide a reason when declining.</p>}
       <FamilyRequests role="teacher" pending={pending} />
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Link href="/live/teacher/homework/new" className={buttonVariants({ variant: "cta", size: "lg" })}>
           <Plus aria-hidden /> {t("newHomework")}
         </Link>

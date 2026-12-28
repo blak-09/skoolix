@@ -6,7 +6,7 @@ import { getViewer } from "@/server/viewer";
 import { clientIp, endSession } from "@/server/session";
 import { emailHash, hitRateLimit, isLocked, recordAuthEvent } from "@/server/auth/rate-limit";
 import { authClient, completeLogin, siteOrigin } from "@/server/auth/production";
-import { modes, strongPassword, workEmail, type Mode } from "@/lib/account-validation";
+import { signupDetails, modes, strongPassword, workEmail, type Mode } from "@/lib/account-validation";
 import { after } from "next/server";
 import { deliver, enqueue } from "@/server/mail";
 
@@ -21,18 +21,24 @@ export async function authenticate(mode:Mode, _state:string, form:FormData): Pro
     const parsed=workEmail.safeParse(mode==="change" ? viewer?.email : form.get("email"));
     if(!parsed.success) return "Enter a valid email address.";
     const email=parsed.data;
-    const db=await getDb();
-    const ip=await clientIp();
     const password=String(form.get("password")??"");
     const token=String(form.get("token")??"").trim();
     if(["register","reset","change"].includes(mode) && !strongPassword.safeParse(password).success)
       return "Use 12–72 bytes with an uppercase letter, a lowercase letter and a number.";
+    if(mode==="register" && password!==form.get("confirmPassword"))
+      return "Passwords do not match. Enter the same password twice.";
+    const details=mode==="register"?signupDetails.safeParse({
+      full_name:form.get("full_name"), contact_phone:form.get("contact_phone")??"", interest:form.get("interest")
+    }):null;
+    if(details && !details.success) return "Choose a role, add your full name and check your phone number.";
+    const db=await getDb();
+    const ip=await clientIp();
     if(!await hitRateLimit(db,"account:ip:"+(ip??"unknown"),40,900) ||
        !await hitRateLimit(db,"account:"+mode+":"+emailHash(email),mode==="forgot"||mode==="register"?3:8,900)) return limited;
     if(mode==="login" && await isLocked(db,email)) return failed;
     const auth=await authClient();
-    if(mode==="register"){
-      const {data,error}=await auth.signUp({email,password});
+    if(details?.success){
+      const {data,error}=await auth.signUp({email,password,options:{data:details.data}});
       if(error && !["user_already_exists","email_exists"].includes(error.code??"")) return failed;
       if(data.session) await auth.signOut({scope:"local"});
       next="/login?mode=verify&sent=1";

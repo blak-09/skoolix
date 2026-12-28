@@ -615,20 +615,20 @@
           "Notebook",
           "Photo",
           "AI checks",
-          "Teacher looks at exceptions",
-          "Parent informed"
+          "Teacher review",
+          "Family access"
         ],
-        "alt": "A real Class 10 maths notebook page, shared with permission: HCF and LCM of 24 and 18, and of 120 and 144. As you scroll, it is photographed, the handwriting is read, all four answers get red ticks as an example of a check, the score is 4 out of 4, and the parent is told the homework is checked.",
+        "alt": "Example maths notebook. Four suggested marks are reviewed and approved by a teacher before the family sees the result.",
         "photo": "Photo is clear",
         "reading": "Reading the handwriting",
         "read": "4 of 4 answers read",
         "score": "4 / 4",
-        "scoreLabel": "Checked with AI help",
-        "teacher": "Nothing unclear: teacher not needed",
+        "scoreLabel": "Suggested marks",
+        "teacher": "Teacher reviews the draft",
         "approved": "Teacher approved",
-        "parent": "Parent informed: homework checked, 4 / 4",
+        "parent": "Result shared with family",
         "scrollHint": "Scroll to see the page get checked",
-        "tag": "Real copy · example of a check"
+        "tag": "Illustration · sample check"
       },
       "answerKey": {
         "eyebrow": "Answer key",
