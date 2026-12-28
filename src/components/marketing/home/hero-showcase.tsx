@@ -3,8 +3,6 @@
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
-import Image from "next/image";
-import page from "@/../public/samples/real/maths-real-numbers.webp";
 import { cn } from "@/lib/cn";
 
 export interface ShowcaseText {
@@ -29,11 +27,11 @@ const RED = "#D93A2B";
 const GREEN = "#2E9E5B";
 const BLUE = "#2BB8C4";
 
-/** The page photo's size in pixels: the overlay below uses the same units. */
+/** The illustration's size in pixels: the overlay below uses the same units. */
 const W = 760;
 const H = 1006;
 
-/** Where each final answer sits on the real page (pixels), measured by hand. All four are right. */
+/** Where each final answer sits on the sample page (pixels), measured by hand. All four are right. */
 const answers = [
   { q: 1, x: 112, y: 404, w: 280, h: 40, tick: { x: 412, y: 398 } },
   { q: 2, x: 112, y: 442, w: 280, h: 40, tick: { x: 412, y: 438 } },
@@ -42,7 +40,7 @@ const answers = [
 ];
 
 /**
- * Hero showcase: a real Class 10 maths notebook page (shared with permission) that gets
+ * Hero showcase: a synthetic maths notebook page that gets
  * checked as you scroll, as an example of how a check looks.
  * Notebook, photo, AI reads and marks it, the teacher reviews the draft, parent informed.
  * With reduced motion it shows the finished, checked page and nothing moves.
@@ -117,7 +115,7 @@ function Sheet({ progress: p, text }: { progress: MotionValue<number>; text: Sho
       <div aria-hidden className="absolute -inset-10 -z-30 rounded-full bg-[radial-gradient(closest-side,rgb(43_184_196/0.28),transparent)]" />
 
       <motion.div style={{ rotate: sheetRotate }} className="relative overflow-hidden rounded-[10px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.75)] ring-1 ring-black/10">
-        <Image src={page} alt={text.alt} priority placeholder="blur" sizes="(min-width: 640px) 30rem, 78vw" className="block h-auto w-full" />
+        <Notebook alt={text.alt} />
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full" aria-hidden>
           <g>
             {/* reading boxes */}
@@ -236,4 +234,44 @@ function Legend({ text, active }: { text: ShowcaseText; active: number }) {
 /** Reading boxes only show while the page is being read (they make way for the marks). */
 function readBoxesVisible(p: number) {
   return p < 0.3 || p > 0.54 ? 0 : 1;
+}
+
+/** Original pen strokes for a fictional exercise. No student image is required. */
+const digits:Record<string,string>={
+  "0":"M10 2C0 0 -2 26 7 25S18 1 10 2",
+  "1":"M2 9L10 2L8 25M2 25L14 24",
+  "2":"M1 8C4 -3 21 0 12 12L1 25L16 24",
+  "3":"M1 4Q21 -3 7 12Q21 12 12 23Q5 28 1 22",
+  "4":"M11 1L0 17L16 16M12 8L11 25",
+  "5":"M16 2L4 3L2 13Q17 6 14 20Q10 29 1 23",
+  "6":"M14 1Q-2 10 2 21C6 30 18 23 14 15Q10 9 2 16",
+  "7":"M1 3L16 2L6 25M5 14L14 13",
+  "8":"M10 12C-6 2 20 -4 14 7C12 12 -5 18 3 24C12 29 22 18 10 12",
+  "9":"M14 9Q5 20 2 10C0 0 17 -4 14 10L9 25",
+  "×":"M3 8L14 19M15 7L2 20",
+  "=":"M1 10L16 9M1 17L16 16",
+};
+function Ink({x,y,value}:{x:number;y:number;value:string}){
+  return <g transform={`translate(${x} ${y}) skewX(-7)`} stroke="#254890" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" fill="none">
+    {Array.from(value,(c,i)=>c===" "?null:<path key={i} d={digits[c]} transform={`translate(${i*22} ${i%3-1}) rotate(${i%5-2})`}/>)}
+  </g>;
+}
+function Notebook({alt}:{alt:string}){
+  return <svg role="img" aria-label={alt} viewBox="0 0 760 1006" className="block w-full bg-[#fffdf3]">
+    <path stroke="#afc7dc" strokeWidth="1.4" d={Array.from({length:23},(_,i)=>`M0 ${103+40*i}h760`).join(" ")}/>
+    <path stroke="#e6a0a0" strokeWidth="2" d="M84 0V1006M90 0V1006M0 98H760"/>
+    <text x="700" y="73" textAnchor="end" fontSize="21" letterSpacing="4" fill="#526584">MATHS  /  01</text>
+    {[
+      {y:0,a:"24",b:"18",first:"2 × 2 × 2 × 3",second:"2 × 3 × 3",hcf:"6",lcm:"72"},
+      {y:480,a:"120",b:"144",first:"2 × 2 × 2 × 3 × 5",second:"2 × 2 × 2 × 2 × 3 × 3",hcf:"24",lcm:"720"},
+    ].map(({y,a,b,first,second,hcf,lcm},i)=><g key={a} transform={`translate(0 ${y})`} fill="#254890" fontFamily="Georgia, serif" fontStyle="italic" fontSize="31">
+      <text x="31" y="178">{i+1}.</text>
+      <text x="119" y="178">Find the HCF and LCM of {a} and {b}.</text>
+      <path d="M117 188Q270 192 453 185" fill="none" stroke="#254890" strokeWidth="2"/>
+      <Ink x={122} y={231} value={a+" = "+first}/>
+      <Ink x={122} y={311} value={b+" = "+second}/>
+      <text x="124" y="437">HCF</text><Ink x={219} y={412} value={"= "+hcf}/>
+      <text x="124" y="477">LCM</text><Ink x={219} y={452} value={"= "+lcm}/>
+    </g>)}
+  </svg>;
 }

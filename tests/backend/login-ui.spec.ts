@@ -27,7 +27,7 @@ test("homepage opens the copy check and shows review before family access",async
     await page.getByRole("link",{name:"See it check homework"}).click();
     await expect(page).toHaveURL(/#copy-check$/);
     const check=page.locator("#copy-check");
-    await expect(check.locator("img")).toBeInViewport();
+    await expect(check.getByRole("img")).toBeInViewport();
     const stage=check.locator('[aria-current="step"]');
     await expect.poll(()=>check.evaluate(el=>Math.abs(el.getBoundingClientRect().top-44))).toBeLessThan(50);
     await expect(page.locator("html")).not.toHaveClass(/lenis-scrolling/);
