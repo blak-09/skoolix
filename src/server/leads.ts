@@ -11,6 +11,10 @@ export type Lead = {
 
 export async function insertLead(tx:Tx, kind:unknown, value:unknown) {
   const {name,email,phone,org,...details}=schema.parse(value);
+  if(kind==="school"){
+    details.purpose="school_registration";
+    kind="demo";
+  } else delete details.purpose;
   if(details.preferred && details.preferred < new Date().toISOString().slice(0,10)) throw new Error("past_date");
   const [settings]=await tx.query<{accept_requests:boolean}>("select accept_requests from private.platform_settings where singleton for share");
   if(!settings?.accept_requests) throw new Error("intake_closed");

@@ -8,9 +8,9 @@ import { getDb } from "@/server/db";
 import { deliver } from "@/server/mail";
 import { insertLead } from "@/server/leads";
 
-export async function submitLead(kind: "demo"|"quote", input: unknown) {
+export async function submitLead(kind: "demo"|"quote"|"school", input: unknown) {
   const parsed=schema.safeParse(input);
-  if(!parsed.success || (kind==="demo" && (!parsed.data.state || !parsed.data.features?.length || !parsed.data.mode))) return {error:"Please check the required fields."};
+  if(!parsed.success || (kind==="school" && (!parsed.data.state || !["admin","director","principal","owner","coaching_owner"].includes(parsed.data.role))) || (kind==="demo" && (!parsed.data.state || !parsed.data.features?.length || !parsed.data.mode))) return {error:"Please check the required fields."};
   if(parsed.data.preferred && parsed.data.preferred<new Date().toISOString().slice(0,10)) return {error:"Choose today or a future date."};
   try {
     const db=await getDb();

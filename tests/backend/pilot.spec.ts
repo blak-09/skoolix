@@ -11,9 +11,9 @@ async function localLogin(page:Page,email:string){
   await page.locator("[name=code]").press("Enter");
   await expect(page).toHaveURL(/\/live\//);
 }
-async function activate(page:Page,staff:string,value:string){
+async function activate(page:Page,staff:string,value:string,role="teacher"){
   await localLogin(page,staff);
-  await page.goto("/live/join?role=teacher");
+  await page.goto("/live/join?role="+role);
   await page.getByLabel("Activation code").fill(value);
   await page.getByLabel("Designation").fill("Staff member");
   await page.getByRole("button",{name:"Activate invitation"}).click();
@@ -30,21 +30,23 @@ test("pilot from public request to a family receiving marked homework",async({pa
   test.setTimeout(170000);
   const newPage=()=>browser.newPage({baseURL:info.project.use.baseURL,viewport:{width:390,height:820}});
   const school="Pilot Academy East",admin="pilot-office@example.invalid",teacher="pilot-staff@example.invalid";
-  await page.goto("/");
-  await page.getByRole("banner").getByRole("link",{name:"Request a demo"}).click();
-  await expect(page).toHaveURL(/\/request-demo$/);
+  await page.goto("/login");
+  await page.getByRole("link",{name:"Register a school"}).click();
+  await expect(page).toHaveURL(/\/register-school$/);
+  await expect(page.locator("[name=activation]")).toHaveCount(0);
   const form=page.locator("form").filter({has:page.locator("[name=org]")});
   for(const [k,v] of Object.entries({name:"School Director",org:school,city:"Mumbai",state:"Maharashtra",email:admin,phone:"9888888888"}))
     await form.locator("[name="+k+"]").fill(v);
   await form.locator("[name=role]").selectOption("director");
   await form.locator("[name=students]").selectOption("lt100");
   await form.locator("[value=school]").check();
-  await form.locator("[name=features]").first().check();
+  await expect(form.locator("[name=features]")).toHaveCount(0);
   await form.locator("[name=consent]").check();
   await form.locator("button[type=submit]").click();
   await expect(page.getByText("Request received")).toBeVisible();
   await localLogin(page,"founder@skoolix.test");
   const lead=page.locator("details").filter({hasText:school}).filter({has:page.locator("[name=notes]")});
+  await expect(lead.locator("summary")).toContainText("School registration");
   await lead.locator("summary").click();
   await lead.locator("select[name=status]").selectOption("approved");
   await lead.getByRole("button",{name:"Save request"}).click();
@@ -58,7 +60,7 @@ test("pilot from public request to a family receiving marked homework",async({pa
   await box.getByRole("checkbox").check();
   await box.getByRole("button").click();
   const office=await newPage();
-  await activate(office,admin,await box.locator("output").innerText());
+  await activate(office,admin,await box.locator("output").innerText(),"admin");
   await expect(office).toHaveURL(/live\/admin$/);
   const setup=office.locator("#setup");
   for(const [key,value] of Object.entries({official:admin,mobile:"9888888888",city:"Mumbai",state:"Maharashtra",students:"1",teachers:"1",adminName:"Synthetic Principal",adminPhone:"9888888888",designation:"Director"}))
@@ -140,4 +142,13 @@ test("pilot from public request to a family receiving marked homework",async({pa
   await expect(family.getByText("Practice feedback from the teacher")).toBeVisible();
   for(const current of [office,educator,family,page])await signOut(current);
   for(const current of [office,educator,family])await current.close();
+});
+
+test("signed-in visitor can sign out from the home page",async({page},info)=>{
+  test.skip(info.project.name!=="local");
+  await localLogin(page,"logout-header@example.invalid");
+  await page.goto("/");
+  await page.getByRole("button",{name:"Sign out",exact:true}).click();
+  await expect(page).toHaveURL(/\/login$/);
+  expect((await page.request.get("/live/account",{maxRedirects:0})).status()).toBe(307);
 });

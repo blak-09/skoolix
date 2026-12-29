@@ -161,7 +161,7 @@ export default async function Platform({searchParams}:{searchParams:Promise<Para
       <select className={field} aria-label="Status" name="status" defaultValue={status}><option value="">All statuses</option>{statuses.map(s=><option key={s}>{s}</option>)}</select>
       <button className={button}>Filter</button><a className="underline" href={"/live/platform/export?"+query}>Export matching CSV</a></form>
     {!data.leads.length && <p>No matching requests.</p>}
-    {data.leads.slice(0,25).map(r=><details className={panel} key={r.id}><summary>{r.org} · {r.status} · {stamp(r.created_at)}</summary>
+    {data.leads.slice(0,25).map(r=><details className={panel} key={r.id}><summary>{r.details.purpose==="school_registration"?"School registration · ":""}{r.org} · {r.status} · {stamp(r.created_at)}</summary>
       <p>Reference {r.id}</p>
       <p>{r.details.state} · {r.details.mode} {r.details.time} · {r.details.teachers || "Unspecified"} teachers</p>
       <p>{r.details.features?.join(", ")}</p>
@@ -172,7 +172,7 @@ export default async function Platform({searchParams}:{searchParams:Promise<Para
         <label>Approved administrator email <input name="email" required type="email" className={field} defaultValue={r.email}/></label>
         <button name="action" value="organization" className={button}>Create institution and prepare activation</button>
       </form>}
-      <p>{r.name} · {r.kind} · {r.details.role} · {r.details.orgType} · {r.details.students} · {r.details.city} · {r.details.language}</p>
+      <p>{r.name} · {r.details.purpose==="school_registration"?"School registration":r.kind} · {r.details.role} · {r.details.orgType} · {r.details.students} · {r.details.city} · {r.details.language}</p>
       <a className="underline" href={"mailto:"+r.email}>{r.email}</a> <a className="underline" href={"tel:+91"+r.phone}>{r.phone}</a>
       <p>{r.details.requirements}</p><p>{r.details.message}</p><p>Preferred date · {r.details.preferred||"Flexible"}</p>
       <form action={manage} className="grid gap-2"><input type="hidden" name="id" value={r.id}/>

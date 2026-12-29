@@ -23,7 +23,7 @@ function GoogleMark() {
   </svg>;
 }
 
-export function AccountForm({mode,google=false,join}:{mode:Mode;join?:"parent"|"teacher";google?:boolean}) {
+export function AccountForm({mode,google=false,join,passwordSignup=true}:{mode:Mode;passwordSignup?:boolean;join?:"parent"|"teacher";google?:boolean}) {
   const [error,submit,busy]=useActionState(authenticate.bind(null,mode),"");
   const [show,toggle]=useState(false);
   const [opening,setOpening]=useState(false);
@@ -56,16 +56,19 @@ export function AccountForm({mode,google=false,join}:{mode:Mode;join?:"parent"|"
     }
     setOpening(false);
   }
+  const showForm=!registering||passwordSignup;
   return <div className="grid gap-5">
+    {(login||registering) && <Link className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-center font-semibold text-teal-900" href="/register-school">Register a school</Link>}
+    {!showForm && <p className="text-sm text-body">{google?"Use Google to get started. ":""}Password registration is currently closed. {join==="teacher"?"Sign in with the invited email, then activate your teacher code.":join==="parent"?"Sign in to request access for your child.":"School registration needs no staff code."}</p>}
     {google && (login||mode==="register") && <>
       <Button type="button" onClick={openGoogle} variant="secondary" className={control} loading={opening} disabled={busy||opening} icon={<GoogleMark/>}>
         {opening?"Opening Google…":"Continue with Google"}
       </Button>
       {registering && <p className="-mt-2 text-center text-sm text-body">With Google, you complete your school profile after sign-in.</p>}
       {googleError && <p role="alert" className="text-sm text-danger">{googleError}</p>}
-      <div className="flex items-center gap-4 text-sm text-muted"><span className="h-px flex-1 bg-slate-200"/>or use email<span className="h-px flex-1 bg-slate-200"/></div>
+      {showForm && <div className="flex items-center gap-4 text-sm text-muted"><span className="h-px flex-1 bg-slate-200"/>or use email<span className="h-px flex-1 bg-slate-200"/></div>}
     </>}
-    <form action={submit} className="grid gap-4">
+    {showForm && <form action={submit} className="grid gap-4">
       {registering && <>
         <RolePicker initial={join} onChange={selectInterest}/>
         <Field label="Full name" required mark={false}><Input className={control} name="full_name" autoComplete="name" minLength={2} maxLength={120} placeholder="First and last name" value={name} onChange={e=>setName(e.target.value)}/></Field>
@@ -96,7 +99,7 @@ export function AccountForm({mode,google=false,join}:{mode:Mode;join?:"parent"|"
       </div>}
       {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger">{error}</p>}
       <Button type="submit" loading={busy} disabled={busy||opening} className="min-h-12 bg-teal hover:bg-teal-700">{labels[mode]}{!busy && <ArrowRight aria-hidden size={18}/>}</Button>
-    </form>
+    </form>}
     <nav className="grid justify-items-center gap-3 text-center text-sm text-body">
       {login ? <>
         <p>New to Skoolix? <Link className={link} href="/login?mode=register">Create account</Link></p>

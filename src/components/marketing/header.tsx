@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { signOut } from "@/app/(live)/login/actions";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { LanguageSwitch } from "./language-switch";
@@ -14,6 +16,7 @@ import { pillClass } from "./stage";
  */
 export async function MarketingHeader() {
   const t = await getTranslations("mkt.nav");
+  const hasSession = (await cookies()).has("skx_session");
   const locale = await getLocale();
   const links = MARKETING_LINKS.map((l) => ({ href: l.href, label: t(l.label) }));
   const themeLabels = { toLight: t("themeToLight"), toDark: t("themeToDark") };
@@ -35,9 +38,11 @@ export async function MarketingHeader() {
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
             <LanguageSwitch locale={locale} label={t("language")} site className="hidden md:inline-flex" />
-            <Link href="/sign-in" className="hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold text-s-text hover:bg-s-glass 2xl:inline-flex">
+            {hasSession ? <form action={signOut}>
+              <button className="min-h-11 px-2 font-semibold text-s-text">Sign out</button>
+            </form> : <Link href="/sign-in" className="hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold text-s-text hover:bg-s-glass 2xl:inline-flex">
               {t("signIn")}
-            </Link>
+            </Link>}
             <ThemeToggle labels={themeLabels} />
             <span className="hidden sm:block">
               <Link href="/request-demo" className={pillClass("primary", "sm")}>
@@ -45,7 +50,7 @@ export async function MarketingHeader() {
               </Link>
             </span>
             <MobileMenu
-              links={[...links, { href: "/about", label: t("about") }, { href: "/contact", label: t("contact") }, { href: "/sign-in", label: t("signIn") }]}
+              links={[...links, { href: "/about", label: t("about") }, { href: "/contact", label: t("contact") }, { href: "/register-school", label: "Register a school" }, hasSession ? {href:"/live",label:"Dashboard"} : { href: "/sign-in", label: t("signIn") }]}
               labels={{ menu: t("menu"), close: t("close") }}
               extra={
                 <>

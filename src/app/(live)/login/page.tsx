@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { siteOrigin } from "@/server/auth/production";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Card, CardBody } from "@/components/ui/card";
@@ -16,6 +18,17 @@ export async function generateMetadata() {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string; error?:string; sent?:string;join?:string; changed?:string }> }) {
   const params=await searchParams;
+  // OAuth verifier and session cookies must stay on the production origin.
+  if (process.env.VERCEL_ENV==="production") {
+    const target=new URL("/login",siteOrigin());
+    if ((await headers()).get("host")?.toLowerCase()!==target.host) {
+      for(const key of ["mode","join","error","sent","changed"] as const){
+        const value=params[key];
+        if(typeof value==="string" && /^[a-z0-9_-]{1,32}$/i.test(value)) target.searchParams.set(key,value);
+      }
+      redirect(target.href);
+    }
+  }
   if (!["forgot","reset"].includes(params.mode??"") && await sessionUserId()) redirect("/live");
   const t = await getTranslations("live.login");
   const hosted = !localOtpHarness();
@@ -35,7 +48,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {params.sent && <p role="status" className="mb-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-800">If eligible, an administrator can now review your request.</p>}
       {params.changed && <p role="status" className="mb-4 text-teal-800">Password updated. Sign in again.</p>}
       {params.error && <p role="alert" className="mb-4 rounded-lg bg-danger-bg p-3 text-sm text-danger">{googleError}</p>}
-      {available ? <AccountForm key={mode} mode={mode} join={params.join==="teacher"?"teacher":params.join==="parent"?"parent":undefined} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /> : <p role="alert">{t("unavailable")}</p>}
+      {available ? <AccountForm passwordSignup={!hosted || process.env.SKOOLIX_PASSWORD_SIGNUP==="1"} key={mode} mode={mode} join={params.join==="teacher"?"teacher":params.join==="parent"?"parent":undefined} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /> : <p role="alert">{t("unavailable")}</p>}
     </PublicFrame>;
   }
   return (

@@ -1,3 +1,4 @@
+import {PrivateHistory} from "@/components/live/private-history";
 import {StaffFields} from "@/components/live/staff-fields";
 import {acceptPass} from "@/server/pilot";
 import { schoolRole, roleNames } from "@/lib/account-validation";
@@ -64,6 +65,7 @@ export default async function Join({searchParams}:{searchParams:Promise<{error?:
   const t = await getTranslations("live.family");
   const field="block min-h-11 w-full rounded-lg border border-line bg-surface px-3";
   return <main id="main" className="mx-auto max-w-xl px-4 py-8">
+    <PrivateHistory/>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <Link href="/live/account" className="font-semibold text-teal-700 underline">Account settings</Link>
       <form action={signOut}><button className="min-h-11 underline">{(await getTranslations("live"))("signOut")}</button></form>
@@ -75,18 +77,22 @@ export default async function Join({searchParams}:{searchParams:Promise<{error?:
       {(viewer.memberships.length>0||viewer.isPlatformAdmin) && <Link href="/live" className="mt-3 inline-flex font-semibold underline">Open dashboard</Link>}
     </div>
     <section className="mt-5 rounded-2xl bg-white p-5 shadow-card">
+      <Link href="/register-school" className="mb-5 block rounded-xl bg-teal-50 p-4 text-teal-900">
+        <strong>Register a school</strong>
+        <span className="mt-1 block text-sm">No code required. After verification, the school admin can invite teachers and approve parent requests.</span>
+      </Link>
       <h2 className="font-semibold text-navy">Choose your access type</h2>
       <nav aria-label="School access type" className="my-4 grid grid-cols-3 gap-2">
         {schoolRole.options.map(key=><Link key={key} href={"/live/join?role="+key} aria-current={role===key?"page":undefined}
           className={"grid min-h-12 place-items-center rounded-xl border text-sm font-semibold "+(role===key?"border-teal bg-teal text-white":"border-slate-300 hover:bg-teal-50")}>{roleNames[key]}</Link>)}
       </nav>
-      {!role && <p>Teachers and admins need an invitation. Parents can request access with a school code.</p>}
+      {!role && <p>Choose Teacher or Admin to activate an invitation. Parents can request access with a school code.</p>}
       {role && role!=="parent" && <>
         <h2 className="text-xl font-bold">{roleNames[role]} invitation</h2>
         <p className="my-3">{role==="teacher"?"Ask your school admin to invite your sign-in email as a teacher.":"Ask the Skoolix platform administrator to invite your sign-in email as a school admin."} Selecting this option does not grant access.</p>
         {params.check && <p role="status" className="mb-3 rounded-xl bg-teal-50 p-3 text-teal-800">{params.check==="waiting"?"No active invitation for this role. Check the invited email with your school.":params.check==="limited"?"Too many checks. Try again in ten minutes.":"The code is invalid, expired, already used or for another account. Contact the issuing administrator."}</p>}
         <form action={checkInvitation}><StaffFields/><input type="hidden" name="role" value={role}/><button className="min-h-12 w-full rounded-xl bg-navy text-white">Activate invitation</button></form>
-        {role==="admin" && <Link className="mt-4 inline-block text-teal-700 underline" href="/request-demo">Contact Skoolix to set up a school</Link>}
+
       </>}
       {role==="parent" && <>
     <h2 className="text-2xl font-bold">{t("request")}</h2>

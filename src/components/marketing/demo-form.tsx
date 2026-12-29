@@ -44,7 +44,8 @@ type FormIn = z.input<typeof schema>;
 type FormOut = z.output<typeof schema>;
 
 
-export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { text: DemoFormText; variant?: "demo" | "quote"; defaultLanguage?: "en" | "hi" }) {
+export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { text: DemoFormText; variant?: "demo" | "quote" | "school"; defaultLanguage?: "en" | "hi" }) {
+  const school=variant==="school";
   const [done, setDone] = useState<string | null>(null);
   const [failure, setFailure] = useState("");
   const successRef = useRef<HTMLDivElement>(null);
@@ -66,7 +67,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
 
   const onSubmit = async (v: FormOut) => {
     setFailure("");
-    if(!v.features?.length)return setFailure("Select at least one feature.");
+    if(!school && !v.features?.length)return setFailure("Select at least one feature.");
     try {
       const result = await submitLead(variant,v);
       if (result.id) setDone(result.id);
@@ -79,7 +80,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
       <div ref={successRef} tabIndex={-1} role="status" className="rounded-[var(--radius-lg)] border border-success-border bg-success-bg p-6 focus:outline-none">
         <CheckCircle2 className="size-10 text-success" aria-hidden />
         <h2 className="mt-3 font-display text-2xl font-bold text-navy">Request received</h2>
-        <p className="mt-2 text-[17px] text-ink">Thank you for your interest in Skoolix AI. Your demo request has been received. Our team will contact you shortly.</p>
+        <p className="mt-2 text-[17px] text-ink">{school?"School registration is awaiting verification. Keep your reference below. Once approved, use the private admin code with your work email.":"Thank you for your interest in Skoolix AI. Your demo request has been received. Our team will contact you shortly."}</p>
         <p className="mt-3 text-sm text-muted">{done}</p>
         <Button
           variant="secondary"
@@ -98,9 +99,9 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
   const radio = "flex min-h-11 flex-1 cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-brand-200";
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2" aria-label={variant === "quote" ? text.submitQuote : text.submit} aria-describedby="form-optional-note">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2" aria-label={school ? "Submit school registration" : variant === "quote" ? text.submitQuote : text.submit} aria-describedby="form-optional-note">
       <p id="form-optional-note" className="text-base text-body sm:col-span-2">
-        A preferred date and time are requests. We will confirm availability separately.
+        {school?"Use the work email of the person who will manage this school. Only an approved administrator can activate access.":"A preferred date and time are requests. We will confirm availability separately."}
       </p>
       <Field mark={false} label={text.name} required error={err("name")}>
         <Input autoComplete="name" {...register("name")} />
@@ -110,7 +111,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           <option value="" disabled>
             {text.choose}
           </option>
-          {Object.entries({...text.roles,director:"Director",coaching_owner:"Coaching centre owner"}).map(([k, v]) => (
+          {Object.entries({...text.roles,director:"Director",coaching_owner:"Coaching centre owner"}).filter(([key])=>!school||["admin","director","principal","owner","coaching_owner"].includes(key)).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
@@ -171,7 +172,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           ))}
         </div>
       </fieldset>
-      <h3 className="font-semibold text-navy sm:col-span-2">Demo preferences</h3>
+      {!school && <><h3 className="font-semibold text-navy sm:col-span-2">Demo preferences</h3>
       <Field label="Demo mode" required><Select {...register("mode")}><option>Online</option><option>In-person</option></Select></Field>
       <Field label="Preferred time (IST)" error={errors.time?"Enter a valid time.":undefined}><Input type="time" {...register("time")}/></Field>
       <fieldset className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
@@ -179,7 +180,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
         {["AI Homework Checking","AI Test Evaluation","Attendance Management","Parent Communication","Academic Reports","Complete School Management"].map(v=><label className={radio} key={v}><input type="checkbox" value={v} {...register("features")}/>{v}</label>)}
         {errors.features && <span role="alert">Select at least one feature.</span>}
       </fieldset>
-      <Field label="Preferred demo date" error={errors.preferred ? "Choose a valid date." : undefined}><Input type="date" {...register("preferred")} /></Field>
+      <Field label="Preferred demo date" error={errors.preferred ? "Choose a valid date." : undefined}><Input type="date" {...register("preferred")} /></Field></>}
       <Field label="Requirements" className="sm:col-span-2"><Textarea rows={2} maxLength={1000} {...register("requirements")} /></Field>
       {failure && <p className="sm:col-span-2 text-danger" role="alert">{failure}</p>}
       <Field mark={false} label={text.message} className="sm:col-span-2">
@@ -191,7 +192,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
       </div>
       <div className={cn("sm:col-span-2")}>
         <Button type="submit" variant="cta" size="lg" loading={isSubmitting} className="w-full sm:w-auto">
-          {isSubmitting ? text.sending : variant === "quote" ? text.submitQuote : text.submit}
+          {isSubmitting ? text.sending : school ? "Submit school registration" : variant === "quote" ? text.submitQuote : text.submit}
         </Button>
       </div>
     </form>

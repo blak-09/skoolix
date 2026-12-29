@@ -6,6 +6,6 @@ export function StaffFields(){
     <label>Designation<input required name="designation" className={field} maxLength={80}/></label>
     <label>Employee ID (optional)<input name="employee" className={field} maxLength={40}/></label>
     <label>Preferred language<select name="language" className={field}><option value="en">English</option><option value="hi">Hindi</option></select></label>
-    <p className="text-sm text-muted">Your invitation determines the institution, role, class and subject. Existing users can activate from their school access page.</p>
+    <p className="text-sm text-muted">This private code works once for the invited email and expires after 48 hours. Ask the issuing administrator for a replacement if needed.</p>
   </fieldset>;
 }

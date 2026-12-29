@@ -1,5 +1,6 @@
 import { z } from "zod";
 export const schema = z.object({
+  purpose: z.literal("school_registration").optional(),
   name: z.string().trim().min(2, "name").max(80, "name"),
   role: z.enum(["principal", "owner", "teacher", "admin", "director","coaching_owner", "other"], { message: "role" }),
   org: z.string().trim().min(2, "org").max(120, "org"),
