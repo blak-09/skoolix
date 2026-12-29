@@ -14,7 +14,7 @@ export async function generateMetadata() {
   return { title: (await getTranslations("live.login"))("title"), robots: { index: false } };
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string; error?:string; sent?:string; changed?:string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string; error?:string; sent?:string;join?:string; changed?:string }> }) {
   const params=await searchParams;
   if (!["forgot","reset"].includes(params.mode??"") && await sessionUserId()) redirect("/live");
   const t = await getTranslations("live.login");
@@ -27,15 +27,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       : "We couldn't finish Google sign-in. Try again or use your email.";
     return <PublicFrame>
       <h1 data-login-ready={hosted ? String(available) : undefined} className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-        {({login:"Welcome back",register:"Create your account",forgot:"Forgot password?",reset:"Choose a new password",verify:"Verify your email",change:"Change password"})[mode]}
+        {({login:"Welcome back",register:"Create your account",forgot:"Forgot password?",reset:"Choose a new password",change:"Change password"})[mode]}
       </h1>
       <p className="mt-2 mb-6 text-body">
-        {({login:"Sign in to your Skoolix account.",register:"Use the email your school has on file.",forgot:"Enter your account email to request a reset code.",reset:"Enter the code from your reset email and a new password.",verify:"Enter the verification code from your signup email.",change:"Update your password."})[mode]}
+        {({login:"Sign in to your Skoolix account.",register:"Use the email your school has on file.",forgot:"Request help from a platform administrator. They must verify your identity independently.",reset:"Use the single-use token supplied privately by your administrator.",change:"Update your password."})[mode]}
       </p>
-      {params.sent && <p role="status" className="mb-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-800">If eligible, you will receive a code by email. Check your spam folder too.</p>}
+      {params.sent && <p role="status" className="mb-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-800">If eligible, an administrator can now review your request.</p>}
       {params.changed && <p role="status" className="mb-4 text-teal-800">Password updated. Sign in again.</p>}
       {params.error && <p role="alert" className="mb-4 rounded-lg bg-danger-bg p-3 text-sm text-danger">{googleError}</p>}
-      {available ? <AccountForm key={mode} mode={mode} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /> : <p role="alert">{t("unavailable")}</p>}
+      {available ? <AccountForm key={mode} mode={mode} join={params.join==="teacher"?"teacher":params.join==="parent"?"parent":undefined} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /> : <p role="alert">{t("unavailable")}</p>}
     </PublicFrame>;
   }
   return (

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./helpers";
 
-const PAGES = ["/", "/product", "/for-schools", "/for-coaching", "/security", "/pricing", "/about", "/contact", "/privacy", "/terms"];
+const PAGES = ["/", "/product", "/for-schools", "/for-coaching", "/security", "/pricing", "/about", "/request-demo", "/contact", "/privacy", "/terms"];
 
 test.describe("marketing website", () => {
   test("marketing home to demo form: fill it in and see the thank-you", async ({ page, isMobile }) => {
@@ -13,13 +13,15 @@ test.describe("marketing website", () => {
     } else {
       await page.getByRole("banner").getByRole("link", { name: "Request a demo" }).click();
     }
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/request-demo$/);
 
   const form=page.locator("form").filter({has:page.locator('[name="org"]')});
   for(const [key,value] of Object.entries({name:"Synthetic Contact",org:"Example Academy",city:"Mumbai",email:isMobile ? "mobile@example.invalid" : "desk@example.invalid",phone:isMobile ? "9876543211" : "9876543210",requirements:"Review homework"}))
     await form.locator('[name="'+key+'"]').fill(value);
   await form.locator('[name="role"]').selectOption("owner");
-  await form.locator('[name="students"]').selectOption("lt200");
+  await form.locator('[name="students"]').selectOption("100to300");
+  await form.locator('[name="state"]').fill("Maharashtra");
+  await form.locator('[name="features"]').first().check();
   await form.locator('[name="orgType"][value="school"]').check();
   await form.locator('[name="consent"]').check();
   await form.locator("button[type=submit]").click();

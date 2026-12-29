@@ -161,7 +161,8 @@ describe("admins", () => {
   it("cannot remove the last admin", async () => {
     expect(
       await errorOf(as(db, ID.adminA, (tx) => tx.query("update public.memberships set role = 'teacher' where user_id = $1", [ID.adminA]))),
-    ).toMatch(/last_admin/);
+    ).toMatch(/permission denied/);
+    await expect(db.asSystem(tx=>tx.query("update public.memberships set role='teacher' where user_id=$1",[ID.adminA]))).rejects.toThrow(/last_admin/);
   });
 
   it("cannot make a non-staff person a class teacher", async () => {

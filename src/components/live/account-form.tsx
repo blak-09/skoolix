@@ -5,11 +5,12 @@ import { useActionState, useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { StaffFields } from "./staff-fields";
 import { RolePicker } from "./role-picker";
 import type { Mode } from "@/lib/account-validation";
 import { authenticate, googleLogin } from "@/app/(live)/login/password";
 
-const labels = {login:"Sign in",register:"Create account",verify:"Verify email",forgot:"Send reset code",reset:"Reset password",change:"Change password"};
+const labels = {login:"Sign in",register:"Create account",forgot:"Request password reset",reset:"Reset password",change:"Change password"};
 const link = "font-semibold text-teal-700 underline-offset-4 hover:underline";
 const control = "min-h-12 rounded-xl border-[#c5cedb]";
 
@@ -22,7 +23,7 @@ function GoogleMark() {
   </svg>;
 }
 
-export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
+export function AccountForm({mode,google=false,join}:{mode:Mode;join?:"parent"|"teacher";google?:boolean}) {
   const [error,submit,busy]=useActionState(authenticate.bind(null,mode),"");
   const [show,toggle]=useState(false);
   const [opening,setOpening]=useState(false);
@@ -30,6 +31,7 @@ export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
   const [email,setEmail]=useState("");
   const [name,setName]=useState("");
   const [phone,setPhone]=useState("");
+  const [interest,selectInterest]=useState<string>(join??"");
   const registering=mode==="register";
   const newPassword=["register","change","reset"].includes(mode);
   const login=mode==="login";
@@ -65,12 +67,12 @@ export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
     </>}
     <form action={submit} className="grid gap-4">
       {registering && <>
-        <RolePicker/>
+        <RolePicker initial={join} onChange={selectInterest}/>
         <Field label="Full name" required mark={false}><Input className={control} name="full_name" autoComplete="name" minLength={2} maxLength={120} placeholder="First and last name" value={name} onChange={e=>setName(e.target.value)}/></Field>
       </>}
       {mode!=="change" && <Field label="Email address" required mark={false}><Input className={control} name="email" type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} maxLength={200} autoComplete="email" /></Field>}
-      {registering && <Field label="Phone number (optional)"><Input className={control} name="contact_phone" type="tel" autoComplete="tel" maxLength={24} placeholder="Mobile number with country code" value={phone} onChange={e=>setPhone(e.target.value)}/></Field>}
-      {(mode==="verify"||mode==="reset") && <Field label="Email code" required mark={false}><Input className={control+" tracking-[.24em]"} name="token" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" minLength={6} maxLength={10} /></Field>}
+      {registering && <Field label="Mobile number" required><Input className={control} name="contact_phone" required type="tel" autoComplete="tel" maxLength={24} placeholder="Mobile number with country code" value={phone} onChange={e=>setPhone(e.target.value)}/></Field>}
+      {(mode==="reset") && <Field label="Administrator reset token" required mark={false}><Input className={control+" tracking-[.24em]"} name="token" type="password" autoComplete="off" minLength={43} maxLength={43} /></Field>}
       {mode==="change" && <Field label="Current password" required><Input name="current" autoComplete="current-password" type={show?"text":"password"} /></Field>}
       {(newPassword || login) && <div className="relative">
         <Field label={newPassword?"New password":"Password"} required mark={false} hint={newPassword?"Use at least 12 characters with uppercase, lowercase and a number. Maximum 72 bytes.":undefined}>
@@ -81,9 +83,16 @@ export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
         </button>
       </div>}
       {registering && <Field label="Confirm password" required mark={false}><Input className={control} name="confirmPassword" type={show?"text":"password"} autoComplete="new-password" minLength={12} maxLength={72} placeholder="Repeat your password"/></Field>}
+      {registering && interest && (interest==="parent"?<fieldset className="grid gap-3">
+        <legend className="mb-3 font-semibold">Link a child</legend>
+        <Field label="School code" required><Input name="school" maxLength={6} required/></Field>
+        <Field label="Admission number" required><Input name="admission" maxLength={30} required/></Field>
+        <label>Relationship<select name="relation" className="block w-full rounded-lg border p-3"><option value="mother">Mother</option><option value="father">Father</option><option value="guardian">Guardian</option><option value="other">Other authorized guardian</option></select></label>
+        <label><input type="checkbox" name="consent" required/> I am authorized to request access and accept the <Link className="underline" href="/privacy">privacy notice</Link>.</label>
+      </fieldset>:<StaffFields/>)}
       {login && <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <label className="flex cursor-pointer items-center gap-2"><input className="size-4 accent-teal" type="checkbox" name="remember" /> Remember me</label>
-        <Link className={link} href="/login?mode=forgot">Forgot password?</Link>
+        <Link className={link} href="/forgot-password">Forgot password?</Link>
       </div>}
       {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger">{error}</p>}
       <Button type="submit" loading={busy} disabled={busy||opening} className="min-h-12 bg-teal hover:bg-teal-700">{labels[mode]}{!busy && <ArrowRight aria-hidden size={18}/>}</Button>
@@ -91,8 +100,12 @@ export function AccountForm({mode,google=false}:{mode:Mode;google?:boolean}) {
     <nav className="grid justify-items-center gap-3 text-center text-sm text-body">
       {login ? <>
         <p>New to Skoolix? <Link className={link} href="/login?mode=register">Create account</Link></p>
-        <Link className="underline underline-offset-4" href="/login?mode=verify">Verify email</Link>
-      </> : mode==="change"?<Link className={link} href="/login?mode=forgot">Reset by email</Link>:<Link className={link} href="/login">Back to sign in</Link>}
+        <Link className={link} href="/join/parent">Join as a parent</Link>
+        <Link className={link} href="/join/teacher">Accept teacher invitation</Link>
+        <Link className={link} href="/request-demo">Request a demo</Link>
+        <Link className={link} href="/">Back to homepage</Link>
+      </> : mode==="change"?<Link className={link} href="/login?mode=forgot">Request administrator help</Link>:<Link className={link} href="/login">Back to sign in</Link>}
+      {mode==="forgot" && <Link className={link} href="/reset-password">I have a reset token</Link>}
     </nav>
   </div>;
 }

@@ -10,7 +10,7 @@ import { insertLead } from "@/server/leads";
 
 export async function submitLead(kind: "demo"|"quote", input: unknown) {
   const parsed=schema.safeParse(input);
-  if(!parsed.success) return {error:"Please check the required fields."};
+  if(!parsed.success || (kind==="demo" && (!parsed.data.state || !parsed.data.features?.length || !parsed.data.mode))) return {error:"Please check the required fields."};
   if(parsed.data.preferred && parsed.data.preferred<new Date().toISOString().slice(0,10)) return {error:"Choose today or a future date."};
   try {
     const db=await getDb();
@@ -21,6 +21,7 @@ export async function submitLead(kind: "demo"|"quote", input: unknown) {
     after(async()=>{await deliver(db,2).catch(()=>{});});
     return {id};
   }catch (error) {
+    if(error instanceof Error && error.message==="duplicate") return {error:"A recent request is already on file. Please allow ten minutes before submitting another."};
     if(error instanceof Error && error.message==="intake_closed") return {error:"Requests are paused. Please try again later."};
     return {error:"We could not save your request. Please try again later."};}
 }

@@ -1,3 +1,6 @@
+import {IssueCode} from "@/components/live/issue-code";
+import {listSubjects} from "@/server/data/admin";
+import {requireArea} from "@/server/area";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -11,6 +14,7 @@ import { Records } from "@/components/live/records";
 
 async function edit(form:FormData) {
   "use server";
+  if(!await requireArea("admin")) redirect("/live");
   try {
     await inArea("admin",async(tx,{org,viewer})=>{
       const action=form.get("action");
@@ -23,6 +27,14 @@ async function edit(form:FormData) {
           select $1,'teacher',$2,$3 where not exists(select 1 from public.memberships m join public.profiles p on p.id=m.user_id
           where m.org_id=$1 and m.role='teacher' and p.email=$2) returning id`,[orgId,email,viewer.userId]);
         if(!result.length) throw new Error("duplicate");
+      }else if(action==="add-student"){
+        const full=z.string().trim().min(2).max(120).parse(form.get("studentName"));
+        const admission=z.string().trim().min(1).max(30).parse(form.get("admission"));
+        const group=z.uuid().parse(form.get("group"));
+        const roll=z.string().trim().max(10).parse(form.get("roll"));
+        const [student]=await tx.query<{id:string}>("insert into public.students(org_id,admission_no,full_name,roll_no) values($1,$2,$3,$4) returning id",[orgId,admission,full,roll||null]);
+        const added=await tx.query("insert into public.enrollments(org_id,student_id,academic_year_id,group_id) select $1,$2,$3,id from public.groups where org_id=$1 and academic_year_id=$3 and id=$4 returning id",[orgId,student.id,year,group]);
+        if(!added.length)throw Error("invalid class");
       }else if(action==="group"){
         const name=normaliseGroupName(z.string().trim().min(1).max(60).parse(form.get("name")));
         await tx.query("insert into public.groups(org_id,academic_year_id,name,kind,class_level) values($1,$2,$3,$4,$5)",
@@ -34,7 +46,11 @@ async function edit(form:FormData) {
       }else{
         const id=z.uuid().parse(form.get("id"));
         if(!form.has("confirm")) throw new Error("confirm");
-        if(action==="teacher"){
+        if(action==="teacher-status"){
+          const status=z.enum(["active","disabled"]).parse(form.get("status"));
+          const changed=await tx.query("update public.memberships set status=$3 where user_id=$1 and org_id=$2 and role='teacher' returning id",[id,orgId,status]);
+          if(!changed.length)throw Error("staff");
+        }else if(action==="teacher"){
           const teacher=z.uuid().parse(form.get("teacher"));
           const rows=await tx.query(`update public.groups g set class_teacher_id=$3 where g.id=$1 and g.org_id=$2 and g.academic_year_id=$4
             and exists(select 1 from public.memberships where org_id=$2 and user_id=$3 and role='teacher' and status='active') returning id`,[id,orgId,teacher,year]);
@@ -83,7 +99,7 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
        and position(lower($6) in lower(concat_ws(' ',s.full_name,s.admission_no)))>0
        order by case when $7='admission' then s.admission_no else s.full_name end,s.id limit 26 offset $8`,
       [org,year,status,group,admin,q,sort,page*25]);
-    return {groups,students,teachers:admin?await listTeachers(tx,org):[],invites:admin?await listPendingInvites(tx,org):[]};
+    return {groups,students,subjects:admin?await listSubjects(tx,org):[],teachers:admin?await listTeachers(tx,org):[],invites:admin?await listPendingInvites(tx,org):[]};
   });
   if(!data) return <NoAccess/>;
   const params=new URLSearchParams({role:admin?"admin":"teacher",q,group:group??"",status,sort});
@@ -101,11 +117,25 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
         <button name="action" value="group" className={button}>Add class</button></form>
       <form action={edit} className={panel}>
         <label>Teacher email <input type="email" className={field} name="email" required/></label>
-        <p>Share the sign-in address with the teacher. This invitation is claimed on verified sign-in.</p>
+        <p>After creating an invitation, select a class and subject below and issue a private activation code.</p>
         <button name="action" value="invite" className={button}>Create invitation</button></form>
+      <form action={edit} className={panel}>
+        <label>Student name <input name="studentName" className={field} required maxLength={120}/></label>
+        <label>Admission number <input name="admission" className={field} required maxLength={30}/></label>
+        <label>Roll number <input name="roll" className={field} maxLength={10}/></label>
+        <label>Student class <select className={field} name="group" required>{data.groups.map(g=><option value={g.id} key={g.id}>{g.name}</option>)}</select></label>
+        <button className={button} name="action" value="add-student">Add student</button>
+      </form>
+      {data.invites.filter(r=>r.role==="teacher").map(r=><div className={panel} key={r.id}><strong>Activate {r.email}</strong><IssueCode id={r.id} kind="teacher" groups={data.groups.map(({id,name})=>({id,name}))} subjects={data.subjects}/></div>)}
       {data.invites.filter(r=>r.role==="teacher").map(r=><form key={r.id} action={edit} className={panel}>
         {r.email}<input type="hidden" name="id" value={r.id}/>{confirm}
         <button name="action" value="revoke" className={field}>Revoke invitation</button></form>)}
+      {data.teachers.map(t=><form key={t.user_id} className={panel} action={edit}>
+        <strong>{t.name||t.email} · {t.status}</strong>
+        <input type="hidden" name="id" value={t.user_id}/>
+        <input type="hidden" name="status" value={t.status==="active"?"disabled":"active"}/>{confirm}
+        <button className={field} name="action" value="teacher-status">{t.status==="active"?"Deactivate teacher":"Reactivate teacher"}</button>
+      </form>)}
       {data.groups.map(g=><form key={g.id} className={panel} action={edit}>
         <input type="hidden" name="id" value={g.id}/><strong>{g.name}</strong>
         <select className={field} aria-label="Class teacher" name="teacher" required defaultValue={g.class_teacher_id??""}>

@@ -1,3 +1,4 @@
+import {myGroups} from "@/server/data/teacher";
 import { Refresh } from "@/components/live/refresh";
 import { BookOpen, ClipboardCheck, Plus } from "lucide-react";
 import Link from "next/link";
@@ -19,8 +20,10 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
   const area = await liveArea("teacher");
   if (!area) return null; // the layout already says "no access"
   const t = await getTranslations("live.teacher");
-  const [hw, tests, pending] = await asViewer(area.viewer, (tx) => Promise.all([
+  const [hw, tests, pending, groups, attendance] = await asViewer(area.viewer, (tx) => Promise.all([
     teacherHomework(tx, area.org.org_id), teacherTests(tx, area.org.org_id), listParentRequests(tx, area.org.org_id, true),
+    myGroups(tx,area.viewer.userId,area.org.org_id),
+    tx.query<{count:number}>("select count(distinct student_id)::int as count from public.class_records where org_id=$1 and kind='attendance' and day=(now() at time zone 'Asia/Kolkata')::date and group_id in (select public.my_teacher_group_ids())",[area.org.org_id]),
   ]));
   const todo = hw.reduce((n, h) => n + h.ready + h.look, 0) + tests.reduce((n, x) => n + x.suggested + x.look, 0);
   return (
@@ -29,6 +32,13 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
       <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : t("allClear")}</p>
       {(await searchParams).error && <p role="alert">Request could not be updated. Check the request and provide a reason when declining.</p>}
+      <dl className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {Object.entries({"Assigned classes":groups.length,"Class enrollments":groups.reduce((n,g)=>n+g.students,0),"Attendance recorded today":attendance[0].count,"Awaiting review":todo}).map(([k,v])=>
+          <div key={k} className="rounded-xl bg-white p-3"><dt className="text-sm text-muted">{k}</dt><dd className="text-xl font-bold text-navy">{v}</dd></div>)}
+      </dl>
+      <details className="rounded-xl bg-white p-4"><summary>My classes and subjects</summary>
+        {groups.length?groups.map(g=><p key={g.group_id}>{g.group_name} · {g.subjects || "Class teacher"} · {g.students} students</p>):<p>Ask your school administrator to assign a class.</p>}
+      </details>
       <FamilyRequests role="teacher" pending={pending} />
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Link href="/live/teacher/homework/new" className={buttonVariants({ variant: "cta", size: "lg" })}>

@@ -18,7 +18,7 @@ export async function Hero() {
           lead={t("lead")}
         />
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <PillLink href="/contact" size="lg">
+          <PillLink href="/request-demo" size="lg">
             {t("ctaDemo")}
           </PillLink>
           <PillLink href="#copy-check" variant="secondary" size="lg" icon={<PlayCircle aria-hidden className="size-5" />}>

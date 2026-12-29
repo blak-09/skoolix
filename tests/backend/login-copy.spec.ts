@@ -158,8 +158,8 @@ test("new family needs school approval and admin CSV import updates totals", asy
   test.skip(info.project.name !== "local");
   await login(page,"new.family@example.test","join");
   await page.getByRole("link",{name:"Admin",exact:true}).click();
-  await page.getByRole("button",{name:"Check invitation"}).click();
-  await expect(page.getByRole("status").filter({hasText:"No active invitation"})).toBeVisible();
+  await activate(page,"x".repeat(43));
+  await expect(page.getByRole("status").filter({hasText:"code is invalid"})).toBeVisible();
   expect((await page.request.get("/live/platform/export")).status()).toBe(403);
   await page.getByRole("link",{name:"Teacher",exact:true}).click();
   await expect(page.getByText("Teacher invitation",{exact:true})).toBeVisible();
@@ -215,6 +215,8 @@ test("the public signup surface never grants a fixture session", async({page},in
   await expect(page.getByText(/student's admission number/)).toBeVisible();
   await page.getByText("Admin",{exact:true}).click();
   await expect(page.getByText(/does not grant admin access/)).toBeVisible();
+  await page.locator("[name=activation]").fill("x".repeat(43));
+  await page.locator("[name=designation]").fill("Principal");
   await page.locator("[name=full_name]").fill("Synthetic Signup");
   await page.locator("[name=email]").fill("signup@example.invalid");
   await page.locator("[name=contact_phone]").fill("+91 98765 43210");
@@ -230,12 +232,14 @@ test("the public signup surface never grants a fixture session", async({page},in
 
 test("a real stored enquiry is visible only in the platform inbox",async({page},info)=>{
   test.skip(info.project.name!=="local");
-  await page.goto("/contact");
+  await page.goto("/request-demo");
   const form=page.locator("form").filter({has:page.locator('[name="org"]')});
   for(const [key,value] of Object.entries({name:"Synthetic Contact",org:"Example Academy",city:"Mumbai",email:"contact@example.invalid",phone:"9876543210",requirements:"Review homework"}))
     await form.locator('[name="'+key+'"]').fill(value);
   await form.locator('[name="role"]').selectOption("owner");
-  await form.locator('[name="students"]').selectOption("lt200");
+  await form.locator('[name="students"]').selectOption("100to300");
+  await form.locator('[name="state"]').fill("Maharashtra");
+  await form.locator('[name="features"]').first().check();
   await form.locator('[name="orgType"][value="school"]').check();
   await form.locator('[name="consent"]').check();
   await form.locator("button[type=submit]").click();
@@ -320,8 +324,9 @@ test("first profile, role hints, invitation and account navigation",async({page,
   await admin.getByLabel("Teacher email").fill(email);
   await admin.getByRole("button",{name:"Create invitation"}).click();
   await expect(admin).toHaveURL(/saved=1/);
+  const pass=await issueFor(admin,email);
   await admin.close();
-  await page.getByRole("button",{name:"Check invitation"}).click();
+  await activate(page,pass);
   await expect(page).toHaveURL(/live\/teacher$/);
   await expect(page.locator("header").getByText("Teacher",{exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Account",exact:true}).click();
@@ -354,9 +359,12 @@ test("multiple authorized roles require a dashboard choice and keep the correct 
   await page.getByLabel("Teacher email").fill("vikram@parents.test");
   await page.getByRole("button",{name:"Create invitation"}).click();
   await expect(page).toHaveURL(/saved=1/);
+  const pass=await issueFor(page,"vikram@parents.test");
   await page.getByRole("button",{name:"Sign out",exact:true}).click();
   await expect(page).toHaveURL(/login$/);
-  await login(page,"vikram@parents.test","account[?]choose=1");
+  await login(page,"vikram@parents.test","parent");
+  await page.goto("/live/join?role=teacher");
+  await activate(page,pass);
   await expect(page.getByRole("heading",{name:"Choose your dashboard"})).toBeVisible();
   await page.getByRole("button",{name:/Bright Future Coaching · Teacher/}).click();
   await expect(page).toHaveURL(/live\/teacher$/);
@@ -393,4 +401,20 @@ async function checkHomework(page: Page) {
   await row.getByText("Check with AI on this device").click();
   await expect(row).toContainText("Nothing was downloaded");
   await expect(row.getByRole("button",{name:"Approve and share marks"})).toBeEnabled();
+}
+
+async function issueFor(page:Page,email:string){
+  const panel=page.locator("details").filter({hasText:"School, classes and staff"}).first();
+  if(await panel.getAttribute("open")===null)await panel.locator("summary").first().click();
+  const box=page.getByText("Activate "+email,{exact:true}).locator("..");
+  await box.getByLabel("Assigned class").selectOption({index:1});
+  await box.getByLabel("Assigned subject").selectOption({index:1});
+  await box.getByRole("checkbox").check();
+  await box.getByRole("button",{name:"Issue activation code"}).click();
+  return box.locator("output").innerText();
+}
+async function activate(page:Page,pass:string){
+  await page.getByLabel("Activation code").fill(pass);
+  await page.getByLabel("Designation").fill("Teacher");
+  await page.getByRole("button",{name:"Activate invitation"}).click();
 }

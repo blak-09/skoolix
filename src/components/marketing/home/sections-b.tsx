@@ -198,7 +198,7 @@ export async function ClosingCta() {
         <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-20 size-80 rounded-full bg-[#F28C28]/20 blur-3xl" />
         <StageHeading id="cta-title" title={t("titleMain")} accent={t("titleAccent")} lead={t("lead")} className="relative" />
         <div className="relative mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-          <PillLink href="/contact" size="lg">
+          <PillLink href="/request-demo" size="lg">
             {t("button")}
           </PillLink>
           <PillLink href="/pricing" variant="secondary" size="lg" icon={<ListChecks className="size-5" aria-hidden />}>

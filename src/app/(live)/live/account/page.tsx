@@ -114,6 +114,7 @@ export default async function Account({searchParams}:{searchParams:Promise<{erro
         <button className="flex min-h-12 w-full items-center justify-between gap-2 rounded-lg bg-teal-50 p-3 text-left font-semibold text-teal-800 hover:bg-teal-100" name="action" value="switch">
           <span>{m.org_name} · {roleNames[m.role]}</span><span aria-hidden>→</span>
         </button></form>)}
+      <Link className="font-semibold text-teal-700 underline" href="/live/join?role=teacher">Activate staff invitation</Link>
       <Link href={hasAccess?"/live/join?role=parent":"/live/join"} className="font-semibold text-teal-700 underline">{hasAccess?"Request parent access":"Set up school access"}</Link>
     </section>}
     <form action={save} className={panel}>

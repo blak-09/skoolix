@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { LIVE_ACCEPT, shrinkPhoto } from "@/lib/ai/shrink";
@@ -16,13 +17,16 @@ const ERRORS = ["pdf_unavailable", "pdf_busy", "pdf_invalid", "pdf_pages", "size
  * Pick 1 to 6 page photos, check them on the phone (blurry, dark, cropped: retake at once,
  * no AI cost), shrink them, and hand them in. The AI check then starts on its own.
  */
-export function CopyUpload({ kind, workId, studentId, label, variant = "cta" }: { kind: "homework" | "test"; workId: string; studentId: string; label: string; variant?: "cta" | "secondary" }) {
+export function CopyUpload({ preview=false, kind, workId, studentId, label, variant = "cta" }: { preview?:boolean; kind: "homework" | "test"; workId: string; studentId: string; label: string; variant?: "cta" | "secondary" }) {
   const t = useTranslations("live.upload");
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const msgId = useId();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+
+  const [prepared,setPrepared]=useState<{form:FormData;urls:string[]}|null>(null);
+  useEffect(()=>()=>prepared?.urls.forEach(url=>URL.revokeObjectURL(url)),[prepared]);
 
   async function send(files: File[]) {
     setMsg(null);
@@ -50,12 +54,28 @@ export function CopyUpload({ kind, workId, studentId, label, variant = "cta" }: 
         if (q.blurry || q.dark || q.cropped) return setMsg(t(q.blurry ? "blurry" : q.dark ? "dark" : "cropped", { n: i + 1 }));
         form.append("page", await shrinkPhoto(f), `page-${i + 1}.jpg`);
       }
+      if(preview){
+        const urls=form.getAll("page").map(file=>URL.createObjectURL(file as Blob));
+        setPrepared({form,urls});
+      }else await upload(form);
+    } catch {
+      setMsg(t("err_offline"));
+    } finally {
+      setBusy(false);
+      if(input.current)input.current.value="";
+    }
+  }
+  async function upload(form:FormData){
+    setMsg(null);
+    setBusy(true);
+    try{
       const res = await fetch(`/api/copies/${kind === "homework" ? "homework" : "test"}`, { method: "POST", body: form });
       const body = (await res.json().catch(() => ({}))) as { error?: string; status?: string };
       if (!res.ok) {
         const e = ERRORS.find((x) => x === body.error) ?? "generic";
         return setMsg(t(`err_${e}`));
       }
+      setPrepared(null);
       toast(body.status === "needs_teacher" ? t("sentTeacher") : t("sentChecking"), { tone: "success" });
       router.refresh();
     } catch {
@@ -68,8 +88,16 @@ export function CopyUpload({ kind, workId, studentId, label, variant = "cta" }: 
 
   return (
     <div className="grid gap-2">
+      {prepared && <section className="grid gap-3" aria-label="Homework preview">
+        <p>Check the page order and make sure each answer is readable before submitting.</p>
+        <div className="flex snap-x gap-2 overflow-x-auto">{prepared.urls.map((url,i)=>
+          <Image key={url} unoptimized src={url} alt={"Homework page "+(i+1)} width={280} height={380} className="h-auto max-w-full shrink-0 snap-start object-contain"/>
+        )}</div>
+        <Button type="button" loading={busy} onClick={()=>upload(prepared.form)}>Submit homework</Button>
+        <Button type="button" variant="secondary" disabled={busy} onClick={()=>{setPrepared(null);setMsg(null);}}>Cancel upload</Button>
+      </section>}
       <input ref={input} type="file" accept={LIVE_ACCEPT + ",application/pdf,.pdf"} multiple hidden onChange={(e) => send(Array.from(e.target.files ?? []))} />
-      <Button type="button" variant={variant} icon={<Camera />} loading={busy} onClick={() => input.current?.click()} aria-describedby={msg ? msgId : undefined}>
+      <Button type="button" variant={variant} disabled={!!prepared} icon={<Camera />} loading={busy} onClick={() => input.current?.click()} aria-describedby={msg ? msgId : undefined}>
         {busy ? t("sending") : label}
       </Button>
       <small className="text-muted">{t("pdfHint")}</small>

@@ -11,7 +11,7 @@ test("login stays usable on phones and desktop, including cancelled Google sign-
     await expect(page.locator("input[name=password]")).toHaveAttribute("type","text");
     await page.getByRole("button",{name:"Hide password"}).click();
     await page.getByRole("link",{name:"Forgot password?"}).click();
-    await expect(page.getByRole("button",{name:"Send reset code"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Request password reset"})).toBeVisible();
     await page.goto("/auth/callback?error=access_denied");
     await expect(page.locator("main").getByRole("alert")).toContainText("cancelled");
     await expect(page).toHaveURL(/login\?error=cancelled$/);

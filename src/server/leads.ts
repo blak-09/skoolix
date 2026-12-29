@@ -14,6 +14,9 @@ export async function insertLead(tx:Tx, kind:unknown, value:unknown) {
   if(details.preferred && details.preferred < new Date().toISOString().slice(0,10)) throw new Error("past_date");
   const [settings]=await tx.query<{accept_requests:boolean}>("select accept_requests from private.platform_settings where singleton for share");
   if(!settings?.accept_requests) throw new Error("intake_closed");
+  await tx.query("select pg_advisory_xact_lock(hashtext($1))",[email]);
+  const duplicate=await tx.query("select id from private.leads where email=$1 and lower(org)=lower($2) and kind=$3 and created_at>now()-interval '10 minutes'",[email,org,kind]);
+  if(duplicate.length) throw Error("duplicate");
   const [row]=await tx.query<{id:string}>(
     "insert into private.leads(kind,name,email,phone,org,details) values($1,$2,$3,$4,$5,$6::jsonb) returning id",
     [z.enum(["demo","quote"]).parse(kind),name,email,phone,org,JSON.stringify(details)]);
@@ -36,7 +39,7 @@ export async function updateLead(tx:Tx,actor:string,form:FormData) {
   const slot=String(form.get("slot")||"");
   const scheduled=slot ? new Date(z.iso.datetime({local:true}).parse(slot+":00")+"+05:30") : null;
   const [old]=await tx.query<Lead>("select * from private.leads where id=$1 for update",[id]);
-  if(!old || (status==="scheduled" && !scheduled)) throw new Error("invalid_schedule");
+  if(!old || status==="converted" || old.status==="converted" || (status==="scheduled" && !scheduled)) throw new Error("invalid_schedule");
   const notify=status==="scheduled" && scheduled && (old.status!==status || new Date(old.scheduled_at??0).getTime()!==scheduled.getTime());
   if(notify && scheduled.getTime() <= Date.now()) throw new Error("past_date");
   await tx.query("update private.leads set status=$2,notes=$3,scheduled_at=$4,updated_at=now() where id=$1",[id,status,notes,scheduled?.toISOString()??null]);

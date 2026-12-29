@@ -50,7 +50,6 @@ export async function completeLogin(session:Session|null, remember:boolean) {
   if(!active) throw new Error("Account unavailable");
   await db.asUser({userId:user.id,ip}, async tx=>{
     await tx.query("select public.ensure_my_profile()");
-    await tx.query("select public.claim_invitations()");
   });
   await db.asSystem(async tx=>{
     const created=await tx.query("insert into private.account_settings(user_id) values ($1) on conflict do nothing returning user_id",[user.id]);
@@ -62,7 +61,7 @@ export async function completeLogin(session:Session|null, remember:boolean) {
         [user.id,profile.full_name,profile.contact_phone||null]);
       await tx.query("insert into private.activity(actor,event) values($1,$2)",[user.id,"interest_"+profile.interest]);
     }
-    if(created.length) await enqueue(tx,"welcome",user.email!,"Your account is verified. Sign in to complete your profile and join your school.");
+    if(created.length) await enqueue(tx,"welcome",user.email!,"Your account is ready. Sign in to complete your profile and join your school.");
     await tx.query("update public.profiles set email=$2 where id=$1 and email is distinct from $2",[user.id,user.email!.toLowerCase()]);
   });
   await recordAuthEvent(db,{email:user.email,userId:user.id,outcome:"login_ok",ip});

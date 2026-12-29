@@ -1,3 +1,5 @@
+import {StaffFields} from "@/components/live/staff-fields";
+import {acceptPass} from "@/server/pilot";
 import { schoolRole, roleNames } from "@/lib/account-validation";
 import { School } from "lucide-react";
 import Link from "next/link";
@@ -45,11 +47,9 @@ async function checkInvitation(form:FormData) {
   const path="/live/join?role="+role.data;
   if(!await hitRateLimit(await getDb(),"invitations:"+viewer.userId,10,600)) redirect(path+"&check=limited");
   try {
-    await asViewer(viewer,tx=>tx.query("select public.claim_invitations()"));
+    await (await getDb()).asSystem(tx=>acceptPass(tx,viewer.userId,form.get("activation"),Object.fromEntries(form)));
   } catch { redirect(path+"&check=failed"); }
-  const active=await asViewer(viewer,tx=>tx.query("select 1 from public.memberships where user_id=$1 and status='active' and role=$2",[viewer.userId,role.data]));
-  if(active.length) redirect("/live");
-  redirect(path+"&check=waiting");
+  redirect("/live");
 }
 
 export default async function Join({searchParams}:{searchParams:Promise<{error?:string;role?:string;check?:string}>}) {
@@ -84,9 +84,9 @@ export default async function Join({searchParams}:{searchParams:Promise<{error?:
       {role && role!=="parent" && <>
         <h2 className="text-xl font-bold">{roleNames[role]} invitation</h2>
         <p className="my-3">{role==="teacher"?"Ask your school admin to invite your sign-in email as a teacher.":"Ask the Skoolix platform administrator to invite your sign-in email as a school admin."} Selecting this option does not grant access.</p>
-        {params.check && <p role="status" className="mb-3 rounded-xl bg-teal-50 p-3 text-teal-800">{params.check==="waiting"?"No active invitation for this role. Check the invited email with your school.":params.check==="limited"?"Too many checks. Try again in ten minutes.":"Could not check invitations. Try again."}</p>}
-        <form action={checkInvitation}><input type="hidden" name="role" value={role}/><button className="min-h-12 w-full rounded-xl bg-navy text-white">Check invitation</button></form>
-        {role==="admin" && <Link className="mt-4 inline-block text-teal-700 underline" href="/contact">Contact Skoolix to set up a school</Link>}
+        {params.check && <p role="status" className="mb-3 rounded-xl bg-teal-50 p-3 text-teal-800">{params.check==="waiting"?"No active invitation for this role. Check the invited email with your school.":params.check==="limited"?"Too many checks. Try again in ten minutes.":"The code is invalid, expired, already used or for another account. Contact the issuing administrator."}</p>}
+        <form action={checkInvitation}><StaffFields/><input type="hidden" name="role" value={role}/><button className="min-h-12 w-full rounded-xl bg-navy text-white">Activate invitation</button></form>
+        {role==="admin" && <Link className="mt-4 inline-block text-teal-700 underline" href="/request-demo">Contact Skoolix to set up a school</Link>}
       </>}
       {role==="parent" && <>
     <h2 className="text-2xl font-bold">{t("request")}</h2>

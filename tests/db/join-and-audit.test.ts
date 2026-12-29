@@ -98,16 +98,16 @@ describe("parent join flow", () => {
     ).toMatch(/reason_required/);
   });
 
-  it("a staff invitation becomes a membership only for the invited email", async () => {
+  it("matching an invited email alone cannot grant staff access", async () => {
     await as(db, ID.adminA, (tx) =>
       tx.query("insert into public.invitations (org_id, email, role) values ($1, 'new.teacher@sunrise.test', 'teacher')", [ID.orgA]),
     );
     const other = await newUser(db, "someone.else@sunrise.test");
     expect((await as(db, other, (tx) => tx.query<{ n: number }>("select public.claim_invitations() as n")))[0].n).toBe(0);
     const invited = await newUser(db, "new.teacher@sunrise.test");
-    expect((await as(db, invited, (tx) => tx.query<{ n: number }>("select public.claim_invitations() as n")))[0].n).toBe(1);
+    expect((await as(db, invited, (tx) => tx.query<{ n: number }>("select public.claim_invitations() as n")))[0].n).toBe(0);
     const m = await as(db, invited, (tx) => tx.query<{ role: string }>("select role from public.memberships"));
-    expect(m).toEqual([{ role: "teacher" }]);
+    expect(m).toEqual([]);
   });
 
   it("only a platform admin can create an organisation", async () => {

@@ -7,7 +7,7 @@ const provider = vi.hoisted(() => ({
 const complete = vi.hoisted(() => vi.fn());
 vi.mock("@/server/auth/production", () => ({authClient: async () => provider, completeLogin: complete}));
 vi.mock("@/server/session", () => ({clientIp: async () => "127.0.0.1"}));
-vi.mock("@/server/db", () => ({getDb: async () => ({})}));
+vi.mock("@/server/db", () => ({getDb: async () => ({asSystem:async()=>[{ok:true}]})}));
 vi.mock("@/server/auth/rate-limit", () => ({
   hitRateLimit: async () => true, isLocked: async () => false, emailHash: () => "test", recordAuthEvent: vi.fn(),
 }));
@@ -18,22 +18,23 @@ const session = {user:{email, email_confirmed_at:"2026-01-01T00:00:00Z"}};
 function form() {
   const data = new FormData();
   const password = "Aa1" + crypto.randomUUID();
-  for (const [k,v] of Object.entries({email,password,confirmPassword:password,full_name:"Synthetic Teacher",interest:"teacher"}))
+  for (const [k,v] of Object.entries({email,password,confirmPassword:password,full_name:"Synthetic Teacher",interest:"teacher",contact_phone:"9876543210",activation:"x".repeat(43),designation:"Teacher"}))
     data.set(k,v);
   return data;
 }
 beforeEach(() => vi.stubGlobal("fetch",vi.fn(() => {throw new Error("Network disabled");})));
 afterEach(() => {vi.unstubAllGlobals(); vi.resetAllMocks();});
 
-it("sends only profile fields as signup metadata and requires verification", async () => {
-  provider.signUp.mockResolvedValue({data:{session:null}, error:null});
+it("accepts a provider session without OTP and sends only profile hints as metadata", async () => {
+  vi.stubEnv("SKOOLIX_PASSWORD_SIGNUP","1");
+  provider.signUp.mockResolvedValue({data:{session}, error:null});
   const data = form();
   data.set("role","admin");
-  await expect(authenticate("register","",data)).rejects.toThrow("/login?mode=verify&sent=1");
+  await expect(authenticate("register","",data)).rejects.toThrow("/live");
   expect(provider.signUp.mock.calls[0][0].options.data).toEqual({
-    full_name:"Synthetic Teacher", contact_phone:"", interest:"teacher",
+    full_name:"Synthetic Teacher", contact_phone:"9876543210", interest:"teacher",
   });
-  expect(complete).not.toHaveBeenCalled();
+  expect(complete).toHaveBeenCalledOnce();
 });
 
 it("requires matching verified email before creating a login session", async () => {
@@ -49,13 +50,9 @@ it("requires matching verified email before creating a login session", async () 
   expect(complete).toHaveBeenCalledExactlyOnceWith(session,true);
 });
 
-it("rejects invalid verification input and completes a verified signup", async () => {
-  const data = form();
-  expect(await authenticate("verify","",data)).toContain("Check your email code");
-  expect(provider.verifyOtp).not.toHaveBeenCalled();
-  data.set("token","0".repeat(8));
-  provider.verifyOtp.mockResolvedValue({data:{session},error:null});
-  await expect(authenticate("verify","",data)).rejects.toThrow("/live");
-  expect(provider.verifyOtp.mock.calls[0][0].type).toBe("signup");
-  expect(complete).toHaveBeenCalledExactlyOnceWith(session,false);
+it("does not start a session when the provider still requires confirmation",async()=>{
+  vi.stubEnv("SKOOLIX_PASSWORD_SIGNUP","1");
+  provider.signUp.mockResolvedValue({data:{session:null},error:null});
+  expect(await authenticate("register","",form())).toContain("Unable to continue");
+  expect(complete).not.toHaveBeenCalled();
 });

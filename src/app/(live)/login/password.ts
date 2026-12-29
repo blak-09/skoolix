@@ -1,5 +1,9 @@
 "use server";
 
+import {acceptPass,validPass,requestReset,takeReset} from "@/server/pilot";
+import {createClient} from "@supabase/supabase-js";
+import {assertTarget} from "@/server/db/target";
+import {PRIVACY_NOTICE_VERSION} from "@/server/privacy";
 import { redirect } from "next/navigation";
 import { getDb } from "@/server/db";
 import { getViewer } from "@/server/viewer";
@@ -36,30 +40,64 @@ export async function authenticate(mode:Mode, _state:string, form:FormData): Pro
     if(!await hitRateLimit(db,"account:ip:"+(ip??"unknown"),40,900) ||
        !await hitRateLimit(db,"account:"+mode+":"+emailHash(email),mode==="forgot"||mode==="register"?3:8,900)) return limited;
     if(mode==="login" && await isLocked(db,email)) return failed;
-    const auth=await authClient();
-    if(details?.success){
-      const {data,error}=await auth.signUp({email,password,options:{data:details.data}});
-      if(error && !["user_already_exists","email_exists"].includes(error.code??"")) return failed;
-      if(data.session) await auth.signOut({scope:"local"});
-      next="/login?mode=verify&sent=1";
-    }else if(mode==="forgot"){
-      const {error}=await auth.resetPasswordForEmail(email);
-      if(error && !["user_not_found","email_not_confirmed"].includes(error.code??"")) return failed;
-      next="/login?mode=reset&sent=1";
+
+    if(mode==="forgot"){
+      await db.asSystem(tx=>requestReset(tx,email));
+      next="/login?mode=forgot&sent=1";
+    } else if(mode==="reset"){
+      assertTarget(process.env);
+      const userId=await db.asSystem(tx=>takeReset(tx,email,token));
+      const admin=createClient(process.env.SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{
+        auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+      });
+      const {error}=await admin.auth.admin.updateUserById(userId,{password});
+      if(error)return "Request a new reset token from your administrator.";
+      await db.asSystem(tx=>tx.query("delete from private.web_sessions where user_id=$1",[userId]));
+      await endSession();
+      next="/login?changed=1";
+    } else if(details?.success){
+      if(process.env.SKOOLIX_PASSWORD_SIGNUP!=="1")return "Registration is awaiting administrator setup. Existing accounts can sign in.";
+      const profile=details.data;
+      const staff=profile.interest!=="parent";
+      const activation=String(form.get("activation")||"");
+      const code=String(form.get("school")||"").trim().toUpperCase();
+      const admission=String(form.get("admission")||"").trim();
+      const relation=String(form.get("relation")||"");
+      if(!profile.contact_phone)return "Add your mobile number.";
+      if(staff && (!/^[\w-]{43}$/.test(activation)||String(form.get("designation")||"").trim().length<2))return "Use the activation code and designation provided by your school.";
+      if(!staff && (!form.has("consent")||!/^[A-Z0-9]{6}$/.test(code)||!admission||admission.length>30||!["mother","father","guardian","other"].includes(relation))) return "Check the school details and privacy consent.";
+      const [ready]=await db.asSystem(tx=>tx.query<{ok:boolean}>("select to_regclass('private.staff_passes') is not null as ok"));
+      if(!ready?.ok)return failed;
+      if(staff && !await db.asSystem(tx=>validPass(tx,email,activation)))return "Check your activation code and invited email with your administrator.";
+      const auth=await authClient();
+      const {data,error}=await auth.signUp({email,password,options:{data:profile}});
+      const session=data.session;
+      if(error||!session?.user.email_confirmed_at||session.user.email?.toLowerCase()!==email)return failed;
+      await completeLogin(session,false);
+      const userId=session.user.id;
+      if(staff){
+        try{await db.asSystem(tx=>acceptPass(tx,userId,activation,Object.fromEntries(form)));}
+        catch{next="/live/join?role=teacher&check=failed";}
+      }else{
+        try{
+          await db.asUser({userId,ip},async tx=>{
+            await tx.query("select public.accept_notice_by_code($1,$2,false,false)",[code,PRIVACY_NOTICE_VERSION]);
+            await tx.query("select public.request_parent_link($1,$2,$3,$4,$5)",[code,admission,relation==="other"?"guardian":relation,profile.full_name,profile.contact_phone]);
+          });
+        }catch{next="/live/join?role=parent&error=1";}
+      }
     }else {
-      if((mode==="reset" || mode==="verify") && !/^\d{6,10}$/.test(token)) return "Check your email code.";
-      const result=mode==="reset"||mode==="verify"
-        ? await auth.verifyOtp({email,token,type:mode==="reset"?"recovery":"signup"})
-        : await auth.signInWithPassword({email,password:mode==="change"?String(form.get("current")??""):password});
+      const auth=await authClient();
+      const result=await auth.signInWithPassword({email,password:mode==="change"?String(form.get("current")??""):password});
       const session=result.data.session;
       if(result.error || !session?.user.email_confirmed_at || session.user.email?.toLowerCase()!==email){
         await recordAuthEvent(db,{email,ip,outcome:"login_failed"});
         return failed;
       }
-      if(mode==="change" || mode==="reset"){
+      if(mode==="change"){
         if(mode==="change" && session.user.id!==viewer?.userId) return failed;
         const {error}=await auth.updateUser({password});
-        if(error) return "Password could not be updated. Check your password and request a new code if needed.";
+        if(error) return "Password could not be updated. Check your password and contact your administrator if needed.";
         await db.asSystem(async tx=>{
           await tx.query("delete from private.web_sessions where user_id=$1",[session.user.id]);
           await tx.query("insert into private.activity(actor,event) values($1,'password_changed')",[session.user.id]);

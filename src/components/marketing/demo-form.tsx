@@ -66,6 +66,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
 
   const onSubmit = async (v: FormOut) => {
     setFailure("");
+    if(!v.features?.length)return setFailure("Select at least one feature.");
     try {
       const result = await submitLead(variant,v);
       if (result.id) setDone(result.id);
@@ -78,7 +79,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
       <div ref={successRef} tabIndex={-1} role="status" className="rounded-[var(--radius-lg)] border border-success-border bg-success-bg p-6 focus:outline-none">
         <CheckCircle2 className="size-10 text-success" aria-hidden />
         <h2 className="mt-3 font-display text-2xl font-bold text-navy">Request received</h2>
-        <p className="mt-2 text-[17px] text-ink">Your request has been saved. Keep this reference for follow-up.</p>
+        <p className="mt-2 text-[17px] text-ink">Thank you for your interest in Skoolix AI. Your demo request has been received. Our team will contact you shortly.</p>
         <p className="mt-3 text-sm text-muted">{done}</p>
         <Button
           variant="secondary"
@@ -99,7 +100,7 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2" aria-label={variant === "quote" ? text.submitQuote : text.submit} aria-describedby="form-optional-note">
       <p id="form-optional-note" className="text-base text-body sm:col-span-2">
-        Work email is required. Requirements, preferred date and message are optional.
+        A preferred date and time are requests. We will confirm availability separately.
       </p>
       <Field mark={false} label={text.name} required error={err("name")}>
         <Input autoComplete="name" {...register("name")} />
@@ -109,20 +110,21 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
           <option value="" disabled>
             {text.choose}
           </option>
-          {Object.entries(text.roles).map(([k, v]) => (
+          {Object.entries({...text.roles,director:"Director",coaching_owner:"Coaching centre owner"}).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
           ))}
         </Select>
       </Field>
+      <h3 className="mt-2 font-semibold text-navy sm:col-span-2">Institution details</h3>
       <Field mark={false} label={text.org} required error={err("org")} className="sm:col-span-2">
         <Input autoComplete="organization" {...register("org")} />
       </Field>
       <fieldset className="sm:col-span-2" aria-invalid={errors.orgType ? true : undefined} aria-describedby={errors.orgType ? "orgtype-err" : undefined}>
         <legend className="mb-1.5 font-medium text-ink">{text.orgType}</legend>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          {Object.entries(text.orgTypes).map(([k, v]) => (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {Object.entries({...text.orgTypes,school:"Private school",government:"Government school",tuition:"Tuition centre",other:"Other"}).map(([k, v]) => (
             <label key={k} className={radio}>
               <input type="radio" value={k} required className="size-5 accent-[var(--color-brand-600)]" {...register("orgType")} />
               {v}
@@ -138,12 +140,14 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
       <Field mark={false} label={text.city} required error={err("city")}>
         <Input autoComplete="address-level2" {...register("city")} />
       </Field>
+      <Field label="State" required error={errors.state?"Enter a state.":undefined}><Input autoComplete="address-level1" {...register("state")}/></Field>
+      <Field label="Teachers (optional)" error={errors.teachers?"Use a positive whole number.":undefined}><Input inputMode="numeric" {...register("teachers")}/></Field>
       <Field mark={false} label={text.students} required error={err("students")}>
         <Select defaultValue="" {...register("students")}>
           <option value="" disabled>
             {text.choose}
           </option>
-          {Object.entries(text.studentsOptions).map(([k, v]) => (
+          {Object.entries({lt100:"Less than 100","100to300":"100–300","301to500":"301–500","501to1000":"501–1000","1001to2000":"1001–2000",gt2000:"More than 2000"}).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
@@ -166,6 +170,14 @@ export function DemoForm({ text, variant = "demo", defaultLanguage = "en" }: { t
             </label>
           ))}
         </div>
+      </fieldset>
+      <h3 className="font-semibold text-navy sm:col-span-2">Demo preferences</h3>
+      <Field label="Demo mode" required><Select {...register("mode")}><option>Online</option><option>In-person</option></Select></Field>
+      <Field label="Preferred time (IST)" error={errors.time?"Enter a valid time.":undefined}><Input type="time" {...register("time")}/></Field>
+      <fieldset className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+        <legend className="mb-2 font-semibold">Choose one or more features</legend>
+        {["AI Homework Checking","AI Test Evaluation","Attendance Management","Parent Communication","Academic Reports","Complete School Management"].map(v=><label className={radio} key={v}><input type="checkbox" value={v} {...register("features")}/>{v}</label>)}
+        {errors.features && <span role="alert">Select at least one feature.</span>}
       </fieldset>
       <Field label="Preferred demo date" error={errors.preferred ? "Choose a valid date." : undefined}><Input type="date" {...register("preferred")} /></Field>
       <Field label="Requirements" className="sm:col-span-2"><Textarea rows={2} maxLength={1000} {...register("requirements")} /></Field>

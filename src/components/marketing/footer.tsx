@@ -65,7 +65,7 @@ export async function MarketingFooter() {
         <div>
           <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-s-text">{t("footer.contact")}</h2>
           <p className="text-base">{t("footer.city")}</p>
-          <Link href="/contact" className="mt-2 inline-flex min-h-11 items-center font-semibold text-s-accent-2 hover:underline">
+          <Link href="/request-demo" className="mt-2 inline-flex min-h-11 items-center font-semibold text-s-accent-2 hover:underline">
             {t("footer.demoLink")} →
           </Link>
           {/* Shown only once filled in (src/config/contact.ts). */}

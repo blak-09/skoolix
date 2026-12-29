@@ -10,7 +10,8 @@ export function migrationFiles(): string[] {
   return readdirSync(dir)
     .filter((f) => f.endsWith(".sql"))
     .sort()
-    .map((f) => join(dir, f));
+    .map((f) => join(dir, f))
+    .concat(join(ROOT, "db", "pilot", "access.sql"));
 }
 
 /**

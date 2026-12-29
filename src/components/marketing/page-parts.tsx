@@ -69,7 +69,7 @@ export async function PageCta() {
           </h2>
           <p className="mt-2 text-lg text-s-muted">{t("lead")}</p>
         </div>
-        <PillLink href="/contact" size="lg" className="relative">
+        <PillLink href="/request-demo" size="lg" className="relative">
           {t("button")}
         </PillLink>
       </div>

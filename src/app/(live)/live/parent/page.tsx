@@ -24,9 +24,11 @@ export default async function ParentLive() {
   const t = await getTranslations("live.parent");
   const kids = await asViewer(area.viewer, (tx) => parentChildren(tx, area.org.org_id));
   if (kids.length === 0) {
+    const pending=await asViewer(area.viewer,async tx=>(await tx.query("select id from public.parent_links where org_id=$1 and parent_id=auth.uid() and status='pending' limit 1",[area.org.org_id])).length>0);
     return (
       <>
         <Refresh />
+        {pending && <p role="status">Your request is pending school approval. You will be able to access your child&apos;s academic information once your school approves your account.</p>}
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
         <p className="mt-2 text-lg text-body">{t("noChild")}</p>
       </>
@@ -54,7 +56,7 @@ export default async function ParentLive() {
                   <p className="text-base text-muted">
                     {h.subjectName} · {new Date(h.dueAt) < new Date() ? t("wasDue", { date: formatDate(h.dueAt, true) }) : t("due", { date: formatDate(h.dueAt, true) })}
                   </p>
-                  <CopyUpload kind="homework" workId={h.id} studentId={k.studentId} label={t("upload")} />
+                  <CopyUpload preview kind="homework" workId={h.id} studentId={k.studentId} label={t("upload")} />
                   <p className="text-base text-muted">{t("uploadHint")}</p>
                 </Card>
               ))}

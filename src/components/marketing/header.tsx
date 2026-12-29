@@ -40,7 +40,7 @@ export async function MarketingHeader() {
             </Link>
             <ThemeToggle labels={themeLabels} />
             <span className="hidden sm:block">
-              <Link href="/contact" className={pillClass("primary", "sm")}>
+              <Link href="/request-demo" className={pillClass("primary", "sm")}>
                 {t("demo")}
               </Link>
             </span>
@@ -49,7 +49,7 @@ export async function MarketingHeader() {
               labels={{ menu: t("menu"), close: t("close") }}
               extra={
                 <>
-                  <Link href="/contact" className={pillClass("primary")}>
+                  <Link href="/request-demo" className={pillClass("primary")}>
                     {t("demo")}
                   </Link>
                   <LanguageSwitch locale={locale} label={t("language")} site />
