@@ -69,11 +69,13 @@ export function userPrompt(req: CheckRequest): string {
     no: k.no,
     question: k.question || undefined,
     correctAnswer: k.answer,
+    rubric: req.kind === "test" ? k.rubric : undefined,
     marks: k.marks,
   }));
   return [
     `Subject: ${req.subject}.`,
     `Write the feedback in ${lang}.`,
+    req.kind === "test" ? "Exam: apply the marking criteria. Only award partial credit for documented steps in the rubric." : "Homework: explain the misconception and suggest a next step.",
     "Teacher's answer key (JSON):",
     JSON.stringify(key),
     "Check the student's answers in the attached page photos.",

@@ -8,7 +8,7 @@ import type { Tx } from "@/server/db/types";
  * ever see their own approved child, a teacher's only the groups they teach.
  */
 
-export type KeyLine = { no: string; question?: string; answer: string; marks: number };
+export type KeyLine = { no: string; question?: string; rubric?: string; answer: string; marks: number };
 export type MarkLine = { no: string; marks: number; max: number };
 
 export interface TeachOption {

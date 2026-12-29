@@ -21,6 +21,7 @@ test("admin sees real school totals", async ({ page }) => {
 test("teacher records attendance and the linked family sees the report", async ({ page }, info) => {
   test.skip(info.project.name !== "local");
   await login(page, "meena@sunrise.test", "teacher");
+  await test.step("Homework supports private device review without cloud AI", () => checkHomework(page));
   await page.goto("/live/teacher/records");
   await page.locator('select[name="roll:a0000000-0000-4000-8000-0000000000a1"]').selectOption("present");
   await page.getByRole("button",{name:"Save attendance"}).click();
@@ -36,11 +37,13 @@ test("two-page PDF stays private through review and reaches the family only afte
   await login(page, "meena@sunrise.test", "teacher");
   await page.goto("/live/teacher/tests/new");
   await page.locator('[name="title"]').fill("PDF practice");
+  await page.locator('[name="keyRubric"]').first().fill("Full credit for the correct LCM");
   await page.getByRole("button",{name:"Remove line 3"}).click();
   await page.locator('[name="keyAnswer"]').nth(0).fill("720");
   await page.locator('[name="keyAnswer"]').nth(1).fill("24");
   await page.getByRole("button",{name:"Create test"}).click();
   await expect(page.getByRole("heading",{name:"PDF practice"})).toBeVisible();
+  await expect(page.locator("main")).toContainText("Full credit for the correct LCM");
   const row=page.locator("li").filter({hasText:"Aarav Gupta"});
   await row.locator('input[type="file"]').setInputFiles({name:"long.pdf",mimeType:"application/pdf",buffer:syntheticPdf(7)});
   await expect(row.getByRole("alert")).toContainText("1–6 pages");
@@ -87,6 +90,7 @@ test("two-page PDF stays private through review and reaches the family only afte
   await row.getByText("Check with AI on this device").click();
   await expect(row.getByText(/Incorrect.*Expected 24/)).toBeVisible();
   await expect(page.getByRole("button",{name:/Publish 1 result/})).toHaveCount(0);
+  await expect(row.getByRole("button",{name:"Approve these marks"})).toBeDisabled();
   await row.getByRole("button",{name:"Fill in draft marks and feedback"}).click();
   const family=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(family,"asha@parents.test","parent");
@@ -364,3 +368,29 @@ test("multiple authorized roles require a dashboard choice and keep the correct 
   await page.goto("/live/admin");
   await expect(page.getByRole("heading",{name:"No access here"})).toBeVisible();
 });
+
+async function checkHomework(page: Page) {
+  await page.goto("/live/teacher/homework/new");
+  await expect(page.locator('[name="keyRubric"]')).toHaveCount(0);
+  await page.locator('[name="title"]').fill("Practice only");
+  await page.locator('[name="checkMode"]').selectOption("ai_auto");
+  await page.getByRole("button",{name:"Remove line 3"}).click();
+  await page.getByRole("button",{name:"Remove line 2"}).click();
+  await page.locator('[name="keyQuestion"]').fill("What is two plus two?");
+  await page.locator('[name="keyAnswer"]').fill("4");
+  await page.getByRole("button",{name:"Post homework"}).click();
+  await expect(page.getByRole("heading",{name:"Practice only"})).toBeVisible();
+  const row=page.locator("li").filter({hasText:"Aarav Gupta"});
+  const upload=page.waitForResponse(r=>r.url().endsWith("/api/copies/homework"));
+  await row.locator('input[type="file"]').setInputFiles({name:"practice.pdf",mimeType:"application/pdf",buffer:syntheticPdf(1)});
+  expect((await upload).status()).toBe(200);
+  await expect(async()=>{
+    await page.reload();
+    await expect(row).toContainText("AI is off",{timeout:2000});
+  }).toPass({timeout:30000});
+  await expect(row).toContainText("What is two plus two?");
+  await page.evaluate(()=>Object.defineProperty(window,"LanguageModel",{configurable:true,value:{availability:async()=>"unavailable"}}));
+  await row.getByText("Check with AI on this device").click();
+  await expect(row).toContainText("Nothing was downloaded");
+  await expect(row.getByRole("button",{name:"Approve and share marks"})).toBeEnabled();
+}

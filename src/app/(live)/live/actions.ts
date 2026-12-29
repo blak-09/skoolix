@@ -1,6 +1,6 @@
 "use server";
 
-import { websiteAiConfig } from "@/lib/ai/config";
+import { norm } from "@/lib/ai/schema";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -12,15 +12,20 @@ import { dbErrorKey, type ActionState } from "@/server/action-state";
  * organisation (never one from the form); the database functions check everything again.
  */
 
-const KeyLine = z.object({ no: z.string().trim().min(1).max(8), answer: z.string().trim().min(1).max(500), marks: z.coerce.number().positive().max(100).multipleOf(0.5) });
-const Key = z.array(KeyLine).min(1).max(40);
+const KeyLine = z.object({ question:z.string().trim().max(300), rubric:z.string().trim().max(500).optional(), no: z.string().trim().min(1).max(8), answer: z.string().trim().min(1).max(500), marks: z.coerce.number().positive().max(100).multipleOf(0.5) });
+const Key = z.array(KeyLine).min(1).max(40).refine(lines => {
+  const ids = lines.map(line => norm(line.no));
+  return ids.every(Boolean) && new Set(ids).size === ids.length;
+});
 const Uuid = z.string().uuid();
 
-function readKey(form: FormData) {
+function readKey(form: FormData, exam = false) {
+  const questions = form.getAll("keyQuestion").map(String);
+  const rubrics = form.getAll("keyRubric").map(String);
   const nos = form.getAll("keyNo").map(String);
   const answers = form.getAll("keyAnswer").map(String);
   const marks = form.getAll("keyMarks").map(String);
-  return Key.safeParse(nos.map((no, i) => ({ no, answer: answers[i] ?? "", marks: marks[i] ?? "" })));
+  return Key.safeParse(nos.map((no, i) => ({ no, question: questions[i] ?? "", rubric: exam ? rubrics[i] : undefined, answer: answers[i] ?? "", marks: marks[i] ?? "" })));
 }
 
 const NewWork = z.object({
@@ -44,7 +49,7 @@ export async function postHomework(_prev: ActionState, form: FormData): Promise<
       const [row] = await tx.query<{ id: string }>(
         `insert into public.homework_assignments (org_id, group_id, subject_id, title, due_at, answer_key, check_mode, created_by)
          values ($1, $2, $3, $4, ($5 || ' ' || $6 || ':00+05:30')::timestamptz, $7, $8, auth.uid()) returning id`,
-        [ctx.org.org_id, groupId, subjectId, base.data.title, base.data.date, base.data.time ?? "20:00", JSON.stringify(key.data), websiteAiConfig() && base.data.checkMode === "ai_auto" ? "ai_auto" : "teacher_only"],
+        [ctx.org.org_id, groupId, subjectId, base.data.title, base.data.date, base.data.time ?? "20:00", JSON.stringify(key.data), base.data.checkMode === "ai_auto" ? "ai_auto" : "teacher_only"],
       );
       return row.id;
     });
@@ -56,7 +61,7 @@ export async function postHomework(_prev: ActionState, form: FormData): Promise<
 
 export async function createTest(_prev: ActionState, form: FormData): Promise<ActionState> {
   const base = NewWork.safeParse(Object.fromEntries(["pair", "title", "date"].map((k) => [k, form.get(k) ?? undefined])));
-  const key = readKey(form);
+  const key = readKey(form, true);
   if (!base.success) return { message: "fillAll" };
   if (!key.success) return { message: "keyInvalid" };
   const [groupId, subjectId] = base.data.pair.split(":");

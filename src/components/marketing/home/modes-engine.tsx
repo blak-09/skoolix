@@ -33,7 +33,7 @@ const ACTIVE: Record<Mode, { photo: boolean; copy: boolean; parent: boolean; exc
 
 /**
  * "The engine": one checking core, two sets of rules.
- * Homework: AI checks, parents hear at once, the teacher sees only exceptions.
+ * Homework feedback is shared when the teacher approves it.
  * Tests: AI only suggests; a locked "teacher approves" step stands before anything reaches parents.
  */
 export function ModesEngine({ text }: { text: EngineText }) {
@@ -103,9 +103,8 @@ export function ModesEngine({ text }: { text: EngineText }) {
 
           <Flow />
 
-          {/* Outputs, with the locked teacher step first in test mode */}
+          {/* Both workflows require teacher approval */}
           <Column label={text.outputs}>
-            {mode === "tests" && (
               <div key="locked" className="animate-fade-up rounded-[14px] border border-[#F28C28]/60 bg-[#F28C28]/10 p-4 shadow-[0_0_36px_-12px_rgb(242_140_40/0.8)]">
                 <p className="flex items-center gap-2 font-semibold text-s-text">
                   <Lock className="size-5 text-s-accent-2" aria-hidden />
@@ -113,7 +112,6 @@ export function ModesEngine({ text }: { text: EngineText }) {
                 </p>
                 <p className="mt-1 text-base text-s-muted">{text.lockedText}</p>
               </div>
-            )}
             <Node icon={<BellRing aria-hidden />} title={text.parent} detail={m.parent} active={on.parent} off={text.off} highlight={mode === "tests"} />
             <Node icon={<ListChecks aria-hidden />} title={text.exceptions} detail={m.exceptions} active={on.exceptions} off={text.off} />
             <Node icon={<CheckCircle2 aria-hidden />} title={text.marks} detail={m.marks} active={on.marks} off={text.off} />

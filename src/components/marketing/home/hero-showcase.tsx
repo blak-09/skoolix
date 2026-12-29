@@ -222,7 +222,7 @@ function Legend({ text, active }: { text: ShowcaseText; active: number }) {
   return (
     <ol aria-label={text.legendLabel} className="mt-6 flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 px-2">
       {text.legend.map((l, i) => (
-        <li key={l} aria-current={i === active ? "step" : undefined} className={cn("flex items-center gap-2 text-sm font-semibold uppercase tracking-wider transition-colors duration-300", i <= active ? "text-s-text" : "text-s-muted")}>
+        <li key={l} aria-current={i === active ? "step" : undefined} className={cn("flex items-center gap-2 text-sm font-semibold uppercase tracking-wider", i <= active ? "text-s-text" : "text-s-muted")}>
           <span aria-hidden className={cn("size-2.5 rounded-full transition-all duration-300", ["bg-[#A9B4C4]", "bg-[#2BB8C4]", "bg-[#5B8DEF]", "bg-[#F28C28]", "bg-[#2E9E5B]"][i], i === active ? "scale-150 shadow-[0_0_12px_currentColor]" : i < active ? "" : "opacity-40")} />
           {l}
         </li>

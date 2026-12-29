@@ -39,3 +39,30 @@ it.each([{ questions: [] }, { pageReadable: false }, { instructionsOnPage: true 
   await expect(run()).rejects.toThrow("manual review");
   expect(mock.destroy).toHaveBeenCalledOnce();
 });
+
+const exam = (rubric?:string) => deviceDraft("test", [
+  {no:"1",question:"2 + 2",answer:"4",marks:2,rubric},
+],["12345678-1234-4123-8123-123456789012"]);
+
+it("separates exam criteria from homework coaching", async () => {
+  const partial = {...answer, questions:[{...answer.questions[0],verdict:"partly",marks:1}]};
+  const mock = setup("available",partial);
+  await expect(exam()).rejects.toThrow("manual review");
+  await expect(exam("One mark for method")).resolves.toMatchObject({kind:"test",status:"suggested",total:1});
+  expect(JSON.stringify(mock.create.mock.calls)).toContain("Exam:");
+  expect(JSON.stringify(mock.prompt.mock.calls)).toContain("One mark for method");
+  await run();
+  expect(JSON.stringify(mock.create.mock.calls)).toContain("Homework:");
+});
+
+it.each([{marks:4},{marks:0.25},{studentWrote:""},{reason:""},{verdict:"wrong"}])("withholds inconsistent marks %o",async patch=>{
+  const mock=setup("available",{...answer,questions:[{...answer.questions[0],...patch}]});
+  await expect(run()).rejects.toThrow("manual review");
+  expect(mock.destroy).toHaveBeenCalledOnce();
+});
+
+it("rejects duplicate question labels before reading any files",async()=>{
+  const mock=setup("available",answer);
+  await expect(deviceDraft("homework",["1","Q.1"].map(no=>({no,answer:"4",marks:1})),[])).rejects.toThrow("invalid answer key");
+  expect(mock.fetch).not.toHaveBeenCalled();
+});

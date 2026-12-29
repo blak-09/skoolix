@@ -15,6 +15,7 @@ export const KeyItem = z.object({
   /** Optional: the question itself, to help the AI find it on the page. */
   question: z.string().trim().max(300).optional().default(""),
   answer: z.string().trim().min(1).max(500),
+  rubric: z.string().trim().max(500).optional(),
   marks: z.number().positive().max(100),
 });
 export type KeyItem = z.infer<typeof KeyItem>;
@@ -206,7 +207,7 @@ export function buildResult(
   };
 }
 
-const norm = (s: string) =>
+export const norm = (s: string) =>
   s
     .trim()
     .toLowerCase()

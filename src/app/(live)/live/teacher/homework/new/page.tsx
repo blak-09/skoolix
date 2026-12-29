@@ -1,4 +1,3 @@
-import { websiteAiConfig } from "@/lib/ai/config";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { WorkForm } from "@/components/live/work-form";
@@ -19,7 +18,7 @@ export default async function NewWork() {
     <>
       <Link href="/live/teacher" className="inline-flex min-h-11 items-center font-semibold text-brand-700">← {t("back")}</Link>
       <h1 className="mb-4 font-display text-3xl font-bold text-navy">{t("newHomeworkTitle")}</h1>
-      <WorkForm aiEnabled={!!websiteAiConfig()} kind="homework" options={options} today={today} />
+      <WorkForm kind="homework" options={options} today={today} />
     </>
   );
 }

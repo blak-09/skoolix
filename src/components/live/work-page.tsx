@@ -64,7 +64,8 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
         <ol className="mt-2 grid gap-1 text-base">
           {work.key.map((k) => (
             <li key={k.no}>
-              <strong>{t("q", { no: k.no })}</strong> {k.answer} <span className="text-muted">({t("marks", { n: k.marks })})</span>
+              <strong>{t("q", { no: k.no })}</strong> {k.question && <span>{k.question} · </span>}{k.answer} <span className="text-muted">({t("marks", { n: k.marks })})</span>
+              {k.rubric && <p>Marking criteria · {k.rubric}</p>}
             </li>
           ))}
         </ol>

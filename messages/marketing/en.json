@@ -109,8 +109,8 @@
             "text": "Reads the handwriting and compares it with the answer key."
           },
           {
-            "title": "Teacher looks at exceptions",
-            "text": "Only unclear or unsure copies reach the teacher."
+            "title": "Teacher review",
+            "text": "The teacher checks each result and adjusts marks before sharing."
           },
           {
             "title": "Parent informed",
@@ -124,26 +124,26 @@
       "modes": {
         "eyebrow": "Two kinds of checking",
         "title": "Homework and tests follow different rules. On purpose.",
-        "lead": "Daily homework is practice, so speed matters. Tests decide marks, so a teacher decides.",
+        "lead": "Homework helps students practise. Exams follow a marking scheme. Teachers approve both.",
         "homework": {
           "label": "Daily homework",
-          "title": "AI checks, the teacher sees exceptions",
+          "title": "Review the feedback, then share it",
           "points": [
-            "AI checks Maths and Science homework within minutes.",
-            "The student gets short feedback on each question.",
-            "Anything unclear or unsure goes to the teacher, not to the parent.",
-            "If homework is not submitted, the parent gets one calm reminder."
+            "Add a notebook photo or PDF and your answer key.",
+            "On supported devices, request an AI draft for one copy.",
+            "Check the suggested marks and add a next step.",
+            "Approve the feedback to share it with the linked family."
           ],
-          "badge": "Checked with AI help"
+          "badge": "Teacher-reviewed practice"
         },
         "tests": {
           "label": "Tests",
           "title": "AI suggests, the teacher approves",
           "points": [
-            "AI suggests marks for each question and explains why.",
-            "The teacher changes any mark with a tap and approves.",
-            "Parents see marks and the checked copy only after approval.",
-            "AI marks and final marks are both saved for review."
+            "Add a question, answer and maximum marks for each item.",
+            "Specify the marking criteria for partial credit.",
+            "Review the suggested marks and approve each paper.",
+            "Publish approved results when the class is ready."
           ],
           "badge": "Approved by teacher"
         },
@@ -158,21 +158,21 @@
           "photo": "Notebook photo",
           "copy": "Test copy",
           "parent": "Parent update",
-          "exceptions": "Teacher's exception list",
+          "exceptions": "Teacher review",
           "marks": "Approved marks",
           "homework": {
-            "core": "Reads the handwriting, checks against the answer key, scores how sure it is.",
-            "photo": "From the parent's phone or the scan corner",
+            "core": "Compare answers with the key and suggest a next step.",
+            "photo": "Upload a photo or PDF",
             "copy": "Not used for homework",
-            "parent": "Sent at once: “checked with AI help”",
-            "exceptions": "Only unclear or unsure copies",
+            "parent": "Available after teacher approval",
+            "exceptions": "Review each answer before sharing",
             "marks": "Not used for homework"
           },
           "tests": {
-            "core": "Suggests marks for each question, with the reason.",
+            "core": "Suggest marks against each question’s criteria and explain deductions.",
             "photo": "Not used for tests",
-            "copy": "Copies added in bulk by the teacher",
-            "parent": "Only after the teacher approves",
+            "copy": "Upload a paper as photos or a PDF",
+            "parent": "Only after the teacher publishes results",
             "exceptions": "Every copy, with AI's suggestions",
             "marks": "Final marks, set by the teacher"
           },

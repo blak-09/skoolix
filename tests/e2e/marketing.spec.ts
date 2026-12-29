@@ -106,7 +106,7 @@ test.describe("marketing website", () => {
     const tabs = page.getByRole("tablist", { name: "Choose the kind of checking" });
     const homework = tabs.getByRole("tab", { name: "Daily homework" });
     await expect(homework).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("Teacher approves", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("tabpanel").getByText("Teacher approves", { exact: true })).toBeVisible();
     await homework.focus();
     await page.keyboard.press("ArrowRight");
     const tests = tabs.getByRole("tab", { name: "Tests" });

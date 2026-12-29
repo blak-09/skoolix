@@ -32,6 +32,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
   const [open, setOpen] = useState(startOpen);
   const [pending, start] = useTransition();
   const [draft, setDraft] = useState<CopyView["ai"]>(null);
+  const [applied, setApplied] = useState(false);
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState("");
   const [consent, setConsent] = useState(false);
@@ -120,6 +121,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
 
           {allowDevice && !copy.review && !copy.flags.includes("teacher_only") && !locked && !checking && !draft && (
             <div className="grid gap-2 rounded-lg bg-info-bg p-3">
+              <strong>{kind === "homework" ? "Homework · Practice feedback" : "Exam · Marking scheme"}</strong>
               <p>{t("deviceHint")}</p>
               <Button type="button" variant="secondary" disabled={pending} loading={working} onClick={checkHere}>{t("deviceCheck")}</Button>
               {notice && <p role="status">{notice}</p>}
@@ -132,12 +134,16 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
           )}
           {draft && (
             <div role="status" className="grid gap-2">
+              <strong>{kind === "homework" ? "Homework feedback draft" : "Exam marks draft"}</strong>
               <p>{draft.feedback}</p>
+              {applied && <p>Draft applied. Verify each mark before approving.</p>}
               {draft.flags.length ? <p className="text-warning">{draft.flags.map(f => t(`flag_${f}`)).join(" · ")} · {t("manual")}</p> :
-                <Button type="button" variant="secondary" onClick={() => {
+                <Button type="button" variant="secondary" disabled={applied || pending} onClick={() => {
+                  setApplied(true);
                   setMarks(draft.questions.map(({ no, marks, max }) => ({ no, marks, max })));
                   setFeedback(draft.feedback);
                 }}>{t("useDraft")}</Button>}
+              {!applied && <Button type="button" variant="ghost" onClick={() => setDraft(null)}>Discard draft and mark manually</Button>}
             </div>
           )}
 
@@ -147,6 +153,8 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
               const k = keyLines.find((x) => x.no === m.no);
               return (
                 <li key={m.no} className="grid gap-1 rounded-[var(--radius-md)] bg-paper p-2">
+                  {k?.question && <p>{k.question}</p>}
+                  {kind === "test" && k?.rubric && <p className="text-sm text-muted">Marking criteria · {k.rubric}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-base font-semibold text-navy">
                       {t("q", { no: m.no })} {k && <span className="font-normal text-muted">· {t("keySays", { a: k.answer })}</span>}
@@ -171,7 +179,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
               {t("reopen")}
             </Button>
           ) : (
-            <Button type="button" variant="primary" size="lg" disabled={checking || working} loading={pending} onClick={save}>
+            <Button type="button" variant="primary" size="lg" disabled={checking || working || (!!draft && !applied)} loading={pending} onClick={save}>
               {kind === "homework" ? t("saveHw") : t("approveOne")}
             </Button>
           )}
