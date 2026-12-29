@@ -136,7 +136,7 @@ describe("audit log", () => {
     const u = await newUser(db, "audited@parents.test");
     await accept(u, "SUNRSE");
     await request(u, "SUNRSE", "S-1002");
-    await as(db, ID.meenaA, (tx) =>
+    await as(db, ID.adminA, (tx) =>
       tx.query("select public.decide_parent_link(id, 'approved', null) from public.parent_links where parent_id = $1", [u]),
     );
     const [entry] = await as(db, ID.adminA, (tx) =>
@@ -145,7 +145,7 @@ describe("audit log", () => {
          where table_name = 'parent_links' and action = 'update' order by id desc limit 1`,
       ),
     );
-    expect(entry.actor_id).toBe(ID.meenaA);
+    expect(entry.actor_id).toBe(ID.adminA);
     expect(entry.details.status).toEqual({ from: "pending", to: "approved" });
     expect(entry.ip).toBe("203.0.113.7");
   });

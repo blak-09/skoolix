@@ -8,8 +8,6 @@ import { Card } from "@/components/ui/card";
 import { formatDate } from "@/components/live/live-shell";
 import { teacherHomework, teacherTests } from "@/server/data/checking";
 import { asViewer, liveArea } from "@/server/live";
-import { listParentRequests } from "@/server/data/admin";
-import { FamilyRequests } from "@/components/live/office";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("live.teacher"))("title"), robots: { index: false } };
@@ -20,8 +18,8 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
   const area = await liveArea("teacher");
   if (!area) return null; // the layout already says "no access"
   const t = await getTranslations("live.teacher");
-  const [hw, tests, pending, groups, attendance] = await asViewer(area.viewer, (tx) => Promise.all([
-    teacherHomework(tx, area.org.org_id), teacherTests(tx, area.org.org_id), listParentRequests(tx, area.org.org_id, true),
+  const [hw, tests, groups, attendance] = await asViewer(area.viewer, (tx) => Promise.all([
+    teacherHomework(tx, area.org.org_id), teacherTests(tx, area.org.org_id),
     myGroups(tx,area.viewer.userId,area.org.org_id),
     tx.query<{count:number}>("select count(distinct student_id)::int as count from public.class_records where org_id=$1 and kind='attendance' and day=(now() at time zone 'Asia/Kolkata')::date and group_id in (select public.my_teacher_group_ids())",[area.org.org_id]),
   ]));
@@ -39,7 +37,6 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
       <details className="rounded-xl bg-white p-4"><summary>My classes and subjects</summary>
         {groups.length?groups.map(g=><p key={g.group_id}>{g.group_name} · {g.subjects || "Class teacher"} · {g.students} students</p>):<p>Ask your school administrator to assign a class.</p>}
       </details>
-      <FamilyRequests role="teacher" pending={pending} />
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Link href="/live/teacher/homework/new" className={buttonVariants({ variant: "cta", size: "lg" })}>
           <Plus aria-hidden /> {t("newHomework")}

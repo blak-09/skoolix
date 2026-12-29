@@ -41,7 +41,7 @@ describe("parents see only their own approved child", () => {
   });
 
   it("a rejected link sees nothing", async () => {
-    await as(db, ID.meenaA, (tx) =>
+    await as(db, ID.adminA, (tx) =>
       tx.query(
         "select public.decide_parent_link(id, 'rejected', 'Admission number does not match') from public.parent_links where parent_id = $1",
         [ID.vikramA],
@@ -115,7 +115,7 @@ describe("teachers see only their assigned groups", () => {
     expect(new Set(rows.map((r) => r.teacher_id))).toEqual(new Set([ID.raviA]));
   });
 
-  it("only the class teacher (or admin) sees and decides parent links of a section", async () => {
+  it("only the class teacher (or admin) sees parent links of a section", async () => {
     const meena = await as(db, ID.meenaA, (tx) => tx.query("select id from public.parent_links"));
     const ravi = await as(db, ID.raviA, (tx) => tx.query("select id from public.parent_links"));
     expect(meena.length).toBeGreaterThan(0);

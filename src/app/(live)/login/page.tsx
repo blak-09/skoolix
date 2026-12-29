@@ -29,7 +29,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       redirect(target.href);
     }
   }
-  if (!["forgot","reset"].includes(params.mode??"") && await sessionUserId()) redirect("/live");
+  if (!["forgot","reset"].includes(params.mode??"") && await sessionUserId()) {
+    const role=params.join;
+    redirect(role==="teacher"||role==="parent"||role==="admin"?"/live/join?role="+role:"/live");
+  }
   const t = await getTranslations("live.login");
   const hosted = !localOtpHarness();
   const available = !hosted || (!isLocalDemo() && await loginAvailable(getDb));
@@ -43,12 +46,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {({login:"Welcome back",register:"Create your account",forgot:"Forgot password?",reset:"Choose a new password",change:"Change password"})[mode]}
       </h1>
       <p className="mt-2 mb-6 text-body">
-        {({login:"Sign in to your Skoolix account.",register:"Use the email your school has on file.",forgot:"Request help from a platform administrator. They must verify your identity independently.",reset:"Use the single-use token supplied privately by your administrator.",change:"Update your password."})[mode]}
+        {({login:"Sign in to your Skoolix account.",register:"Choose what you want to do after sign-up. No staff code is needed.",forgot:"Request help from a platform administrator. They must verify your identity independently.",reset:"Use the single-use token supplied privately by your administrator.",change:"Update your password."})[mode]}
       </p>
       {params.sent && <p role="status" className="mb-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-800">If eligible, an administrator can now review your request.</p>}
       {params.changed && <p role="status" className="mb-4 text-teal-800">Password updated. Sign in again.</p>}
       {params.error && <p role="alert" className="mb-4 rounded-lg bg-danger-bg p-3 text-sm text-danger">{googleError}</p>}
-      {available ? <AccountForm passwordSignup={!hosted || process.env.SKOOLIX_PASSWORD_SIGNUP==="1"} key={mode} mode={mode} join={params.join==="teacher"?"teacher":params.join==="parent"?"parent":undefined} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /> : <p role="alert">{t("unavailable")}</p>}
+      {available ? <AccountForm passwordSignup={!hosted || process.env.SKOOLIX_PASSWORD_SIGNUP==="1"} key={mode} mode={mode} join={params.join==="admin"?"admin":params.join==="teacher"?"teacher":params.join==="parent"?"parent":undefined} google={process.env.SKOOLIX_GOOGLE_ENABLED==="1"} /> : <p role="alert">{t("unavailable")}</p>}
     </PublicFrame>;
   }
   return (

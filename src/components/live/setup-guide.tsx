@@ -64,9 +64,15 @@ export async function SetupGuide({notice}:{notice?:string}){
     return {...r,viewer};
   });
   const p=data.profile;
-  const steps=[!!p,p?.year===data.year,data.classes,data.subjects,data.staff,data.enrolled,data.family,data.done];
+  const steps=[!!p?.official,p?.year===data.year,data.classes,data.subjects,data.staff,data.enrolled,data.family,data.done];
   const count=steps.filter(Boolean).length;
-  return <details className="mt-6 rounded-xl border border-line bg-white p-4" id="setup" open={!!notice||!data.done}>
+  return <>
+    <div id="parent-instructions" className="mt-5 rounded-xl bg-navy p-5 text-white">
+      <p>School code</p>
+      <strong className="text-3xl tracking-widest">{data.join_code}</strong>
+      <p className="mt-2">Share this code with teachers and parents. Approve their requests below. Parents also need the student’s admission number.</p>
+    </div>
+    <details className="mt-6 rounded-xl border border-line bg-white p-4" id="setup" open={!!notice||!data.done}>
     <summary className="cursor-pointer font-semibold">School setup · {count} of 8</summary>
     <progress className="my-3 w-full" value={count} max={8} aria-label="Setup steps completed"/>
     {notice==="error"&&<p role="alert">Check the required fields, logo and remaining steps.</p>}
@@ -81,10 +87,9 @@ export async function SetupGuide({notice}:{notice?:string}){
       <button className={button}>Save profile and year</button>
     </form>
     <ol className="my-4 grid gap-3">
-      {["Add classes or batches","Review subjects in school setup","Invite and assign teachers","Enroll students or import CSV","Invite parents using the school code"].map((title,i)=>
-        <li key={title}>{i+3}. <Link className="underline" href={i===1?"/live/admin#school-tools":i===4?"#parent-instructions":"/live/directory"}>{title}</Link> · {steps[i+2]?"Ready":"Pending"}</li>)}
+      {["Add classes or batches","Review subjects in school setup","Approve teachers and assign classes","Enroll students or import CSV","Approve parent requests"].map((title,i)=>
+        <li key={title}>{i+3}. <Link className="underline" href={i===1||i===2?"/live/admin#school-tools":i===4?"#parent-instructions":"/live/directory"}>{title}</Link> · {steps[i+2]?"Ready":"Pending"}</li>)}
     </ol>
-    <p id="parent-instructions">Share /join/parent and school code <strong>{data.join_code}</strong> privately with authorized families. Review each request below.</p>
     <form className="mt-3" action={save}><button disabled={!steps.slice(0,7).every(Boolean)||data.done} name="action" value="complete" className={button+" disabled:opacity-50"}>8. {data.done?"Setup complete":"Complete setup"}</button></form>
-  </details>;
+  </details></>;
 }

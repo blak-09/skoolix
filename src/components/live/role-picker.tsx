@@ -5,9 +5,9 @@ import { useState } from "react";
 import { roleNames, type SchoolRole } from "@/lib/account-validation";
 
 const roles = [
-  { id:"teacher", icon:BookOpenCheck, help:"Use the email invited by your school to access your classes." },
+  { id:"teacher", icon:BookOpenCheck, help:"Enter your school code after sign-in. Your admin adds you to a class." },
   { id:"parent", icon:Users, help:"After sign-in, use your school code and the student's admission number. The school approves the link." },
-  { id:"admin", icon:Building2, help:"School admins need an invitation from Skoolix. This selection does not grant admin access." },
+  { id:"admin", icon:Building2, help:"Create a new school or coaching centre. This does not grant admin access to an existing school." },
 ] as const;
 
 export function RolePicker({initial, onChange}:{initial?:SchoolRole;onChange?:(id:SchoolRole)=>void}) {

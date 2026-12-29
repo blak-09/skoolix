@@ -1,3 +1,6 @@
+import {decideTeacher} from "@/server/school-access";
+import {getDb} from "@/server/db";
+import {requireArea} from "@/server/area";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -7,9 +10,20 @@ import { SchoolSetup } from "./school-setup";
 import { type ParentRequestRow, listSubjects, listAssignments, listGroups, listTeachers, listStudents, listParentRequests } from "@/server/data/admin";
 import { asViewer, type liveArea } from "@/server/live";
 
-async function decide(role: "teacher" | "admin", form: FormData) {
+async function teacherDecision(form:FormData){
   "use server";
-  z.enum(["admin", "teacher"]).parse(role);
+  const area=await requireArea("admin");
+  if(!area) redirect("/login");
+  try{
+    await (await getDb()).asSystem(tx=>decideTeacher(tx,area.viewer.userId,area.org.org_id,form));
+  }catch{redirect("/live/admin?error=1");}
+  revalidatePath("/live/admin");
+  redirect("/live/admin#school-tools");
+}
+
+async function decide(role: "admin", form: FormData) {
+  "use server";
+  z.literal("admin").parse(role);
   try {
     const id = z.uuid().parse(form.get("id"));
     const decision = z.enum(["approved","rejected"]).parse(form.get("decision"));
@@ -29,7 +43,7 @@ async function decide(role: "teacher" | "admin", form: FormData) {
   redirect("/live/" + role);
 }
 
-export async function FamilyRequests({role, pending}: {role: "teacher" | "admin"; pending: ParentRequestRow[]}) {
+export async function FamilyRequests({role, pending}: {role: "admin"; pending: ParentRequestRow[]}) {
   if (!pending.length) return null;
   const t = await getTranslations("live.family");
   return <section className="mt-4 grid gap-3"><h2 className="text-xl font-bold">Family access requests ({pending.length})</h2>
@@ -64,12 +78,32 @@ export async function Office({area}:{area:NonNullable<Awaited<ReturnType<typeof 
            (select count(*)::int from public.homework_submissions s where s.group_id=g.id and s.status='checked' and s.checked_by is not null) as hw,
            (select count(*)::int from public.test_copies c where c.group_id=g.id and c.status='published' and c.approved_by is not null) as tests
          from public.groups g where g.org_id=$1 and g.academic_year_id=$2 order by g.name`,[org,year]),
+      applicants:await tx.query<{id:string;full_name:string|null;email:string}>("select * from public.teacher_requests_for_admin($1)",[org]),
       pending:(await listParentRequests(tx,org)).filter(r=>r.status==="pending"),
       audit:await tx.query<{table_name:string; action:string}>(
         "select table_name, action from public.audit_log where org_id=$1 order by created_at desc limit 20",[org]),
     };
   });
   return <div className="mt-6 grid gap-4">
+    {data.applicants.length>0 && <section className="grid gap-3">
+      <h2 className="text-xl font-bold">Teacher requests ({data.applicants.length})</h2>
+      {data.applicants.map(r=><form action={teacherDecision} key={r.id} className="grid gap-3 rounded-xl border border-line bg-surface p-4">
+        <strong className="break-words">{r.full_name} · {r.email}</strong>
+        <input type="hidden" name="request" value={r.id}/>
+        {!data.groups.length && <p>Add a class in the directory before assigning a teacher.</p>}
+        <label>Assigned class<select name="group" className="block min-h-11 w-full rounded-lg border" required defaultValue="">
+          <option value="">Select class</option>{data.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
+        </select></label>
+        <label>Assigned subject<select name="subject" className="block min-h-11 w-full rounded-lg border" required defaultValue="">
+          <option value="">Select subject</option>{data.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
+        </select></label>
+        <label><input name="verified" type="checkbox" required/> I verified this teacher and their email.</label>
+        <div className="flex gap-3">
+          <button className="min-h-11 rounded-lg border px-3" name="decision" value="rejected" formNoValidate>Decline</button>
+          <button className="min-h-11 rounded-lg bg-navy px-3 text-white" name="decision" value="approved">Add teacher</button>
+        </div>
+      </form>)}
+    </section>}
     <SchoolSetup groups={data.groups} teachers={data.teachers} subjects={data.subjects} />
     <details><summary>{setup("results")}</summary>
       {data.results.map((r,i)=><p key={i}>{r.name} · {setup("hw")} {r.hw} · {setup("tests")} {r.tests}</p>)}

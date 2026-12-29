@@ -107,14 +107,14 @@ export default async function Account({searchParams}:{searchParams:Promise<{erro
     {params.saved && <p role="status">Your changes were saved.</p>}
     {!setup && <section className={panel}>
       <h2 className="text-lg font-bold text-navy">Your school access</h2>
-      {!hasAccess && <p>No school role assigned. Choose how to join or check for an invitation.</p>}
+      {!hasAccess && <p>No school role assigned. Create your school or join one using the school code.</p>}
       {viewer.isPlatformAdmin && <Link className={button+" grid items-center"} href="/live/platform">Platform admin</Link>}
       {viewer.memberships.map(m=><form action={save} key={m.org_id+m.role}>
         <input name="area" type="hidden" value={m.org_id+"/"+m.role}/>
         <button className="flex min-h-12 w-full items-center justify-between gap-2 rounded-lg bg-teal-50 p-3 text-left font-semibold text-teal-800 hover:bg-teal-100" name="action" value="switch">
           <span>{m.org_name} · {roleNames[m.role]}</span><span aria-hidden>→</span>
         </button></form>)}
-      <Link className="font-semibold text-teal-700 underline" href="/live/join?role=teacher">Activate staff invitation</Link>
+      <Link className="font-semibold text-teal-700 underline" href="/live/join?role=teacher">Join as a teacher</Link>
       <Link href={hasAccess?"/live/join?role=parent":"/live/join"} className="font-semibold text-teal-700 underline">{hasAccess?"Request parent access":"Set up school access"}</Link>
     </section>}
     <form action={save} className={panel}>

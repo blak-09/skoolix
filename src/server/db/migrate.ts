@@ -11,7 +11,7 @@ export function migrationFiles(): string[] {
     .filter((f) => f.endsWith(".sql"))
     .sort()
     .map((f) => join(dir, f))
-    .concat(join(ROOT, "db", "pilot", "access.sql"));
+    .concat(join(ROOT, "db", "pilot", "access.sql"), join(ROOT, "db", "pilot", "school-access.sql"));
 }
 
 /**

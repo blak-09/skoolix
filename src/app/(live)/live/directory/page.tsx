@@ -115,10 +115,12 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
       <form action={edit} className={panel}>
         <label>Class or batch <input className={field} name="name" required maxLength={60}/></label>
         <button name="action" value="group" className={button}>Add class</button></form>
+      <p>Share your school code and <Link className="underline" href="/live/admin#school-tools">approve teacher requests</Link> on the dashboard.</p>
+      <details><summary>Optional private invitation</summary>
       <form action={edit} className={panel}>
         <label>Teacher email <input type="email" className={field} name="email" required/></label>
         <p>After creating an invitation, select a class and subject below and issue a private activation code.</p>
-        <button name="action" value="invite" className={button}>Create invitation</button></form>
+        <button name="action" value="invite" className={button}>Create invitation</button></form></details>
       <form action={edit} className={panel}>
         <label>Student name <input name="studentName" className={field} required maxLength={120}/></label>
         <label>Admission number <input name="admission" className={field} required maxLength={30}/></label>

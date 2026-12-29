@@ -159,10 +159,10 @@ test("new family needs school approval and admin CSV import updates totals", asy
   await login(page,"new.family@example.test","join");
   await page.getByRole("link",{name:"Admin",exact:true}).click();
   await activate(page,"x".repeat(43));
-  await expect(page.getByRole("status").filter({hasText:"code is invalid"})).toBeVisible();
+  await expect(page.getByRole("alert").filter({hasText:"Could not continue"})).toBeVisible();
   expect((await page.request.get("/live/platform/export")).status()).toBe(403);
   await page.getByRole("link",{name:"Teacher",exact:true}).click();
-  await expect(page.getByText("Teacher invitation",{exact:true})).toBeVisible();
+  await expect(page.getByText("Join as a teacher",{exact:true})).toBeVisible();
   await page.getByRole("link",{name:"Parent",exact:true}).click();
   await page.locator('input[name="name"]').fill("Synthetic Parent");
   await page.locator('input[name="code"]').fill("SUNRSE");
@@ -173,8 +173,8 @@ test("new family needs school approval and admin CSV import updates totals", asy
   await expect(page.getByText("Diya Singh",{exact:false})).toHaveCount(0);
   const teacher=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(teacher,"meena@sunrise.test","teacher");
-  await expect(teacher.getByText("Family access requests", { exact: false })).toBeVisible();
-  await expect(teacher.locator("form").filter({hasText:"Diya Singh"}).first()).toBeVisible();
+  await expect(teacher.getByText("Family access requests", { exact: false })).toHaveCount(0);
+
   await teacher.close();
   const office=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(office,"principal@sunrise.test","admin");
@@ -210,13 +210,13 @@ test("the public signup surface never grants a fixture session", async({page},in
   await expect(page.locator("[name=password]")).toHaveAttribute("minlength","12");
   await page.setViewportSize({width:375,height:812});
   await page.getByText("Teacher",{exact:true}).click();
-  await expect(page.getByText(/email invited by your school/)).toBeVisible();
+  await expect(page.getByText(/Enter your school code/)).toBeVisible();
   await page.getByText("Parent",{exact:true}).click();
   await expect(page.getByText(/student's admission number/)).toBeVisible();
   await page.getByText("Admin",{exact:true}).click();
   await expect(page.getByText(/does not grant admin access/)).toBeVisible();
-  await page.locator("[name=activation]").fill("x".repeat(43));
-  await page.locator("[name=designation]").fill("Principal");
+  await expect(page.locator("[name=activation]")).toHaveCount(0);
+
   await page.locator("[name=full_name]").fill("Synthetic Signup");
   await page.locator("[name=email]").fill("signup@example.invalid");
   await page.locator("[name=contact_phone]").fill("+91 98765 43210");
@@ -291,6 +291,7 @@ test("school directory is scoped and a teacher invitation can be revoked",async(
   await login(page,"principal@sunrise.test","admin");
   await page.goto("/live/directory");
   await page.getByText("School, classes and staff").click();
+  await page.getByText("Optional private invitation").click();
   await page.getByLabel("Teacher email").fill("invite@example.invalid");
   await page.getByRole("button",{name:"Create invitation"}).click();
   await expect(page).toHaveURL(/saved=1/);
@@ -312,15 +313,17 @@ test("first profile, role hints, invitation and account navigation",async({page,
   const email="staff-profile@example.invalid";
   await login(page,email,"join");
   await page.getByRole("link",{name:"Account settings"}).click();
+  await expect(page).toHaveURL(/\/live\/account$/);
   await page.getByText("Teacher",{exact:true}).click();
   await page.getByLabel("Full name").fill("Synthetic Staff");
   await page.getByLabel("Contact phone").fill("+91 98765 43210");
   await page.getByRole("button",{name:"Save and continue"}).click();
-  await expect(page.getByRole("heading",{name:"Teacher invitation"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Join as a teacher"})).toBeVisible();
   const admin=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(admin,"owner@brightfuture.test","admin");
   await admin.getByRole("link",{name:"Directory"}).click();
   await admin.getByText("School, classes and staff").click();
+  await admin.getByText("Optional private invitation").click();
   await admin.getByLabel("Teacher email").fill(email);
   await admin.getByRole("button",{name:"Create invitation"}).click();
   await expect(admin).toHaveURL(/saved=1/);
@@ -356,6 +359,7 @@ test("multiple authorized roles require a dashboard choice and keep the correct 
   await login(page,"owner@brightfuture.test","admin");
   await page.getByRole("link",{name:"Directory"}).click();
   await page.getByText("School, classes and staff").click();
+  await page.getByText("Optional private invitation").click();
   await page.getByLabel("Teacher email").fill("vikram@parents.test");
   await page.getByRole("button",{name:"Create invitation"}).click();
   await expect(page).toHaveURL(/saved=1/);
@@ -414,6 +418,7 @@ async function issueFor(page:Page,email:string){
   return box.locator("output").innerText();
 }
 async function activate(page:Page,pass:string){
+  await page.getByText("Already received a private invitation?").click();
   await page.getByLabel("Activation code").fill(pass);
   await page.getByLabel("Designation").fill("Teacher");
   await page.getByRole("button",{name:"Activate invitation"}).click();

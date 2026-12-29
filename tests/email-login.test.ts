@@ -18,7 +18,7 @@ const session = {user:{email, email_confirmed_at:"2026-01-01T00:00:00Z"}};
 function form() {
   const data = new FormData();
   const password = "Aa1" + crypto.randomUUID();
-  for (const [k,v] of Object.entries({email,password,confirmPassword:password,full_name:"Synthetic Teacher",interest:"teacher",contact_phone:"9876543210",activation:"x".repeat(43),designation:"Teacher"}))
+  for (const [k,v] of Object.entries({email,password,confirmPassword:password,full_name:"Synthetic Teacher",interest:"teacher",contact_phone:"9876543210"}))
     data.set(k,v);
   return data;
 }
@@ -53,6 +53,6 @@ it("requires matching verified email before creating a login session", async () 
 it("does not start a session when the provider still requires confirmation",async()=>{
   vi.stubEnv("SKOOLIX_PASSWORD_SIGNUP","1");
   provider.signUp.mockResolvedValue({data:{session:null},error:null});
-  expect(await authenticate("register","",form())).toContain("Unable to continue");
+  expect(await authenticate("register","",form())).toContain("email verification");
   expect(complete).not.toHaveBeenCalled();
 });

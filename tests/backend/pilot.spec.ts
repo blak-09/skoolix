@@ -11,13 +11,6 @@ async function localLogin(page:Page,email:string){
   await page.locator("[name=code]").press("Enter");
   await expect(page).toHaveURL(/\/live\//);
 }
-async function activate(page:Page,staff:string,value:string,role="teacher"){
-  await localLogin(page,staff);
-  await page.goto("/live/join?role="+role);
-  await page.getByLabel("Activation code").fill(value);
-  await page.getByLabel("Designation").fill("Staff member");
-  await page.getByRole("button",{name:"Activate invitation"}).click();
-}
 async function signOut(page:Page){
   await page.getByRole("button",{name:"Sign out",exact:true}).click();
   await expect(page).toHaveURL(/\/login$/);
@@ -25,42 +18,19 @@ async function signOut(page:Page){
   await expect(page).toHaveURL(/\/login/);
   expect((await page.request.get("/live/account",{maxRedirects:0})).status()).toBe(307);
 }
-test("pilot from public request to a family receiving marked homework",async({page,browser},info)=>{
+test("pilot from school creation to a family receiving marked homework",async({page,browser},info)=>{
   test.skip(info.project.name!=="local");
   test.setTimeout(170000);
   const newPage=()=>browser.newPage({baseURL:info.project.use.baseURL,viewport:{width:390,height:820}});
   const school="Pilot Academy East",admin="pilot-office@example.invalid",teacher="pilot-staff@example.invalid";
-  await page.goto("/login");
-  await page.getByRole("link",{name:"Register a school"}).click();
-  await expect(page).toHaveURL(/\/register-school$/);
-  await expect(page.locator("[name=activation]")).toHaveCount(0);
-  const form=page.locator("form").filter({has:page.locator("[name=org]")});
-  for(const [k,v] of Object.entries({name:"School Director",org:school,city:"Mumbai",state:"Maharashtra",email:admin,phone:"9888888888"}))
-    await form.locator("[name="+k+"]").fill(v);
-  await form.locator("[name=role]").selectOption("director");
-  await form.locator("[name=students]").selectOption("lt100");
-  await form.locator("[value=school]").check();
-  await expect(form.locator("[name=features]")).toHaveCount(0);
-  await form.locator("[name=consent]").check();
-  await form.locator("button[type=submit]").click();
-  await expect(page.getByText("Request received")).toBeVisible();
-  await localLogin(page,"founder@skoolix.test");
-  const lead=page.locator("details").filter({hasText:school}).filter({has:page.locator("[name=notes]")});
-  await expect(lead.locator("summary")).toContainText("School registration");
-  await lead.locator("summary").click();
-  await lead.locator("select[name=status]").selectOption("approved");
-  await lead.getByRole("button",{name:"Save request"}).click();
-  await expect(lead.locator("summary")).toContainText("approved");
-  if(await lead.getAttribute("open")===null)await lead.locator("summary").click();
-  await lead.getByRole("button",{name:"Create institution and prepare activation"}).click();
-  await expect(lead.locator("summary")).toContainText("converted");
-  const panel=page.locator("details").filter({hasText:"School admin activations"});
-  await panel.locator("summary").click();
-  const box=panel.locator("div").filter({hasText:admin}).first();
-  await box.getByRole("checkbox").check();
-  await box.getByRole("button").click();
-  const office=await newPage();
-  await activate(office,admin,await box.locator("output").innerText(),"admin");
+  const office=page;
+  await office.goto("/register-school");
+  await expect(office).toHaveURL(/mode=register&join=admin/);
+  await expect(office.locator("[name=activation]")).toHaveCount(0);
+  await localLogin(office,admin);
+  await office.goto("/register-school");
+  await office.getByLabel("School or coaching centre name").fill(school);
+  await office.getByRole("button",{name:"Create school"}).click();
   await expect(office).toHaveURL(/live\/admin$/);
   const setup=office.locator("#setup");
   for(const [key,value] of Object.entries({official:admin,mobile:"9888888888",city:"Mumbai",state:"Maharashtra",students:"1",teachers:"1",adminName:"Synthetic Principal",adminPhone:"9888888888",designation:"Director"}))
@@ -93,17 +63,20 @@ test("pilot from public request to a family receiving marked homework",async({pa
   await expect(learner.getByLabel("Roll number")).toHaveValue("12");
   await expect(office.locator("summary").filter({hasText:"Synthetic Learner East"})).toHaveCount(1);
   await open();
-  await office.getByLabel("Teacher email").fill(teacher);
-  await office.getByRole("button",{name:"Create invitation"}).click();
-  const staffBox=office.getByText("Activate "+teacher,{exact:true}).locator("..");
-  await expect(staffBox).toBeAttached();
-  await open();
+  const educator=await newPage();
+  await localLogin(educator,teacher);
+  await educator.goto("/live/join?role=teacher");
+  await educator.getByLabel("School code").fill(schoolCode);
+  await educator.getByRole("button",{name:"Request teacher access"}).click();
+  await expect(educator.getByText(/Waiting for admin approval/)).toBeVisible();
+  await office.goto("/live/admin");
+  const staffBox=office.locator("form").filter({hasText:teacher,has:office.getByRole("button",{name:"Add teacher"})});
   await staffBox.getByLabel("Assigned class").selectOption({index:1});
   await staffBox.getByLabel("Assigned subject").selectOption({label:"Mathematics"});
   await staffBox.getByRole("checkbox").check();
-  await staffBox.getByRole("button").click();
-  const educator=await newPage();
-  await activate(educator,teacher,await staffBox.locator("output").innerText());
+  await staffBox.getByRole("button",{name:"Add teacher"}).click();
+  await expect(staffBox).toHaveCount(0);
+  await educator.goto("/live");
   await expect(educator).toHaveURL(/live\/teacher$/);
   const family=await newPage();
   await localLogin(family,"pilot-family@example.invalid");
@@ -140,7 +113,7 @@ test("pilot from public request to a family receiving marked homework",async({pa
   await expect(educator.getByRole("button",{name:"Approve and share marks"})).toHaveCount(0);
   await family.reload();
   await expect(family.getByText("Practice feedback from the teacher")).toBeVisible();
-  for(const current of [office,educator,family,page])await signOut(current);
+  for(const current of [office,educator,family])await signOut(current);
   for(const current of [office,educator,family])await current.close();
 });
 

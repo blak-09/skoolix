@@ -5,7 +5,7 @@ import { useActionState, useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
-import { StaffFields } from "./staff-fields";
+
 import { RolePicker } from "./role-picker";
 import type { Mode } from "@/lib/account-validation";
 import { authenticate, googleLogin } from "@/app/(live)/login/password";
@@ -23,7 +23,7 @@ function GoogleMark() {
   </svg>;
 }
 
-export function AccountForm({mode,google=false,join,passwordSignup=true}:{mode:Mode;passwordSignup?:boolean;join?:"parent"|"teacher";google?:boolean}) {
+export function AccountForm({mode,google=false,join,passwordSignup=true}:{mode:Mode;passwordSignup?:boolean;join?:"parent"|"teacher"|"admin";google?:boolean}) {
   const [error,submit,busy]=useActionState(authenticate.bind(null,mode),"");
   const [show,toggle]=useState(false);
   const [opening,setOpening]=useState(false);
@@ -31,7 +31,7 @@ export function AccountForm({mode,google=false,join,passwordSignup=true}:{mode:M
   const [email,setEmail]=useState("");
   const [name,setName]=useState("");
   const [phone,setPhone]=useState("");
-  const [interest,selectInterest]=useState<string>(join??"");
+
   const registering=mode==="register";
   const newPassword=["register","change","reset"].includes(mode);
   const login=mode==="login";
@@ -58,8 +58,8 @@ export function AccountForm({mode,google=false,join,passwordSignup=true}:{mode:M
   }
   const showForm=!registering||passwordSignup;
   return <div className="grid gap-5">
-    {(login||registering) && <Link className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-center font-semibold text-teal-900" href="/register-school">Register a school</Link>}
-    {!showForm && <p className="text-sm text-body">{google?"Use Google to get started. ":""}Password registration is currently closed. {join==="teacher"?"Sign in with the invited email, then activate your teacher code.":join==="parent"?"Sign in to request access for your child.":"School registration needs no staff code."}</p>}
+    {(login) && <Link className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-center font-semibold text-teal-900" href="/register-school">Register a school</Link>}
+    {!showForm && <p className="text-sm text-body">{google?"Use Google to get started. ":""}Password registration is currently closed. {join==="teacher"?"Sign in and enter your school code to request teacher access.":join==="parent"?"Sign in to request access for your child.":"School registration needs no staff code."}</p>}
     {google && (login||mode==="register") && <>
       <Button type="button" onClick={openGoogle} variant="secondary" className={control} loading={opening} disabled={busy||opening} icon={<GoogleMark/>}>
         {opening?"Opening Google…":"Continue with Google"}
@@ -70,11 +70,11 @@ export function AccountForm({mode,google=false,join,passwordSignup=true}:{mode:M
     </>}
     {showForm && <form action={submit} className="grid gap-4">
       {registering && <>
-        <RolePicker initial={join} onChange={selectInterest}/>
+        <RolePicker initial={join}/>
         <Field label="Full name" required mark={false}><Input className={control} name="full_name" autoComplete="name" minLength={2} maxLength={120} placeholder="First and last name" value={name} onChange={e=>setName(e.target.value)}/></Field>
       </>}
       {mode!=="change" && <Field label="Email address" required mark={false}><Input className={control} name="email" type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} maxLength={200} autoComplete="email" /></Field>}
-      {registering && <Field label="Mobile number" required><Input className={control} name="contact_phone" required type="tel" autoComplete="tel" maxLength={24} placeholder="Mobile number with country code" value={phone} onChange={e=>setPhone(e.target.value)}/></Field>}
+      {registering && <Field label="Mobile number (optional)"><Input className={control} name="contact_phone" type="tel" autoComplete="tel" maxLength={24} placeholder="Mobile number with country code" value={phone} onChange={e=>setPhone(e.target.value)}/></Field>}
       {(mode==="reset") && <Field label="Administrator reset token" required mark={false}><Input className={control+" tracking-[.24em]"} name="token" type="password" autoComplete="off" minLength={43} maxLength={43} /></Field>}
       {mode==="change" && <Field label="Current password" required><Input name="current" autoComplete="current-password" type={show?"text":"password"} /></Field>}
       {(newPassword || login) && <div className="relative">
@@ -86,13 +86,6 @@ export function AccountForm({mode,google=false,join,passwordSignup=true}:{mode:M
         </button>
       </div>}
       {registering && <Field label="Confirm password" required mark={false}><Input className={control} name="confirmPassword" type={show?"text":"password"} autoComplete="new-password" minLength={12} maxLength={72} placeholder="Repeat your password"/></Field>}
-      {registering && interest && (interest==="parent"?<fieldset className="grid gap-3">
-        <legend className="mb-3 font-semibold">Link a child</legend>
-        <Field label="School code" required><Input name="school" maxLength={6} required/></Field>
-        <Field label="Admission number" required><Input name="admission" maxLength={30} required/></Field>
-        <label>Relationship<select name="relation" className="block w-full rounded-lg border p-3"><option value="mother">Mother</option><option value="father">Father</option><option value="guardian">Guardian</option><option value="other">Other authorized guardian</option></select></label>
-        <label><input type="checkbox" name="consent" required/> I am authorized to request access and accept the <Link className="underline" href="/privacy">privacy notice</Link>.</label>
-      </fieldset>:<StaffFields/>)}
       {login && <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <label className="flex cursor-pointer items-center gap-2"><input className="size-4 accent-teal" type="checkbox" name="remember" /> Remember me</label>
         <Link className={link} href="/forgot-password">Forgot password?</Link>
