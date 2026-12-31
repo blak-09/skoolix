@@ -65,6 +65,10 @@ async function update(form: FormData) {
 
 const field = "min-h-11 rounded-lg border border-line p-2";
 const button = "min-h-11 rounded-lg bg-navy px-4 text-white";
+export function StudentImport(){
+  return <ImportPanel previewAction={preview} saveAction={update} />;
+}
+
 export async function SchoolSetup({groups,teachers,subjects}:{
   groups:GroupRow[]; teachers:TeacherRow[]; subjects:{id:string;name:string}[];
 }) {

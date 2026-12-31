@@ -2,14 +2,19 @@ import { getTranslations } from "next-intl/server";
 import { attendance, attendanceSummary, latestRecords } from "@/server/data/class-records";
 import { asViewer, type liveArea } from "@/server/live";
 
-export async function Records({ area, group = null, student = null }: {
-  area: NonNullable<Awaited<ReturnType<typeof liveArea>>>; group?: string | null; student?: string | null;
+export async function Records({ area, group = null, student = null, kind = null }: {
+  area: NonNullable<Awaited<ReturnType<typeof liveArea>>>; group?: string | null; student?: string | null; kind?: "remark"|"meeting"|"sports"|"attendance"|null;
 }) {
   const t = await getTranslations("live.records");
   const [summary, items] = await asViewer(area.viewer, tx => Promise.all([
     attendanceSummary(tx, area.org.org_id, group, student),
-    latestRecords(tx, area.org.org_id, group, student),
+    latestRecords(tx, area.org.org_id, group, student,kind),
   ]));
+  if(kind && kind!=="attendance")return <section className="mt-5 grid gap-3">
+    <h3 className="text-xl font-bold">{t(kind)}</h3>
+    {!items.length && <p>No entries yet.</p>}
+    {items.map(r=><article key={r.id} className="rounded-xl border border-line bg-white p-4"><time className="text-sm text-muted">{r.day}</time><p>{r.note}</p></article>)}
+  </section>;
   return <section className="mt-6 grid gap-3">
     <h2 className="text-xl font-bold">{t("report")}</h2>
     {!summary.length && <p>{t("empty")}</p>}

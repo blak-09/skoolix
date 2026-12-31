@@ -28,12 +28,13 @@ type RecordRow = {
   status: z.infer<typeof entry>["status"]; note: string;
 };
 
-export function latestRecords(tx: Tx, org: string, group: string | null, student: string | null) {
+export function latestRecords(tx: Tx, org: string, group: string | null, student: string | null, kind: string | null = null) {
   return tx.query<RecordRow>(
     `select r.id,r.student_id as student,s.full_name as name,r.day::text,r.kind,r.status,r.note
      from public.class_records r join public.students s on s.id=r.student_id
      where r.org_id=$1 and ($2::uuid is null or r.group_id=$2) and ($3::uuid is null or r.student_id=$3)
-     order by r.updated_at desc, r.id limit 30`, [org,group,student],
+       and ($4::text is null or r.kind=$4)
+     order by r.updated_at desc, r.id limit 30`, [org,group,student,kind],
   );
 }
 

@@ -42,7 +42,8 @@ async function save(form:FormData){
       const data=info.parse(Object.fromEntries(form));
       const [year]=await tx.query("select id from public.academic_years where org_id=$1 and is_current and label=$2",[org.org_id,data.year]);
       if(!year)throw Error("year");
-      await tx.query("select public.save_school_setup($1,$2::jsonb)",[org.org_id,JSON.stringify(data)]);
+      await tx.query("select pg_advisory_xact_lock(hashtext($1::text))",[org.org_id]);
+      await tx.query("select public.save_school_setup($1,coalesce(public.read_school_setup($1),'{}'::jsonb) || $2::jsonb)",[org.org_id,JSON.stringify(data)]);
       if(logo)await tx.query("update public.organizations set logo=$2,logo_mime='image/webp' where id=$1",[org.org_id,logo]);
     });
   }catch{redirect("/live/admin?setup=error#setup");}
@@ -70,7 +71,7 @@ export async function SetupGuide({notice,children}:{notice?:string;children:Reac
   return <>
     <div id="parent-instructions" data-on-dark className="mt-5 grid items-center gap-3 rounded-2xl bg-navy p-5 text-white md:grid-cols-2 md:px-7">
       <div><p className="mb-1 text-sm font-semibold text-teal-100">School code</p>
-      <CopySchoolCode code={data.join_code}/></div>
+      <CopySchoolCode code={data.join_code}/><Link className="mt-2 inline-block text-sm underline" href="/live/admin?view=letter">Print parent invitation</Link></div>
       <p className="text-sm leading-6">Share this code with teachers and parents. Parents also need the student’s admission number. You approve each request.</p>
     </div>
     {children}

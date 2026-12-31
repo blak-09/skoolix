@@ -54,3 +54,21 @@ it("requires an assigned teacher even for admin and rejects forged maxima", asyn
     [{no:"1",marks:1,max:2},{no:"1",marks:1,max:2}]])
     await expect(approve(ID.meenaA,JSON.stringify(marks))).rejects.toThrow(/invalid_marks/);
 });
+
+it("restricts a meeting to its approved parent and current class teacher",async()=>{
+  const submit=(user:string,teacher:string=ID.meenaA,child:string=ID.aarav)=>as(db,user,tx=>tx.query(
+    "insert into public.meeting_requests(org_id,group_id,student_id,teacher_id,requested_day,note) values($1,$2,$3,$4,$5,'Progress') returning id",
+    [ID.orgA,ID.group8B,child,teacher,day]));
+  for(const user of [ID.adminA,ID.raviA,ID.teacherB,ID.meenaA]) await expect(submit(user)).rejects.toThrow();
+  await expect(submit(ID.ashaA,ID.raviA)).rejects.toThrow();
+  await expect(submit(ID.ashaA,ID.meenaA,ID.kabir)).rejects.toThrow();
+  await expect(submit(ID.ashaA)).resolves.toHaveLength(1);
+  await expect(submit(ID.ashaA)).rejects.toThrow();
+  const read=(user:string)=>as(db,user,tx=>tx.query("select decision from public.meeting_requests"));
+  const decide=(user:string)=>as(db,user,tx=>tx.query("update public.meeting_requests set decision='accepted' returning id"));
+  for(const user of [ID.adminA,ID.raviA,ID.teacherB])expect(await read(user)).toHaveLength(0);
+  for(const user of [ID.ashaA,ID.raviA,ID.teacherB])expect(await decide(user)).toHaveLength(0);
+  expect(await decide(ID.meenaA)).toHaveLength(1);
+  expect(await decide(ID.meenaA)).toHaveLength(0);
+  expect(await read(ID.ashaA)).toEqual([{decision:"accepted"}]);
+});

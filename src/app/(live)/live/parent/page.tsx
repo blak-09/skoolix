@@ -1,3 +1,7 @@
+import {Meetings} from "@/components/live/meetings";
+import Link from "next/link";
+import {CalendarCheck,GraduationCap,MessageSquareHeart,NotebookPen} from "lucide-react";
+import {StatTile} from "@/components/ui/stat-tile";
 import { Refresh } from "@/components/live/refresh";
 import { RefreshChecks } from "@/components/live/refresh-checks";
 import { Records } from "@/components/live/records";
@@ -18,33 +22,58 @@ export async function generateMetadata() {
  * The parent's real screen. RLS returns only their approved children, only checked homework
  * and only published tests. Unapproved test marks and AI suggestions never reach this page.
  */
-export default async function ParentLive() {
+export default async function ParentLive({searchParams}:{searchParams:Promise<{view?:string;failed?:string}>}) {
   const area = await liveArea("parent");
   if (!area) return null; // the layout already says "no access"
   const t = await getTranslations("live.parent");
-  const kids = await asViewer(area.viewer, (tx) => parentChildren(tx, area.org.org_id));
+  const {view,failed}=await searchParams;
+  const record=["remark","sports","meeting","attendance"].find(k=>k===view) as "remark"|"sports"|"meeting"|"attendance"|undefined;
+  const titles=new Map(Object.entries({homework:"Homework",marks:"Marks",alerts:"Alerts",remark:"Remarks",sports:"Sports",meeting:"Meetings",attendance:"Attendance"}));
+  const [kids,stats] = await asViewer(area.viewer, async tx=>{
+    const children=await parentChildren(tx, area.org.org_id);
+    const stats=!view && children.length?await tx.query<{student_id:string;present:number;days:number;remarks:number}>(
+      `select student_id, count(*) filter(where kind='attendance' and status in ('present','late'))::int as present,
+       count(*) filter(where kind='attendance' and status<>'leave')::int as days,
+       count(*) filter(where kind='remark')::int as remarks
+       from public.class_records where org_id=$1 and student_id=any($2::uuid[]) group by student_id`,
+       [area.org.org_id,children.map(c=>c.studentId)]):[];
+    return [children,stats] as const;
+  });
   if (kids.length === 0) {
     const pending=await asViewer(area.viewer,async tx=>(await tx.query("select id from public.parent_links where org_id=$1 and parent_id=auth.uid() and status='pending' limit 1",[area.org.org_id])).length>0);
     return (
       <>
         <Refresh />
         {pending && <p role="status">Your request is pending school approval. You will be able to access your child&apos;s academic information once your school approves your account.</p>}
-      <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
+      <h1 className="font-display text-3xl font-bold text-navy">{titles.get(view||"")||t("title")}</h1>
         <p className="mt-2 text-lg text-body">{t("noChild")}</p>
       </>
     );
   }
   return (
     <>
-      <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
+      <h1 className="font-display text-3xl font-bold text-navy">{titles.get(view||"")||t("title")}</h1>
       {kids.some(k=>k.homework.some(h=>h.status==="checking")) && <RefreshChecks />}
-      {kids.map((k) => (
+      {failed && <p role="alert">Could not submit the meeting request. Check the date and class teacher assignment.</p>}
+      {view==="alerts" && <Link href="/live/account" className="inline-block py-3 font-semibold underline">Manage result emails</Link>}
+      {kids.map((k) => {
+        const statsForChild=stats.find(row=>row.student_id===k.studentId);
+        const latest=k.tests[0];
+        const homework=k.homework.filter(h=>view!=="marks"||(h.status==="checked" && h.checkedByKind==="teacher" && h.total!==null));
+        return (
         <section key={k.studentId} className="mt-6" aria-labelledby={`kid-${k.studentId}`}>
           <h2 id={`kid-${k.studentId}`} className="font-display text-2xl font-bold text-navy">
             {k.name} <span className="text-lg font-normal text-muted">· {k.groupName}</span>
           </h2>
 
-          <FamilySummary child={k} />
+          {!view && <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Link href="/live/parent?view=attendance"><StatTile className="h-full" label="Attendance" icon={<CalendarCheck/>} value={statsForChild?.days?Math.round(100*statsForChild.present/statsForChild.days):0} format={n=>statsForChild?.days?n+"%":"No records"} hint="Present or late, excluding leave"/></Link>
+            <Link href="/live/parent?view=homework"><StatTile className="h-full" label="Homework due" value={k.toDo.length} icon={<NotebookPen/>} tone={k.toDo.length?"warning":"success"}/></Link>
+            <Link href="/live/parent?view=marks"><StatTile className="h-full" label="Latest test" value={latest?.total??0} format={n=>latest?n+" / "+latest.max:"No marks"} icon={<GraduationCap/>} hint={latest?.title}/></Link>
+            <Link href="/live/parent?view=remark"><StatTile className="h-full" label="Teacher remarks" value={statsForChild?.remarks??0} icon={<MessageSquareHeart/>}/></Link>
+          </div>}
+          {(!view||view==="alerts"||view==="homework") && <FamilySummary child={k} />}
+          {(!view||view==="homework"||view==="alerts") && <>
           <h3 id={"due-" + k.studentId} className="mt-4 text-xl font-semibold text-navy">{t("toDo")}</h3>
           {k.toDo.length === 0 ? (
             <p className="text-base text-muted">{t("nothingDue")}</p>
@@ -63,18 +92,20 @@ export default async function ParentLive() {
             </ul>
           )}
 
+          </>}
+          {(!view||view==="homework"||view==="marks") && <>
           <h3 className="mt-6 text-xl font-semibold text-navy">{t("homework")}</h3>
-          {k.homework.length === 0 ? (
+          {homework.length === 0 ? (
             <p className="text-base text-muted">{t("noHomework")}</p>
           ) : (
             <ul className="mt-2 grid gap-3">
-              {k.homework.map((h) => (
+              {homework.map((h) => (
                 <Card as="li" key={h.id} className="grid gap-1 p-4">
                   <p className="text-lg font-semibold text-navy">{h.title}</p>
                   <p className="text-base text-muted">{h.subjectName}</p>
-                  {h.status === "checked" ? (
+                  {h.status === "checked" && h.checkedByKind==="teacher" && h.total!==null ? (
                     <>
-                      <p className="text-lg font-semibold text-success">{t("score", { n: h.total ?? 0, of: h.max })}</p>
+                      <p className="text-lg font-semibold text-success">{t("score", { n: h.total, of: h.max })}</p>
                       <p>{t("teacherChecked")}</p>
                       {h.marks?.map(m => <p key={m.no}>Q{m.no} · {m.marks} / {m.max}</p>)}
                       {h.feedback && <p className="rounded-[var(--radius-md)] bg-paper p-2 text-base text-ink">{h.feedback}</p>}
@@ -88,6 +119,8 @@ export default async function ParentLive() {
             </ul>
           )}
 
+          </>}
+          {(!view||view==="marks") && <>
           <h3 className="mt-6 text-xl font-semibold text-navy">{t("tests")}</h3>
           {k.tests.length === 0 ? (
             <p className="text-base text-muted">{t("noTests")}</p>
@@ -108,9 +141,11 @@ export default async function ParentLive() {
               ))}
             </ul>
           )}
-          <Records area={area} student={k.studentId} />
+          </>}
+          {view==="meeting" && <Meetings student={k.studentId}/>}
+          {(!view||record||view==="alerts") && <Records area={area} student={k.studentId} kind={record}/> }
         </section>
-      ))}
+      );})}
     </>
   );
 }
@@ -123,7 +158,7 @@ function FamilySummary({ child }: { child: ChildView }) {
     {!!(overdue + upcoming) && <a className="underline" href={"#due-" + child.studentId}>View assignments</a>}
     {!!rows.length && <details>
       <summary className="cursor-pointer font-semibold">Subject totals</summary>
-      <p>Based on released results shown below. These are not final grades.</p>
+      <p>Based on recent released results. These are not final grades.</p>
       {rows.map(row => <p key={row.name}>{row.name} · {row.count} results · {row.earned} / {row.possible}</p>)}
     </details>}
   </Card>;

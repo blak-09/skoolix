@@ -1,3 +1,4 @@
+import {Meetings} from "@/components/live/meetings";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
@@ -37,14 +38,15 @@ async function save(form: FormData) {
 
 const field = "min-h-11 max-w-full rounded-lg border border-line bg-surface px-3";
 const button = "min-h-11 rounded-lg bg-navy px-4 font-semibold text-white";
-export default async function Register({ searchParams }: { searchParams: Promise<{group?: string; day?: string; outcome?: string}> }) {
+export default async function Register({ searchParams }: { searchParams: Promise<{group?: string; day?: string; outcome?: string;view?:string;failed?:string}> }) {
   const area = await liveArea("teacher");
   if (!area) return null;
   const t = await getTranslations("live.records");
   const query = await searchParams;
+  const activity=activities.find(k=>k===query.view);
   const groups = await asViewer(area.viewer, tx => myGroups(tx, area.viewer.userId, area.org.org_id));
   const group = groups.find(g => g.group_id === query.group) ?? groups[0];
-  if (!group) return <p>{t("noGroups")}</p>;
+  if (!group) return <><h1 className="text-2xl font-bold">{t("title")}</h1><p>{t("noGroups")}</p></>;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const day = typeof query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.day) &&
     Number.isFinite(Date.parse(query.day)) && new Date(query.day).toISOString().startsWith(query.day) ? query.day : today;
@@ -56,6 +58,7 @@ export default async function Register({ searchParams }: { searchParams: Promise
     <h1 className="text-3xl font-bold">{t("title")}</h1>
     {query.outcome && <p role="status">{t(query.outcome === "saved" ? "saved" : "failed")}</p>}
     <form className="flex flex-wrap gap-3">
+      {activity && <input type="hidden" name="view" value={activity}/>}
       <select name="group" aria-label={t("group")} defaultValue={group.group_id} className={field}>
         {groups.map(g => <option value={g.group_id} key={g.group_id}>{g.group_name}</option>)}
       </select>
@@ -76,15 +79,17 @@ export default async function Register({ searchParams }: { searchParams: Promise
       </label>)}
       <button className={button} disabled={day > today || !students.length}>{t("save")}</button>
     </form>
-    <form action={save} className="grid gap-3 rounded-xl bg-surface p-4">
+    {query.failed && <p role="alert">Unable to update this meeting request.</p>}
+    {activity==="meeting" && <Meetings/>}
+    <form id="activity" key={(activity||"post")+day+group.group_id} action={save} className="grid gap-3 rounded-xl bg-surface p-4">
       <input type="hidden" name="group" value={group.group_id} />
       <h2 className="text-xl font-semibold">{t("activity")}</h2>
       <select name="student" className={field} aria-label={t("student")} required>
         <option value="">{t("student")}</option>
         {students.map(s => <option key={s.id} value={s.id}>{s.roll_no} {s.full_name}</option>)}
       </select>
-      <select name="kind" className={field} aria-label={t("activity")}>{activities.map(k=><option value={k} key={k}>{t(k)}</option>)}</select>
-      <input type="date" name="day" defaultValue={today} className={field} required aria-label={t("date")} />
+      <select defaultValue={activity} name="kind" className={field} aria-label={t("activity")}>{activities.map(k=><option value={k} key={k}>{t(k)}</option>)}</select>
+      <input type="date" name="day" defaultValue={day} className={field} required aria-label={t("date")} />
       <label>{t("note")}<textarea name="note" className={field+" block w-full"} required maxLength={500} /></label>
       <button className={button}>{t("post")}</button>
     </form>

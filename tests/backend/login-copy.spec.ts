@@ -18,7 +18,7 @@ test("admin sees real school totals", async ({ page }) => {
   await expect(page.getByText("Active students").locator("..").locator("dd")).toHaveText("3");
 });
 
-test("teacher records attendance and the linked family sees the report", async ({ page }, info) => {
+test("teacher records attendance and the linked family sees the report", async ({ page, browser }, info) => {
   test.skip(info.project.name !== "local");
   await login(page, "meena@sunrise.test", "teacher");
   await test.step("Homework supports private device review without cloud AI", () => checkHomework(page));
@@ -26,10 +26,21 @@ test("teacher records attendance and the linked family sees the report", async (
   await page.locator('select[name="roll:a0000000-0000-4000-8000-0000000000a1"]').selectOption("present");
   await page.getByRole("button",{name:"Save attendance"}).click();
   await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
-  await page.context().clearCookies();
-  await login(page,"asha@parents.test","parent");
-  await expect(page.getByText("Present",{exact:true}).first()).toBeVisible();
-  await expect(page.getByText("Present",{exact:true}).first().locator("..").locator("dd")).toHaveText("1");
+  const family=await browser.newPage({baseURL:info.project.use.baseURL});
+  await login(family,"asha@parents.test","parent");
+  await expect(family.getByText("Present",{exact:true}).first()).toBeVisible();
+  await expect(family.getByText("Present",{exact:true}).first().locator("..").locator("dd")).toHaveText("1");
+  await family.goto("/parent/meetings");
+  await family.getByLabel("Preferred date").first().fill(new Date(Date.now()+86400000).toISOString().slice(0,10));
+  await family.getByLabel("Reason for meeting").first().fill("Review learning goals");
+  await family.getByRole("button",{name:"Request class teacher meeting"}).first().click();
+  await expect(family.getByText("Review learning goals")).toBeVisible();
+  await page.goto("/teacher/meetings");
+  await page.locator("article").filter({hasText:"Review learning goals"}).getByRole("button",{name:"Accept date"}).click();
+  await expect(page.locator("article").filter({hasText:"Review learning goals"})).toContainText("accepted");
+  await family.reload();
+  await expect(family.locator("article").filter({hasText:"Review learning goals"})).toContainText("accepted");
+  await family.close();
 });
 
 test("two-page PDF stays private through review and reaches the family only after publish", async ({ page, browser }, info) => {

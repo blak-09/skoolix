@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/toast";
 
 /** Around the real (signed-in) screens: text for the browser, offline banner, toasts. No demo tools. */
 export async function LiveProviders({ children }: { children: ReactNode }) {
-  const messages = pickMessages(await getMessages(), ["live", "ui", "states", "status"]);
+  const messages = pickMessages(await getMessages(), ["nav", "live", "ui", "states", "status"]);
   return (
     <NextIntlClientProvider messages={messages}>
       <OfflineBanner />

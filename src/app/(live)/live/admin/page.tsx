@@ -1,3 +1,6 @@
+import {AdminTools} from "@/components/live/admin-tools";
+import {PrintButton} from "@/components/live/print-button";
+import {StudentImport} from "@/components/live/school-setup";
 import { Users, GraduationCap, School, Contact, Inbox, CalendarCheck, BookOpen, ClipboardList, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -11,20 +14,34 @@ import { dashboardCounts } from "@/server/data/admin";
 import { asViewer, liveArea } from "@/server/live";
 import { websiteAiConfig } from "@/lib/ai/config";
 
-export default async function AdminDashboard({searchParams}:{searchParams:Promise<{error?:string; setup?:string; saved?:string}>}) {
+export default async function AdminDashboard({searchParams}:{searchParams:Promise<{view?:string; error?:string; setup?:string; saved?:string}>}) {
   const area = await liveArea("admin");
   if (!area) return <NoAccess />;
+  const params=await searchParams;
+  const view=params.view;
+  if(view && ["audit","notifications","letter","requests","reports","import"].includes(view)){
+    return <LiveShell role="admin" orgName={area.org.org_name} links={[{href:"/live/directory",label:"Directory"}]}>
+      <Link href="/live/admin" className="mb-4 inline-block font-semibold underline print:hidden">School overview</Link>
+      {view==="import"?<><h1 className="text-3xl font-bold">Import students</h1><StudentImport/></>:
+        view==="reports"||view==="requests"?<>
+          <Refresh/>
+          <h1 className="text-3xl font-bold">{view==="reports"?"School reports":"Access requests"}</h1>
+          <Office area={area} view={view}/>
+          {view==="reports" && <><Records area={area}/><PrintButton/></>}
+        </>:<AdminTools view={view} saved={params.saved} error={params.error}/>}
+    </LiveShell>;
+  }
   const t = await getTranslations("live.admin");
   const [counts,[academic]]=await asViewer(area.viewer,tx=>Promise.all([
     dashboardCounts(tx,area.org.org_id),
-    tx.query<{today:number;expected:number;completed:number;pending:number}>(`
+    tx.query<{alerts:{requests?:boolean;reviews?:boolean}|null;today:number;expected:number;completed:number;pending:number}>(`
     with homework as (
       select latest.status from public.homework_assignments h join public.enrollments e on e.group_id=h.group_id
       join public.students s on s.id=e.student_id and s.status='active'
       left join lateral (select status from public.homework_submissions c where c.assignment_id=h.id
         and c.student_id=e.student_id order by attempt_no desc limit 1) latest on true
       where h.org_id=$1 and latest.status is distinct from 'excused')
-    select (select count(distinct student_id)::int from public.class_records where org_id=$1 and day=(now() at time zone 'Asia/Kolkata')::date and kind='attendance') today,
+    select public.read_school_setup($1)->'alerts' as alerts, (select count(distinct student_id)::int from public.class_records where org_id=$1 and day=(now() at time zone 'Asia/Kolkata')::date and kind='attendance') today,
       count(*)::int expected, (count(*) filter(where status='checked'))::int completed,
       (count(*) filter(where status='needs_teacher')+(select count(*) from public.test_copies where org_id=$1 and status in ('needs_teacher','suggested')))::int pending
     from homework`,[area.org.org_id]),
@@ -50,8 +67,21 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
       <h1 className="font-display text-3xl font-bold text-navy">{t("title")}</h1>
       <p className="mt-2 text-body">{t(websiteAiConfig() ? "configured" : "manual")}</p>
 
+        <dl className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {metrics.map(([label,value,Icon])=>
+            <div key={label} className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+              <dt className="flex items-center justify-between gap-1 text-sm font-medium text-muted">{label}<Icon aria-hidden className="size-5 shrink-0 text-teal-800"/></dt>
+              <dd className="mt-2 font-display text-3xl font-bold tabular-nums text-navy">{value}</dd>
+            </div>)}
+        </dl>
+      {((counts.pending_links>0 && academic.alerts?.requests!==false)||(academic.pending>0 && academic.alerts?.reviews!==false)) &&
+        <section className="mt-4 rounded-xl border-l-4 border-orange-400 bg-white p-4">
+          <h2 className="font-bold">Needs attention</h2>
+          {counts.pending_links>0 && academic.alerts?.requests!==false && <Link className="block py-2 underline" href="/live/admin?view=requests">{counts.pending_links} pending family {counts.pending_links===1?"request":"requests"}</Link>}
+          {academic.pending>0 && academic.alerts?.reviews!==false && <p>{academic.pending} {academic.pending===1?"copy":"copies"} awaiting teacher review</p>}
+        </section>}
       <SetupGuide notice={(await searchParams).setup}>
-        <nav aria-label="School shortcuts" className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <nav aria-label="School shortcuts" className="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
           {actions.map(([label,href,Icon])=>{
             const content=<><Icon aria-hidden className="size-5 shrink-0 text-teal-800"/>{label}<ArrowUpRight aria-hidden className="ml-auto hidden size-4 sm:block"/></>;
             const style="flex min-h-14 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-navy hover:border-teal hover:bg-teal-50";
@@ -59,13 +89,6 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
               <Link key={href} className={style} href={href}>{content}</Link>;
           })}
         </nav>
-        <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {metrics.map(([label,value,Icon])=>
-            <div key={label} className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
-              <dt className="flex items-center justify-between gap-1 text-sm font-medium text-muted">{label}<Icon aria-hidden className="size-5 shrink-0 text-teal-800"/></dt>
-              <dd className="mt-2 font-display text-3xl font-bold tabular-nums text-navy">{value}</dd>
-            </div>)}
-        </dl>
         <section className="mt-4 rounded-2xl border border-line bg-white p-5">
           <h2 className="flex items-center gap-2 font-bold text-navy"><ClipboardList aria-hidden className="size-5 text-teal-800"/>Academic activity</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-3">

@@ -105,17 +105,19 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
   const params=new URLSearchParams({role:admin?"admin":"teacher",q,group:group??"",status,sort});
   return <LiveShell role={area.org.role} orgName={area.org.org_name} links={[{href:admin?"/live/admin":"/live/teacher",label:"Dashboard"}]}>
     <h1 className="text-3xl font-bold">School directory</h1>
+    {admin && <Link href="/live/admin?view=import" className="inline-flex min-h-11 items-center font-semibold underline">Import students from CSV</Link>}
     {p.error && <p role="alert">Update failed. Check for duplicates and confirm access.</p>}
     {p.saved && <p role="status">Saved.</p>}
-    {admin && <details className={panel}><summary>School, classes and staff</summary>
+    {admin && <details className={panel} open={["branding","teachers","groups"].includes(p.view)}><summary>School, classes and staff</summary>
       <form action={edit} className={panel}>
-        <label>School name <input className={field} name="name" defaultValue={area.org.org_name} required/></label>
+        <label id="branding">School name <input className={field} name="name" defaultValue={area.org.org_name} required/></label>
         <label>School color <input type="color" name="color" defaultValue={area.org.primary_color}/></label>
         <button name="action" value="brand" className={button}>Save branding</button></form>
       <form action={edit} className={panel}>
-        <label>Class or batch <input className={field} name="name" required maxLength={60}/></label>
+        <label id="groups">Class or batch <input className={field} name="name" required maxLength={60}/></label>
         <button name="action" value="group" className={button}>Add class</button></form>
       <p>Share your school code and <Link className="underline" href="/live/admin#school-tools">approve teacher requests</Link> on the dashboard.</p>
+      <h2 id="teachers" className="text-xl font-bold">Teachers</h2>
       <details><summary>Optional private invitation</summary>
       <form action={edit} className={panel}>
         <label>Teacher email <input type="email" className={field} name="email" required/></label>
