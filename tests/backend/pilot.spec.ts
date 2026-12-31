@@ -35,6 +35,32 @@ test("pilot from school creation to a family receiving marked homework",async({p
   await office.goto("/register-school");
   await expect(office).toHaveURL(/live\/admin$/);
   const setup=office.locator("#setup");
+  await office.locator("#family-requests").waitFor();
+  await office.evaluate(()=>{
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
+      writeText:async(value:string)=>{document.body.dataset.copied=value;}
+    }});
+  });
+  await office.getByRole("button",{name:"Copy code"}).click();
+  await expect(office.locator("body")).toHaveAttribute("data-copied",await office.locator("#parent-instructions strong").innerText());
+  for(const width of [1280,375]){
+    await office.setViewportSize({width,height:860});
+    await expect.poll(()=>office.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+    await office.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+    await expect(office.getByRole("button",{name:"Sign out",exact:true})).toBeInViewport();
+    await office.screenshot({path:info.outputPath("overview-"+width+".png")});
+    await office.locator("summary").filter({hasText:"Requests, invitations and AI usage"}).click();
+    await expect(office.getByText("AI checks this month")).toBeVisible();
+    await office.locator("summary").filter({hasText:"Requests, invitations and AI usage"}).click();
+    for(const id of ["school-tools","subjects","attendance","family-requests"]){
+      await office.locator('a[href="#'+id+'"]').first().click();
+      await expect(office.locator("#"+id)).toBeInViewport();
+    }
+  }
+  await office.evaluate(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined}));
+  await office.getByRole("button",{name:"Copy code"}).click();
+  await expect(office.getByText("Select and copy the code manually.")).toBeVisible();
+  await office.setViewportSize({width:1280,height:860});
   for(const [key,value] of Object.entries({official:admin,mobile:"9888888888",city:"Mumbai",state:"Maharashtra",students:"1",teachers:"1",adminName:"Synthetic Principal",adminPhone:"9888888888",designation:"Director"}))
     await setup.locator("[name="+key+"]").fill(value);
   await setup.getByRole("button",{name:"Save profile and year"}).click();
@@ -42,7 +68,8 @@ test("pilot from school creation to a family receiving marked homework",async({p
   await office.reload();
   await expect(setup.locator("[name=official]")).toHaveValue(admin);
   const schoolCode=await office.locator("#parent-instructions strong").innerText();
-  await office.goto("/live/directory");
+  await office.getByRole("link",{name:"Classes & students"}).click();
+  await expect(office).toHaveURL(/live\/directory$/);
   const open=async()=>{const el=office.locator("details").filter({hasText:"School, classes and staff"}).first();
     if(await el.getAttribute("open")===null)await el.locator("summary").first().click();};
   await open();

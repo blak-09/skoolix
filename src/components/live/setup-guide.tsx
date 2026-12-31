@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {CopySchoolCode} from "./copy-school-code";
 import {redirect} from "next/navigation";
 import {z} from "zod";
 import sharp from "sharp";
@@ -50,7 +51,7 @@ async function save(form:FormData){
 
 const field="block min-h-11 w-full rounded-lg border border-line px-3";
 const button="min-h-11 rounded-lg bg-navy px-4 text-white";
-export async function SetupGuide({notice}:{notice?:string}){
+export async function SetupGuide({notice,children}:{notice?:string;children:React.ReactNode}){
   const data=await inArea("admin",async(tx,{org,viewer})=>{
     const [r]=await tx.query<{profile:z.infer<typeof info>|null;year:string;join_code:string;done:boolean;classes:boolean;subjects:boolean;staff:boolean;enrolled:boolean;family:boolean}>(`
       select public.read_school_setup(o.id) profile,o.join_code,o.setup_completed_at is not null as done,
@@ -67,14 +68,15 @@ export async function SetupGuide({notice}:{notice?:string}){
   const steps=[!!p?.official,p?.year===data.year,data.classes,data.subjects,data.staff,data.enrolled,data.family,data.done];
   const count=steps.filter(Boolean).length;
   return <>
-    <div id="parent-instructions" className="mt-5 rounded-xl bg-navy p-5 text-white">
-      <p>School code</p>
-      <strong className="text-3xl tracking-widest">{data.join_code}</strong>
-      <p className="mt-2">Share this code with teachers and parents. Approve their requests below. Parents also need the student’s admission number.</p>
+    <div id="parent-instructions" data-on-dark className="mt-5 grid items-center gap-3 rounded-2xl bg-navy p-5 text-white md:grid-cols-2 md:px-7">
+      <div><p className="mb-1 text-sm font-semibold text-teal-100">School code</p>
+      <CopySchoolCode code={data.join_code}/></div>
+      <p className="text-sm leading-6">Share this code with teachers and parents. Parents also need the student’s admission number. You approve each request.</p>
     </div>
-    <details className="mt-6 rounded-xl border border-line bg-white p-4" id="setup" open={!!notice||!data.done}>
+    {children}
+    <details className="mt-6 scroll-mt-44 rounded-xl border border-line bg-white p-5" id="setup" open={!!notice||!data.done}>
     <summary className="cursor-pointer font-semibold">School setup · {count} of 8</summary>
-    <progress className="my-3 w-full" value={count} max={8} aria-label="Setup steps completed"/>
+    <progress className="my-3 h-2 w-full accent-teal" value={count} max={8} aria-label="Setup steps completed"/>
     {notice==="error"&&<p role="alert">Check the required fields, logo and remaining steps.</p>}
     {notice==="saved"&&<p role="status">Setup progress saved.</p>}
     <form action={save} className="grid gap-3 sm:grid-cols-2">
@@ -88,7 +90,7 @@ export async function SetupGuide({notice}:{notice?:string}){
     </form>
     <ol className="my-4 grid gap-3">
       {["Add classes or batches","Review subjects in school setup","Approve teachers and assign classes","Enroll students or import CSV","Approve parent requests"].map((title,i)=>
-        <li key={title}>{i+3}. <Link className="underline" href={i===1||i===2?"/live/admin#school-tools":i===4?"#parent-instructions":"/live/directory"}>{title}</Link> · {steps[i+2]?"Ready":"Pending"}</li>)}
+        <li key={title}>{i+3}. <Link className="underline" href={i===1?"#subjects":i===2?"#school-tools":i===4?"#family-requests":"/live/directory"}>{title}</Link> · {steps[i+2]?"Ready":"Pending"}</li>)}
     </ol>
     <form className="mt-3" action={save}><button disabled={!steps.slice(0,7).every(Boolean)||data.done} name="action" value="complete" className={button+" disabled:opacity-50"}>8. {data.done?"Setup complete":"Complete setup"}</button></form>
   </details></>;

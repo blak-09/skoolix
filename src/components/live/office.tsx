@@ -87,7 +87,9 @@ export async function Office({area}:{area:NonNullable<Awaited<ReturnType<typeof 
       pending:pending.filter(r=>r.status==="pending"),
     };
   });
-  return <div className="mt-6 grid gap-4">
+  return <div className="mt-6 grid min-w-0 gap-4 [&>details]:rounded-xl [&>details]:border [&>details]:border-line [&>details]:bg-white [&>details]:px-4 [&>details>summary]:cursor-pointer [&>details>summary]:py-4 [&>details>summary]:font-semibold [&>details>p]:border-t [&>details>p]:border-line [&>details>p]:py-3">
+    <h2 className="font-display text-2xl font-bold text-navy">Access requests</h2>
+    {!data.applicants.length && <p className="text-muted">No pending teacher requests.</p>}
     {data.applicants.length>0 && <section className="grid gap-3">
       <h2 className="text-xl font-bold">Teacher requests ({data.applicants.length})</h2>
       {data.applicants.map(r=><form action={teacherDecision} key={r.id} className="grid gap-3 rounded-xl border border-line bg-surface p-4">
@@ -107,15 +109,17 @@ export async function Office({area}:{area:NonNullable<Awaited<ReturnType<typeof 
         </div>
       </form>)}
     </section>}
-    <SchoolSetup groups={data.groups} teachers={data.teachers} subjects={data.subjects} />
-    <details><summary>{setup("results")}</summary>
-      {data.results.map((r,i)=><p key={i}>{r.name} · {setup("hw")} {r.hw} · {setup("tests")} {r.tests}</p>)}
+    <div id="family-requests" className="scroll-mt-44">{data.pending.length ? <FamilyRequests role="admin" pending={data.pending} /> : <p className="text-muted">No pending parent requests.</p>}</div>
+    <section id="subjects" className="scroll-mt-44">
+      <h2 className="mb-3 font-display text-2xl font-bold text-navy">School management</h2>
+      <SchoolSetup groups={data.groups} teachers={data.teachers} subjects={data.subjects} />
+    </section>
+    <details><summary>{setup("results")}</summary>{!data.results.length && <p className="text-muted">No records yet.</p>}{data.results.map((r,i)=><p key={i}>{r.name} · {setup("hw")} {r.hw} · {setup("tests")} {r.tests}</p>)}
     </details>
-    <FamilyRequests role="admin" pending={data.pending} />
-    <details><summary>{t("groups")}</summary>{data.groups.map(r=><p key={r.id}>{r.name} · {r.class_teacher_name} · {r.students}</p>)}</details>
-    <details><summary>{t("teachers")}</summary>{data.teachers.map(r=><p key={r.user_id}>{r.name ?? r.email} · {r.status}</p>)}</details>
-    <details><summary>{setup("assign")}</summary>{data.assignments.map(r=><p key={r.id}>{r.teacher} · {r.group_name} · {r.subject}</p>)}</details>
-    <details><summary>{t("students")}</summary>{data.students.map(r=><p key={r.id}>{r.group_name} · {r.admission_no} · {r.full_name}</p>)}</details>
-    <details><summary>{t("audit")}</summary>{data.audit.map((r,i)=><p key={i}>{r.table_name} · {r.action}</p>)}</details>
+    <details><summary>{t("groups")}</summary>{!data.groups.length && <p className="text-muted">No records yet.</p>}{data.groups.map(r=><p key={r.id}>{r.name} · {r.class_teacher_name} · {r.students}</p>)}</details>
+    <details><summary>{t("teachers")}</summary>{!data.teachers.length && <p className="text-muted">No records yet.</p>}{data.teachers.map(r=><p key={r.user_id}>{r.name ?? r.email} · {r.status}</p>)}</details>
+    <details><summary>{setup("assign")}</summary>{!data.assignments.length && <p className="text-muted">No records yet.</p>}{data.assignments.map(r=><p key={r.id}>{r.teacher} · {r.group_name} · {r.subject}</p>)}</details>
+    <details><summary>{t("students")}</summary>{!data.students.length && <p className="text-muted">No records yet.</p>}{data.students.map(r=><p key={r.id}>{r.group_name} · {r.admission_no} · {r.full_name}</p>)}</details>
+    <details><summary>{t("audit")}</summary>{!data.audit.length && <p className="text-muted">No records yet.</p>}{data.audit.map((r,i)=><p key={i}>{r.table_name} · {r.action}</p>)}</details>
   </div>;
 }

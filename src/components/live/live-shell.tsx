@@ -17,20 +17,21 @@ export async function LiveShell({ orgName, links, children, role, account=false 
   return (
     <>
       <PrivateHistory/>
-      <header style={brand?{borderTop:"4px solid "+brand}:undefined} className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-          <p className="min-w-0 flex-1 truncate font-display text-lg font-bold text-navy">{orgName}</p>
+      <header style={brand?{borderTop:"4px solid "+brand}:undefined} className="md:sticky md:top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-4 px-4 py-2">
+          <p className="min-w-0 flex-1 basis-0 truncate font-display text-lg font-bold text-navy">{orgName}</p>
           {role && <span className="rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-800">{role==="platform"?"Platform admin":roleNames[role]}</span>}
-          <nav aria-label={t("nav")} className="flex flex-wrap gap-1">
-            {!account && <Link href="/live/account" className="inline-flex min-h-11 items-center px-3 font-semibold">Account</Link>}
+          <div aria-hidden className="order-2 w-full md:hidden"/>
+          <nav aria-label={t("nav")} className="flex flex-wrap gap-1 max-md:order-3 max-md:mr-auto">
+            {!account && <Link href="/live/account" className="inline-flex min-h-11 items-center px-2 font-semibold">Account</Link>}
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 font-semibold text-navy hover:bg-navy-50">
+              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-2 font-semibold text-navy hover:bg-navy-50">
                 {l.label}
               </Link>
             ))}
           </nav>
-          <LanguageSwitch locale={locale} label={t("language")} />
-          <form action={signOut}>
+          <LanguageSwitch className="max-md:order-4" locale={locale} label={t("language")} />
+          <form action={signOut} className="max-md:order-1">
             <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-3 font-semibold text-muted hover:bg-navy-50">
               <LogOut className="size-5" aria-hidden />
               {t("signOut")}
@@ -38,7 +39,7 @@ export async function LiveShell({ orgName, links, children, role, account=false 
           </form>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-16 pt-5">
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 [overflow-wrap:anywhere]">
         {children}
       </main>
     </>
