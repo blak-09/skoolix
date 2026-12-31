@@ -28,7 +28,6 @@ export function identityStatements(ctx: RequestContext): { sql: string; params: 
   const claims = JSON.stringify(ctx.userId ? { sub: ctx.userId, role } : { role });
   return [
     { sql: `set local role ${role}`, params: [] },
-    { sql: "select set_config('request.jwt.claims', $1, true)", params: [claims] },
-    { sql: "select set_config('app.client_ip', $1, true)", params: [ctx.ip ?? ""] },
+    { sql: "select set_config('request.jwt.claims', $1, true), set_config('app.client_ip', $2, true)", params: [claims, ctx.ip ?? ""] },
   ];
 }

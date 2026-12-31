@@ -67,21 +67,24 @@ export async function Office({area}:{area:NonNullable<Awaited<ReturnType<typeof 
   const org=area.org.org_id;
   const data=await asViewer(area.viewer, async tx=>{
     const year=await currentYearId(tx,org);
-    return {
-      groups:year ? await listGroups(tx,org,year) : [],
-      students:year ? await listStudents(tx,org,year,{}) : [],
-      teachers:await listTeachers(tx,org),
-      subjects:await listSubjects(tx,org),
-      assignments:await listAssignments(tx,org),
-      results:await tx.query<{name:string; hw:number; tests:number}>(
+    const [groups,students,teachers,subjects,assignments,results,applicants,pending,audit]=await Promise.all([
+      year ? listGroups(tx,org,year) : [],
+      year ? listStudents(tx,org,year,{}) : [],
+      listTeachers(tx,org),
+      listSubjects(tx,org),
+      listAssignments(tx,org),
+      tx.query<{name:string; hw:number; tests:number}>(
         `select g.name,
            (select count(*)::int from public.homework_submissions s where s.group_id=g.id and s.status='checked' and s.checked_by is not null) as hw,
            (select count(*)::int from public.test_copies c where c.group_id=g.id and c.status='published' and c.approved_by is not null) as tests
          from public.groups g where g.org_id=$1 and g.academic_year_id=$2 order by g.name`,[org,year]),
-      applicants:await tx.query<{id:string;full_name:string|null;email:string}>("select * from public.teacher_requests_for_admin($1)",[org]),
-      pending:(await listParentRequests(tx,org)).filter(r=>r.status==="pending"),
-      audit:await tx.query<{table_name:string; action:string}>(
+      tx.query<{id:string;full_name:string|null;email:string}>("select * from public.teacher_requests_for_admin($1)",[org]),
+      listParentRequests(tx,org),
+      tx.query<{table_name:string; action:string}>(
         "select table_name, action from public.audit_log where org_id=$1 order by created_at desc limit 20",[org]),
+    ]);
+    return {groups,students,teachers,subjects,assignments,results,applicants,audit,
+      pending:pending.filter(r=>r.status==="pending"),
     };
   });
   return <div className="mt-6 grid gap-4">

@@ -56,3 +56,24 @@ it("does not start a session when the provider still requires confirmation",asyn
   expect(await authenticate("register","",form())).toContain("email verification");
   expect(complete).not.toHaveBeenCalled();
 });
+
+it("handles admin signup without an activation code and redirects to school setup",async()=>{
+  vi.stubEnv("SKOOLIX_PASSWORD_SIGNUP","1");
+  const data=form();
+  data.set("interest","admin");
+  data.delete("contact_phone");
+  provider.signUp.mockResolvedValue({data:{session},error:null});
+  await expect(authenticate("register","",data)).rejects.toThrow("/live/join?role=admin");
+  expect(complete).toHaveBeenCalledOnce();
+});
+
+it("distinguishes throttling, provider outages and session setup failures without exposing raw errors",async()=>{
+  vi.stubEnv("SKOOLIX_PASSWORD_SIGNUP","1");
+  provider.signUp.mockResolvedValue({data:{session:null},error:{code:"over_email_send_rate_limit",status:429}});
+  expect(await authenticate("register","",form())).toContain("Too many attempts");
+  provider.signInWithPassword.mockResolvedValue({data:{session:null},error:{status:503}});
+  expect(await authenticate("login","",form())).toContain("service unavailable");
+  provider.signInWithPassword.mockResolvedValue({data:{session},error:null});
+  complete.mockRejectedValueOnce(new Error("synthetic provider detail"));
+  expect(await authenticate("login","",form())).toContain("could not start your session");
+});

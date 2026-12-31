@@ -32,6 +32,8 @@ test("pilot from school creation to a family receiving marked homework",async({p
   await office.getByLabel("School or coaching centre name").fill(school);
   await office.getByRole("button",{name:"Create school"}).click();
   await expect(office).toHaveURL(/live\/admin$/);
+  await office.goto("/register-school");
+  await expect(office).toHaveURL(/live\/admin$/);
   const setup=office.locator("#setup");
   for(const [key,value] of Object.entries({official:admin,mobile:"9888888888",city:"Mumbai",state:"Maharashtra",students:"1",teachers:"1",adminName:"Synthetic Principal",adminPhone:"9888888888",designation:"Director"}))
     await setup.locator("[name="+key+"]").fill(value);

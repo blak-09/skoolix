@@ -80,10 +80,11 @@ export default async function Join({searchParams}:{searchParams:Promise<{error?:
   if (!viewer) redirect("/login");
   const params=await searchParams;
   const picked=schoolRole.safeParse(params.role);
-  const [last]=await (await getDb()).asSystem(tx=>tx.query<{event:string}>(
+  const [last]=picked.success||params.error?[]:await (await getDb()).asSystem(tx=>tx.query<{event:string}>(
     "select event from private.activity where actor=$1 and event in ('interest_teacher','interest_admin','interest_parent') order by id desc limit 1",[viewer.userId]));
   const preference=schoolRole.safeParse(last?.event.slice(9));
   const role=params.error?"parent":picked.success?picked.data:preference.success?preference.data:null;
+  if(role==="admin" && viewer.memberships.some(m=>m.role==="admin")) redirect("/live/admin");
   const requests=role==="teacher"?await asViewer(viewer,tx=>tx.query<{name:string;status:string}>("select * from public.my_teaching_requests()")):[];
   const t = await getTranslations("live.family");
   const field="block min-h-11 w-full rounded-lg border border-line bg-surface px-3";

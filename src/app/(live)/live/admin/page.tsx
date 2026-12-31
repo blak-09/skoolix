@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {SetupGuide} from "@/components/live/setup-guide";
 import { Refresh } from "@/components/live/refresh";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -12,8 +13,9 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
   const area = await liveArea("admin");
   if (!area) return <NoAccess />;
   const t = await getTranslations("live.admin");
-  const counts = await asViewer(area.viewer, (tx) => dashboardCounts(tx, area.org.org_id));
-  const [academic]=await asViewer(area.viewer,tx=>tx.query<{today:number;expected:number;completed:number;pending:number}>(`
+  const [counts,[academic]]=await asViewer(area.viewer,tx=>Promise.all([
+    dashboardCounts(tx,area.org.org_id),
+    tx.query<{today:number;expected:number;completed:number;pending:number}>(`
     with homework as (
       select latest.status from public.homework_assignments h join public.enrollments e on e.group_id=h.group_id
       join public.students s on s.id=e.student_id and s.status='active'
@@ -23,7 +25,8 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
     select (select count(distinct student_id)::int from public.class_records where org_id=$1 and day=(now() at time zone 'Asia/Kolkata')::date and kind='attendance') today,
       count(*)::int expected, (count(*) filter(where status='checked'))::int completed,
       (count(*) filter(where status='needs_teacher')+(select count(*) from public.test_copies where org_id=$1 and status in ('needs_teacher','suggested')))::int pending
-    from homework`,[area.org.org_id]));
+    from homework`,[area.org.org_id]),
+  ]));
   const saved = Number((await searchParams).saved);
   const cost = new Intl.NumberFormat(await getLocale(), { style: "currency", currency: "INR" });
   return (
@@ -46,8 +49,8 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
       {(await searchParams).error && <p role="alert">{(await getTranslations("live.family"))("failed")}</p>}
       {Number.isSafeInteger(saved) && saved>0 && <p role="status">{(await getTranslations("live.setup"))("saved",{n:saved})}</p>}
       <SetupGuide notice={(await searchParams).setup}/>
-      <div id="school-tools"><Office area={area} /></div>
-      <Records area={area} />
+      <div id="school-tools"><Suspense fallback={<p role="status">Loading classes and requests...</p>}><Office area={area} /></Suspense></div>
+      <Suspense fallback={<p role="status">Loading attendance...</p>}><Records area={area} /></Suspense>
     </LiveShell>
   );
 }
