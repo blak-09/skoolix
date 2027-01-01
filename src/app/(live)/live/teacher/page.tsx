@@ -35,15 +35,17 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
     myGroups(tx,area.viewer.userId,area.org.org_id),
     tx.query<{count:number}>("select count(distinct student_id)::int as count from public.class_records where org_id=$1 and kind='attendance' and day=(now() at time zone 'Asia/Kolkata')::date and group_id in (select public.my_teacher_group_ids())",[area.org.org_id]),
   ]));
-  const hw=view==="review"?homework.filter(h=>h.ready+h.look+h.checking>0):homework;
-  const tests=view==="review"?exams.filter(x=>!x.publishedAt && x.copies>0):exams;
+  const hw=view==="tests"?[]:view==="review"?homework.filter(h=>h.ready+h.look+h.checking>0):homework;
+  const tests=view==="homework"?[]:view==="review"?exams.filter(x=>!x.publishedAt && x.copies>0):exams;
   const title=view==="homework"?t("homework"):view==="tests"?t("tests"):view==="scan"?"Scan copies":view==="review"?"Copy review":t("title");
   const todo = hw.reduce((n, h) => n + h.ready + h.look, 0) + tests.reduce((n, x) => n + x.suggested + x.look, 0);
+  const publishing=tests.filter(x=>!x.publishedAt && x.approved>0).length;
+  const checking=hw.reduce((sum,h)=>sum+h.checking,0)+tests.reduce((sum,x)=>sum+x.checking,0);
   return (
     <>
       <Refresh />
       <h1 className="font-display text-3xl font-bold text-navy">{title}</h1>
-      <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : t("allClear")}</p>
+      <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : checking?checking+" being checked":publishing?"Approved marks are ready for publication.":t("allClear")}</p>
       {(await searchParams).error && <p role="alert">Request could not be updated. Check the request and provide a reason when declining.</p>}
       {view==="scan" && <p className="mt-4 rounded-xl bg-white p-4">Select a test and student to upload a private photo or PDF. For homework, open an assignment to upload a copy or review family submissions.</p>}
       {view==="review" && <p className="mt-4 rounded-xl bg-white p-4">Open a submission to review available suggestions or grade it manually. Only a teacher can release marks.</p>}

@@ -23,13 +23,36 @@ test("teacher records attendance and the linked family sees the report", async (
   await login(page, "meena@sunrise.test", "teacher");
   await test.step("Homework supports private device review without cloud AI", () => checkHomework(page));
   await page.goto("/live/teacher/records");
-  await page.locator('select[name="roll:a0000000-0000-4000-8000-0000000000a1"]').selectOption("present");
+  const learner=page.locator('select[name="roll:a0000000-0000-4000-8000-0000000000a1"]');
+  await learner.selectOption("absent");
+  await page.getByRole("button",{name:"Mark remaining present"}).click();
+  await expect(learner).toHaveValue("absent");
+  await expect(page.locator('select[name="roll:a0000000-0000-4000-8000-0000000000a2"]')).toHaveValue("present");
+  await page.getByRole("button",{name:"Undo changes"}).click();
+  await expect(learner).toHaveValue("");
+  await expect(page.getByRole("button",{name:"Save attendance"})).toBeDisabled();
+  await learner.selectOption("present");
   await page.getByRole("button",{name:"Save attendance"}).click();
   await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
   const family=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(family,"asha@parents.test","parent");
   await expect(family.getByText("Present",{exact:true}).first()).toBeVisible();
   await expect(family.getByText("Present",{exact:true}).first().locator("..").locator("dd")).toHaveText("1");
+  await expect(family.getByText("100%",{exact:true}).first()).toBeVisible();
+  await page.reload();
+  await expect(learner).toHaveValue("present");
+  for(const [route,kind] of [["remarks","remark"],["sports","sports"]]){
+    await page.goto("/teacher/"+route);
+    const form=page.locator("#activity");
+    await form.locator("[name=student]").selectOption("a0000000-0000-4000-8000-0000000000a1");
+    await form.getByLabel("Message to approved parents").fill("Synthetic update for "+kind);
+    await form.getByRole("button",{name:"Share with family"}).click();
+    await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
+    await expect(form.locator("select[name=kind]")).toHaveValue(kind);
+    await family.goto("/parent/"+route);
+    await expect(family.getByText("Synthetic update for "+kind)).toBeVisible();
+    await expect(family.getByText("Synthetic update for "+(kind==="sports"?"remark":"sports"))).toHaveCount(0);
+  }
   await family.goto("/parent/meetings");
   await family.getByLabel("Preferred date").first().fill(new Date(Date.now()+86400000).toISOString().slice(0,10));
   await family.getByLabel("Reason for meeting").first().fill("Review learning goals");

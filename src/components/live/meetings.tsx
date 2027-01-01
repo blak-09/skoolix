@@ -1,3 +1,4 @@
+import {Submit} from "./submit";
 import {getNow} from "next-intl/server";
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
@@ -67,8 +68,8 @@ export async function Meetings({student}:{student?:string}){
       <p>{r.note}</p>
       {!student && r.decision==="pending" && <form action={decideMeeting} className="mt-2 flex gap-3">
         <input type="hidden" name="id" value={r.id}/>
-        <button name="decision" value="accepted" className="min-h-11 rounded-lg bg-navy px-4 text-white">Accept date</button>
-        <button name="decision" value="declined" className="min-h-11 rounded-lg border px-4">Decline</button>
+        <Submit name="decision" value="accepted" className="min-h-11 rounded-lg bg-navy px-4 text-white">Accept date</Submit>
+        <Submit name="decision" value="declined" className="min-h-11 rounded-lg border px-4">Decline</Submit>
       </form>}
     </article>)}
     {student && !rows.some(r=>r.decision==="pending") && <form action={requestMeeting} className="grid gap-3">
@@ -76,7 +77,7 @@ export async function Meetings({student}:{student?:string}){
       <label>Preferred date<input className="block min-h-11 w-full rounded-lg border px-3" required type="date" name="day"
         min={new Date(today).toISOString().slice(0,10)} max={new Date(today+90*86400000).toISOString().slice(0,10)}/></label>
       <label>Reason for meeting<textarea className="block w-full rounded-lg border p-3" name="note" required maxLength={240}/></label>
-      <button className="min-h-11 rounded-lg bg-navy px-4 text-white">Request class teacher meeting</button>
+      <Submit className="min-h-11 rounded-lg bg-navy px-4 text-white">Request class teacher meeting</Submit>
     </form>}
   </section>;
 }

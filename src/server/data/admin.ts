@@ -67,7 +67,7 @@ export async function listGroups(tx: Tx, orgId: string, yearId: string): Promise
   return tx.query<GroupRow>(
     `select g.id, g.name, g.kind, g.class_level, g.class_teacher_id,
             coalesce(p.full_name, p.email) as class_teacher_name,
-            (select count(*)::int from public.enrollments e where e.group_id = g.id) as students
+            (select count(*)::int from public.enrollments e join public.students st on st.id=e.student_id and st.status='active' where e.group_id = g.id) as students
      from public.groups g left join public.profiles p on p.id = g.class_teacher_id
      where g.org_id = $1 and g.academic_year_id = $2
      order by g.class_level nulls last, g.name`,

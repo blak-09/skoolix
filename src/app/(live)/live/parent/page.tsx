@@ -35,7 +35,10 @@ export default async function ParentLive({searchParams}:{searchParams:Promise<{v
       `select student_id, count(*) filter(where kind='attendance' and status in ('present','late'))::int as present,
        count(*) filter(where kind='attendance' and status<>'leave')::int as days,
        count(*) filter(where kind='remark')::int as remarks
-       from public.class_records where org_id=$1 and student_id=any($2::uuid[]) group by student_id`,
+       from public.class_records where org_id=$1 and student_id=any($2::uuid[])
+         and (kind='remark' or (kind='attendance' and day between date_trunc('month',now() at time zone 'Asia/Kolkata')::date
+           and (now() at time zone 'Asia/Kolkata')::date))
+       group by student_id`,
        [area.org.org_id,children.map(c=>c.studentId)]):[];
     return [children,stats] as const;
   });
@@ -53,6 +56,8 @@ export default async function ParentLive({searchParams}:{searchParams:Promise<{v
   return (
     <>
       <h1 className="font-display text-3xl font-bold text-navy">{titles.get(view||"")||t("title")}</h1>
+      <Refresh/>
+      {kids.length>1 && <nav aria-label="Jump to child" className="my-3 flex flex-wrap gap-2">{kids.map(k=><a className="rounded-xl border border-line bg-white px-4 py-3 font-semibold text-teal-800" key={k.studentId} href={"#kid-"+k.studentId}>{k.name}</a>)}</nav>}
       {kids.some(k=>k.homework.some(h=>h.status==="checking")) && <RefreshChecks />}
       {failed && <p role="alert">Could not submit the meeting request. Check the date and class teacher assignment.</p>}
       {view==="alerts" && <Link href="/live/account" className="inline-block py-3 font-semibold underline">Manage result emails</Link>}
@@ -67,11 +72,19 @@ export default async function ParentLive({searchParams}:{searchParams:Promise<{v
           </h2>
 
           {!view && <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Link href="/live/parent?view=attendance"><StatTile className="h-full" label="Attendance" icon={<CalendarCheck/>} value={statsForChild?.days?Math.round(100*statsForChild.present/statsForChild.days):0} format={n=>statsForChild?.days?n+"%":"No records"} hint="Present or late, excluding leave"/></Link>
-            <Link href="/live/parent?view=homework"><StatTile className="h-full" label="Homework due" value={k.toDo.length} icon={<NotebookPen/>} tone={k.toDo.length?"warning":"success"}/></Link>
-            <Link href="/live/parent?view=marks"><StatTile className="h-full" label="Latest test" value={latest?.total??0} format={n=>latest?n+" / "+latest.max:"No marks"} icon={<GraduationCap/>} hint={latest?.title}/></Link>
-            <Link href="/live/parent?view=remark"><StatTile className="h-full" label="Teacher remarks" value={statsForChild?.remarks??0} icon={<MessageSquareHeart/>}/></Link>
+            <Link href={"/live/parent?view=attendance#kid-"+k.studentId}><StatTile className="h-full" label="Attendance" icon={<CalendarCheck/>} value={statsForChild?.days?Math.round(100*statsForChild.present/statsForChild.days):0} format={n=>statsForChild?.days?n+"%":"No records"} hint="This month · present or late, excluding leave"/></Link>
+            <Link href={"/live/parent?view=homework#kid-"+k.studentId}><StatTile className="h-full" label="Homework due" value={k.toDo.length} icon={<NotebookPen/>} tone={k.toDo.length?"warning":"success"}/></Link>
+            <Link href={"/live/parent?view=marks#kid-"+k.studentId}><StatTile className="h-full" label="Latest test" value={latest?.total??0} format={n=>latest?n+" / "+latest.max:"No marks"} icon={<GraduationCap/>} hint={latest?.title}/></Link>
+            <Link href={"/live/parent?view=remark#kid-"+k.studentId}><StatTile className="h-full" label="Teacher remarks" value={statsForChild?.remarks??0} icon={<MessageSquareHeart/>}/></Link>
           </div>}
+          {view==="alerts" && <Card className="mt-4 grid gap-2 p-4">
+            <h3 className="text-lg font-semibold">Released results</h3>
+            {latest && <p>Latest test · {latest.title} · {latest.total} / {latest.max}</p>}
+            {homework.filter(h=>h.status==="checked" && h.checkedByKind==="teacher" && h.total!==null).slice(0,3).map(h=>
+              <p key={h.id}>{h.title} · {h.total} / {h.max}</p>)}
+            {!latest && !homework.some(h=>h.status==="checked" && h.checkedByKind==="teacher" && h.total!==null) && <p>No results released yet.</p>}
+            <Link className="py-2 font-semibold text-teal-800 underline" href={"/live/parent?view=marks#kid-"+k.studentId}>View results and feedback</Link>
+          </Card>}
           {(!view||view==="alerts"||view==="homework") && <FamilySummary child={k} />}
           {(!view||view==="homework"||view==="alerts") && <>
           <h3 id={"due-" + k.studentId} className="mt-4 text-xl font-semibold text-navy">{t("toDo")}</h3>

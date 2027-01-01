@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, it, expect } from "vitest";
-import { saveRecord, latestRecords, attendanceSummary } from "@/server/data/class-records";
+import { saveAttendance, saveRecord, latestRecords, attendanceSummary } from "@/server/data/class-records";
 import type { Db } from "@/server/db/types";
 import { as, freshDb, ID } from "../helpers/db";
 import { checkLoginDatabase, loginAvailable } from "@/server/db/readiness";
@@ -71,4 +71,19 @@ it("restricts a meeting to its approved parent and current class teacher",async(
   expect(await decide(ID.meenaA)).toHaveLength(1);
   expect(await decide(ID.meenaA)).toHaveLength(0);
   expect(await read(ID.ashaA)).toEqual([{decision:"accepted"}]);
+});
+
+it("saves a register atomically and rejects stale edits, future dates and other classes",async()=>{
+  const when="2025-03-11";
+  const submit=(changes:unknown[],date=when)=>as(db,ID.meenaA,tx=>saveAttendance(tx,ID.orgA,{group:ID.group8B,day:date,changes}));
+  const first={student:ID.aarav,status:"late",previous:null};
+  const second={student:ID.diya,status:"present",previous:null};
+  await expect(submit([first],"2099-01-01")).rejects.toThrow();
+  await expect(submit([first,{...second,student:ID.rohanB}])).rejects.toThrow();
+  await submit([first,second]);
+  const correction={...first,previous:"late",status:"present"};
+  await submit([correction]);
+  await expect(submit([correction,{...second,previous:"present",status:"absent"}])).rejects.toThrow("stale_register");
+  const rows=await as(db,ID.meenaA,tx=>tx.query("select status from public.class_records where day=$1 and group_id=$2",[when,ID.group8B]));
+  expect(rows).toEqual([{status:"present"},{status:"present"}]);
 });

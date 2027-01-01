@@ -16,8 +16,8 @@ export async function myGroups(tx: Tx, userId: string, orgId: string): Promise<T
             (select string_agg(s.name, ', ' order by s.name) from public.teacher_assignments ta
                join public.subjects s on s.id = ta.subject_id
              where ta.group_id = g.id and ta.teacher_id = $1) as subjects,
-            (select count(*)::int from public.enrollments e where e.group_id = g.id) as students
-     from public.groups g
+            (select count(*)::int from public.enrollments e join public.students s on s.id=e.student_id and s.status='active' where e.group_id = g.id) as students
+     from public.groups g join public.academic_years y on y.id=g.academic_year_id and y.is_current
      where g.org_id = $2
        and (g.class_teacher_id = $1 or exists (select 1 from public.teacher_assignments ta where ta.group_id = g.id and ta.teacher_id = $1))
      order by (g.class_teacher_id = $1) desc, g.class_level nulls last, g.name`,

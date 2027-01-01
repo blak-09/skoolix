@@ -14,7 +14,7 @@ import { dashboardCounts } from "@/server/data/admin";
 import { asViewer, liveArea } from "@/server/live";
 import { websiteAiConfig } from "@/lib/ai/config";
 
-export default async function AdminDashboard({searchParams}:{searchParams:Promise<{view?:string; error?:string; setup?:string; saved?:string}>}) {
+export default async function AdminDashboard({searchParams}:{searchParams:Promise<{view?:string; updated?:string; error?:string; setup?:string; saved?:string}>}) {
   const area = await liveArea("admin");
   if (!area) return <NoAccess />;
   const params=await searchParams;
@@ -26,6 +26,8 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
         view==="reports"||view==="requests"?<>
           <Refresh/>
           <h1 className="text-3xl font-bold">{view==="reports"?"School reports":"Access requests"}</h1>
+          {params.error && <p role="alert" className="my-3 rounded-xl bg-danger-bg p-4">Unable to save. Check that the request is still pending. Include a reason when declining family access.</p>}
+          {params.updated && <p role="status" className="my-3 rounded-xl bg-teal-50 p-4 text-teal-800">Request decision saved.</p>}
           <Office area={area} view={view}/>
           {view==="reports" && <><Records area={area}/><PrintButton/></>}
         </>:<AdminTools view={view} saved={params.saved} error={params.error}/>}

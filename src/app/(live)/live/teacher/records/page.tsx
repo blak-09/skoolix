@@ -1,3 +1,5 @@
+import {AttendanceList} from "@/components/live/attendance-list";
+import {Submit} from "@/components/live/submit";
 import {Meetings} from "@/components/live/meetings";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -5,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { inArea } from "@/server/area";
 import { liveArea, asViewer } from "@/server/live";
 import { myGroups, groupRoster } from "@/server/data/teacher";
-import { activities, attendance, saveRecord } from "@/server/data/class-records";
+import { activities, saveAttendance, saveRecord } from "@/server/data/class-records";
 import { Records } from "@/components/live/records";
 
 const path = "/live/teacher/records";
@@ -13,16 +15,16 @@ async function save(form: FormData) {
   "use server";
   const group = String(form.get("group"));
   const day = String(form.get("day"));
+  const kind=String(form.get("kind"));
   let outcome = "saved";
   try {
     await inArea("teacher", async (tx, ctx) => {
-      const kind = String(form.get("kind"));
       if (kind === "attendance") {
-        const rows = Array.from(form.entries()).filter(([key, val]) => key.startsWith("roll:") && val);
-        if (!rows.length || rows.length > 500) throw new Error("invalid");
-        for (const [key, status] of rows) {
-          await saveRecord(tx, ctx.org.org_id, { group, day, kind, student: key.slice(5), status, note: "" });
-        }
+        const changes=Array.from(form.entries()).filter(([k])=>k.startsWith("previous:")).map(([k,previous])=>{
+          const student=k.slice(9);
+          return {student,previous:previous||null,status:form.get("roll:"+student)};
+        });
+        await saveAttendance(tx,ctx.org.org_id,{group,day,changes});
       } else {
         await saveRecord(tx, ctx.org.org_id, { group, day, kind, student: form.get("student"), status: "posted", note: form.get("note") });
       }
@@ -30,10 +32,12 @@ async function save(form: FormData) {
     revalidatePath(path);
     revalidatePath("/live/parent");
     revalidatePath("/live/admin");
-  } catch {
-    outcome = "failed";
+  } catch (error) {
+    outcome = error instanceof Error && error.message==="stale_register"?"stale":"failed";
   }
-  redirect(path + "?" + new URLSearchParams({ group, day, outcome }));
+  const params=new URLSearchParams({group,day,outcome});
+  if(activities.some(a=>a===kind))params.set("view",kind);
+  redirect(path+"?"+params);
 }
 
 const field = "min-h-11 max-w-full rounded-lg border border-line bg-surface px-3";
@@ -56,7 +60,8 @@ export default async function Register({ searchParams }: { searchParams: Promise
   ]));
   return <div className="grid gap-5">
     <h1 className="text-3xl font-bold">{t("title")}</h1>
-    {query.outcome && <p role="status">{t(query.outcome === "saved" ? "saved" : "failed")}</p>}
+    {query.outcome==="saved" && <p role="status" className="rounded-xl bg-teal-50 p-3 text-teal-800">{t("saved")}</p>}
+    {query.outcome && query.outcome!=="saved" && <p role="alert">{query.outcome==="stale"?"The register changed. Refresh and check the latest marks before saving again.":t("failed")}</p>}
     <form className="flex flex-wrap gap-3">
       {activity && <input type="hidden" name="view" value={activity}/>}
       <select name="group" aria-label={t("group")} defaultValue={group.group_id} className={field}>
@@ -65,20 +70,14 @@ export default async function Register({ searchParams }: { searchParams: Promise
       <input type="date" name="day" defaultValue={day} aria-label={t("date")} className={field} required />
       <button className={button}>{t("show")}</button>
     </form>
-    <form action={save} className="grid gap-3 rounded-xl bg-surface p-4" key={group.group_id+day}>
+    {!activity && <form action={save} className="grid gap-3 rounded-xl bg-surface p-4" key={group.group_id+day+JSON.stringify(marked)}>
       <input type="hidden" name="group" value={group.group_id} />
       <input type="hidden" name="day" value={day} />
       <input type="hidden" name="kind" value="attendance" />
       <h2 className="text-xl font-semibold">{t("attendance")} · {group.group_name} · {day}</h2>
-      {students.map(s => <label key={s.id} className="flex flex-wrap items-center justify-between gap-2">
-        {s.roll_no} {s.full_name}
-        <select name={"roll:"+s.id} className={field} defaultValue={marked.find(r=>r.student_id===s.id)?.status ?? ""}>
-          <option value="">{t("skip")}</option>
-          {attendance.map(k=><option key={k} value={k}>{t(k)}</option>)}
-        </select>
-      </label>)}
-      <button className={button} disabled={day > today || !students.length}>{t("save")}</button>
-    </form>
+      <AttendanceList students={students.map(({id,full_name,roll_no})=>({id,full_name,roll_no}))}
+        initial={Object.fromEntries(marked.map(r=>[r.student_id,r.status]))} locked={day>today}/>
+    </form>}
     {query.failed && <p role="alert">Unable to update this meeting request.</p>}
     {activity==="meeting" && <Meetings/>}
     <form id="activity" key={(activity||"post")+day+group.group_id} action={save} className="grid gap-3 rounded-xl bg-surface p-4">
@@ -91,8 +90,8 @@ export default async function Register({ searchParams }: { searchParams: Promise
       <select defaultValue={activity} name="kind" className={field} aria-label={t("activity")}>{activities.map(k=><option value={k} key={k}>{t(k)}</option>)}</select>
       <input type="date" name="day" defaultValue={day} className={field} required aria-label={t("date")} />
       <label>{t("note")}<textarea name="note" className={field+" block w-full"} required maxLength={500} /></label>
-      <button className={button}>{t("post")}</button>
+      <Submit disabled={!students.length} className={button}>{t("post")}</Submit>
     </form>
-    <Records area={area} group={group.group_id} />
+    <Records area={area} group={group.group_id} kind={activity} />
   </div>;
 }

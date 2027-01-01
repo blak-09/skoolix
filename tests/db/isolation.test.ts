@@ -19,6 +19,11 @@ beforeAll(async () => {
      values($1,$2,$3,$4,'attendance',current_date,'present'),($5,$6,$7,$8,'attendance',current_date,'present')`,
     [ID.orgA,ID.group8B,ID.aarav,ID.meenaA,ID.orgB,ID.groupB,ID.rohanB,ID.teacherB],
   ));
+  await db.asSystem(tx=>tx.query(
+    `insert into public.meeting_requests(org_id,group_id,student_id,parent_id,teacher_id,requested_day,note)
+     values($1,$2,$3,$4,$5,current_date,'School discussion'),($6,$7,$8,$9,$10,current_date,'Coaching discussion')`,
+    [ID.orgA,ID.group8B,ID.aarav,ID.ashaA,ID.meenaA,ID.orgB,ID.groupB,ID.rohanB,ID.parentB,ID.teacherB],
+  ));
   orgTables = (
     await db.asSystem((tx) =>
       tx.query<{ table_name: string }>(`

@@ -147,15 +147,19 @@ export default async function Directory({searchParams}:{searchParams:Promise<Rec
           {data.teachers.filter(t=>t.status==="active").map(t=><option key={t.user_id} value={t.user_id}>{t.name??t.email}</option>)}
         </select>{confirm}<button className={field} name="action" value="teacher">Assign class teacher</button></form>)}
     </details>}
-    <form className={panel}>
+    <form key={params.toString()} className={panel}>
       <input type="hidden" name="role" value={admin?"admin":"teacher"}/>
-      <input className={field} name="q" placeholder="Name or admission number" defaultValue={q}/>
+      <input className={field} aria-label="Student name or admission number" name="q" placeholder="Name or admission number" defaultValue={q}/>
       <select className={field} name="group" aria-label="Class" defaultValue={group??""}><option value="">All classes</option>
         {data.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select>
       {admin && <select className={field} name="status" defaultValue={status} aria-label="Enrollment"><option value="active">Active</option><option value="left">Archived</option></select>}
       <select className={field} name="sort" defaultValue={sort} aria-label="Sort"><option value="name">Student name</option><option value="admission">Admission number</option></select>
       <button className={button}>Search students</button>
     </form>
+    <div className="mt-4 flex items-center justify-between gap-3">
+      <h2 className="text-lg font-semibold">{status==="left"?"Archived students":"Active student list"}</h2>
+      <Link className="inline-flex min-h-11 items-center rounded-lg px-2 font-semibold text-teal-800 underline" href={admin?"/live/directory":"/live/directory?role=teacher"}>Clear filters</Link>
+    </div>
     {!data.students.length && <p className={panel}>No matching students.</p>}
     {data.students.slice(0,25).map(s=><details key={s.id} className={panel} open={p.student===s.id}>
       <summary>{s.full_name} · {s.group_name} · {s.admission_no}</summary>
