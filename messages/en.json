@@ -1747,7 +1747,7 @@
     "admin": {
       "title": "School overview",
       "configured": "AI checking is configured.",
-      "manual": "AI checking is off. Teachers review copies manually.",
+      "manual": "Cloud AI is off. Teachers can check copies privately on supported devices and approve each result.",
       "students": "Active students",
       "groups": "Groups",
       "teachers": "Teachers",
@@ -1880,7 +1880,7 @@
       "flag_invalid_output": "AI could not check",
       "flag_instructions_on_page": "Unusual writing on page",
       "flag_cap_reached": "AI limit reached",
-      "flag_ai_off": "AI is off on the server",
+      "flag_ai_off": "Cloud AI is off",
       "deviceCheck": "Check with AI on this device",
       "deviceHint": "Use available Chrome AI for this copy only. Suggestions are in English. Check each answer before approving.",
       "deviceFailed": "Could not verify this copy reliably. Please review manually.",
@@ -1934,7 +1934,7 @@
       "readyTest": "{n, plural, one {# copy has sure AI marks. Approve in one tap; the unsure ones stay for you.} other {# copies have sure AI marks. Approve them in one tap; the unsure ones stay for you.}}",
       "publishHint": "{n, plural, one {# approved copy is waiting to be published.} other {# approved copies are waiting to be published.}}",
       "look": "Please look",
-      "lookHint": "The AI was not sure, or something on the page needs your eye.",
+      "lookHint": "Open a copy to compare the answers and approve marks.",
       "ready": "Ready to approve",
       "readyHint": "Checked by AI with high confidence.",
       "checking": "Being checked",
@@ -1942,7 +1942,7 @@
       "missingHw": "Not handed in",
       "missingTest": "No copy yet",
       "missingHwHint": "You can upload a copy for a student, or excuse them.",
-      "missingTestHint": "Upload each student's copy; the AI checks it right away.",
+      "missingTestHint": "Upload a PDF or photo, then open a copy for private AI assistance or manual review.",
       "done": "Done"
     },
     "parent": {

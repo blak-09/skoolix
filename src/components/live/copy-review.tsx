@@ -3,7 +3,7 @@
 import { ChevronDown, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { StatusBadge, type StatusKey } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Textarea } from "@/components/ui/field";
@@ -37,16 +37,22 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
   const [notice, setNotice] = useState("");
   const [consent, setConsent] = useState(false);
   const suggestion = draft ?? copy.ai;
+  const task = useRef<AbortController | null>(null);
+  useEffect(() => () => task.current?.abort(), []);
   async function checkHere() {
+    if (task.current) return;
+    const controller = new AbortController();
+    task.current = controller;
     setWorking(true);
     setNotice("");
     try {
-      const result = await deviceDraft(kind, keyLines, copy.files);
+      const result = await deviceDraft(kind, keyLines, copy.files, controller.signal);
       if (result) setDraft(result);
       else setNotice(t("deviceUnavailable"));
     } catch {
-      setNotice(t("deviceFailed"));
+      setNotice(controller.signal.aborted ? "Check cancelled. Your marks are unchanged." : t("deviceFailed"));
     } finally {
+      task.current = null;
       setWorking(false);
     }
   }
@@ -124,6 +130,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
               <strong>{kind === "homework" ? "Homework · Practice feedback" : "Exam · Marking scheme"}</strong>
               <p>{t("deviceHint")}</p>
               <Button type="button" variant="secondary" disabled={pending} loading={working} onClick={checkHere}>{t("deviceCheck")}</Button>
+              {working && <button type="button" className="min-h-11 underline" onClick={() => task.current?.abort()}>Cancel check</button>}
               {notice && <p role="status">{notice}</p>}
             </div>
           )}

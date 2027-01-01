@@ -9,13 +9,22 @@ import { createTest, postHomework } from "@/app/(live)/live/actions";
 import type { TeachOption } from "@/server/data/checking";
 import { ActionForm } from "./action-form";
 
+import { norm } from "@/lib/ai/schema";
+
 let nextId = 1;
+
+function addRow(rows: Row[]) {
+  const used = new Set(rows.map(item => norm(item.no)));
+  let number = 1;
+  while (used.has(String(number))) number++;
+  return [...rows, row(number)];
+}
+
 type Row = { id: number; no: string; answer: string; marks: string };
 const row = (no: number): Row => ({ id: nextId++, no: String(no), answer: "", marks: "1" });
 
 /**
- * Post homework or create a test, with the answer key typed once. The AI checks every copy
- * against this key, so the teacher never has to explain it again.
+ * The teacher supplies the answer key once for manual marking or private device review.
  */
 export function WorkForm({ kind, options, today }: { kind: "homework" | "test"; options: TeachOption[]; today: string }) {
   const t = useTranslations("live.form");
@@ -96,7 +105,7 @@ export function WorkForm({ kind, options, today }: { kind: "homework" | "test"; 
               </div>
             ))}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Button type="button" variant="secondary" icon={<Plus />} disabled={rows.length >= 40} onClick={() => setRows((rs) => [...rs, row(rs.length + 1)])}>
+              <Button type="button" variant="secondary" icon={<Plus />} disabled={rows.length >= 40} onClick={() => setRows(addRow)}>
                 {t("addRow")}
               </Button>
               <p className="text-base font-semibold text-navy" aria-live="polite">{t("total", { n: total })}</p>

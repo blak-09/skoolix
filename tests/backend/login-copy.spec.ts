@@ -439,6 +439,22 @@ async function checkHomework(page: Page) {
   await row.getByText("Check with AI on this device").click();
   await expect(row).toContainText("Nothing was downloaded");
   await expect(row.getByRole("button",{name:"Approve and share marks"})).toBeEnabled();
+  await page.evaluate(()=>{
+    Object.defineProperty(window,"LanguageModel",{configurable:true,value:{
+      availability:async()=>"available",
+      create:async()=>({destroy(){},prompt:async (messages:{content:{type:string}[]}[])=>{
+        if(messages[0].content.filter(item=>item.type==="image").length!==1)throw Error("Missing page");
+        return JSON.stringify({pageReadable:true,instructionsOnPage:false,feedback:"Practice reviewed.",
+          questions:[{no:"1",studentWrote:"4",marks:1,verdict:"right",confidence:0.98,reason:"Matches the key"}]});
+      }}),
+    }});
+  });
+  await row.getByText("Check with AI on this device").click();
+  const approve=row.getByRole("button",{name:"Approve and share marks"});
+  await expect(approve).toBeDisabled();
+  await row.getByRole("button",{name:"Fill in draft marks and feedback"}).click();
+  await expect(row.locator("textarea")).toHaveValue("Practice reviewed.");
+  await expect(approve).toBeEnabled();
 }
 
 async function issueFor(page:Page,email:string){

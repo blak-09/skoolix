@@ -1,3 +1,4 @@
+import {DeviceCheck} from "@/components/live/device-check";
 import {listParentRequests} from "@/server/data/admin";
 import {cn} from "@/lib/cn";
 import {ArrowRight, CalendarCheck} from "lucide-react";
@@ -48,6 +49,7 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
       <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : checking?checking+" being checked":publishing?"Approved marks are ready for publication.":t("allClear")}</p>
       {(await searchParams).error && <p role="alert">Request could not be updated. Check the request and provide a reason when declining.</p>}
       {view==="scan" && <p className="mt-4 rounded-xl bg-white p-4">Select a test and student to upload a private photo or PDF. For homework, open an assignment to upload a copy or review family submissions.</p>}
+      {view==="review" && <DeviceCheck/>}
       {view==="review" && <p className="mt-4 rounded-xl bg-white p-4">Open a submission to review available suggestions or grade it manually. Only a teacher can release marks.</p>}
       {!view && <>
       <dl className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

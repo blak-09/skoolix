@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { deviceDraft } from "@/lib/ai/device";
+import { deviceDraft, verifyDevice } from "@/lib/ai/device";
 
 const run = () => deviceDraft("homework", [{ no: "1", answer: "4", marks: 2 }], ["12345678-1234-4123-8123-123456789012"]);
 const answer = {
@@ -65,4 +65,25 @@ it("rejects duplicate question labels before reading any files",async()=>{
   const mock=setup("available",answer);
   await expect(deviceDraft("homework",["1","Q.1"].map(no=>({no,answer:"4",marks:1})),[])).rejects.toThrow("invalid answer key");
   expect(mock.fetch).not.toHaveBeenCalled();
+});
+
+const diagnostic = { ...answer, questions: [
+  answer.questions[0],
+  { no: "2", studentWrote: "9", marks: 0, verdict: "wrong", confidence: 0.99, reason: "Incorrect sum" },
+] };
+it.each(["homework","test"] as const)("checks %s without accessing a private file", async kind => {
+  const mock = setup("available", diagnostic);
+  const image = new Blob(["synthetic"], { type: "image/png" });
+  await expect(verifyDevice(kind, image)).resolves.toMatchObject({passed:true,result:{kind,total:2,max:4}});
+  expect(mock.fetch).not.toHaveBeenCalled();
+  expect(mock.destroy).toHaveBeenCalledOnce();
+});
+it("requires correct transcription even when totals match", async () => {
+  setup("available", {...diagnostic,questions:[diagnostic.questions[0],{...diagnostic.questions[1],studentWrote:"7"}]});
+  await expect(verifyDevice("test",new Blob())).resolves.toMatchObject({passed:false});
+});
+it("stops cancelled checks before model creation", async () => {
+  const mock = setup("available", diagnostic);
+  await expect(verifyDevice("test",new Blob(),AbortSignal.abort())).rejects.toThrow();
+  expect(mock.create).not.toHaveBeenCalled();
 });

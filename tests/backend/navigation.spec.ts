@@ -64,6 +64,26 @@ for(const role of ["admin","teacher","parent"] as const){
         await form.getByRole("button").click();
         await expect(page.getByText("Synthetic progress discussion")).toBeVisible();
       }
+      if(role==="teacher" && href.includes("view=review")){
+        await page.evaluate(()=>{
+          Object.defineProperty(window,"LanguageModel",{configurable:true,value:{
+            availability:async()=>"available",
+            create:async()=>({destroy(){},prompt:async (messages:{content:{type:string;value:Blob}[]}[])=>{
+              const image=messages[0].content.find(item=>item.type==="image")?.value;
+              if(!image?.size || image.type!=="image/png")throw Error("Missing PNG");
+              return JSON.stringify({pageReadable:true,instructionsOnPage:false,feedback:"Synthetic check.",questions:[
+                {no:"1",studentWrote:"4",marks:2,verdict:"right",confidence:0.98,reason:"Correct sum"},
+                {no:"2",studentWrote:"9",marks:0,verdict:"wrong",confidence:0.98,reason:"Incorrect sum"},
+              ]});
+            }}),
+          }});
+        });
+        await page.getByRole("button",{name:"Recheck browser support"}).click();
+        for(const mode of ["homework","exam"]){
+          await page.getByRole("button",{name:"Verify "+mode}).click();
+        }
+        await expect(page.getByText("Matched expected answers and marks",{exact:false})).toHaveCount(2);
+      }
       if(role==="teacher" && href.includes("#activity")){
         await expect(page.locator("#activity select[name=kind]")).toHaveValue(href.includes("meeting")?"meeting":"remark");
       }
