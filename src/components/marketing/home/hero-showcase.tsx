@@ -251,7 +251,7 @@ const digits:Record<string,string>={
   "×":"M3 8L14 19M15 7L2 20",
   "=":"M1 10L16 9M1 17L16 16",
 };
-function Ink({x,y,value}:{x:number;y:number;value:string}){
+export function Ink({x,y,value}:{x:number;y:number;value:string}){
   return <g transform={`translate(${x} ${y}) skewX(-7)`} stroke="#254890" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" fill="none">
     {Array.from(value,(c,i)=>c===" "?null:<path key={i} d={digits[c]} transform={`translate(${i*22} ${i%3-1}) rotate(${i%5-2})`}/>)}
   </g>;

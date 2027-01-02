@@ -1,3 +1,5 @@
+import {AcademicReport} from "@/components/live/academic-report";
+import {assessmentReport} from "@/server/data/assessment-report";
 import {DeviceCheck} from "@/components/live/device-check";
 import {listParentRequests} from "@/server/data/admin";
 import {cn} from "@/lib/cn";
@@ -24,6 +26,10 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
   if (!area) return null; // the layout already says "no access"
   const t = await getTranslations("live.teacher");
   const {view}=await searchParams;
+  if(view==="progress"){
+    const rows=await asViewer(area.viewer,tx=>assessmentReport(tx,area.org.org_id,"teacher"));
+    return <><Link className="font-bold underline" href="/live/teacher">Teacher dashboard</Link><h1 className="mt-4 text-3xl font-bold">Assessment reports</h1><AcademicReport rows={rows}/></>;
+  }
   if(view==="requests"){
     const requests=await asViewer(area.viewer,tx=>listParentRequests(tx,area.org.org_id,true));
     return <><h1 className="text-3xl font-bold">Parent requests</h1>
@@ -46,6 +52,7 @@ export default async function TeacherLive({ searchParams }: { searchParams: Prom
     <>
       <Refresh />
       <h1 className="font-display text-3xl font-bold text-navy">{title}</h1>
+      <Link className="inline-block py-3 font-semibold text-indigo-700 underline" href="/live/teacher?view=progress">View academic progress</Link>
       <p className="mt-1 text-lg text-body">{todo ? t("todo", { n: todo }) : checking?checking+" being checked":publishing?"Approved marks are ready for publication.":t("allClear")}</p>
       {(await searchParams).error && <p role="alert">Request could not be updated. Check the request and provide a reason when declining.</p>}
       {view==="scan" && <p className="mt-4 rounded-xl bg-white p-4">Select a test and student to upload a private photo or PDF. For homework, open an assignment to upload a copy or review family submissions.</p>}

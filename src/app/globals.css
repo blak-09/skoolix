@@ -138,8 +138,17 @@
 
 /* ───────────────────────── Public website ("site") theme ─────────────────────────
    Only the marketing pages use these, inside <div class="site" data-site-theme>.
-   The logged-in app never sees them and stays light. Dark is the default.
+   The logged-in app never sees them and stays light. Light is the default.
    Brand stays ours: navy, teal, orange; Space Grotesk, Inter, Caveat. */
+/* Offscreen sections can recalculate colors long after a theme change. */
+.site .s-stage :is(.s-glass, .bg-s-glass, .transition-colors) {
+  transition-property: border-color, transform, opacity, box-shadow;
+}
+/* Swap foregrounds and backgrounds together on visible controls. */
+html[data-switching-palette] .site,
+html[data-switching-palette] .site * {
+  transition: none !important;
+}
 .site {
   --s-bg: #070d1b;
   --s-bg-2: #0b1426;
@@ -173,19 +182,19 @@
 }
 [data-site-theme="light"] .site,
 .site .site-legacy {
-  --s-bg: #f4f2ea;
-  --s-bg-2: #fbfbf8;
+  --s-bg: #fafbff;
+  --s-bg-2: #f2f5ff;
   --s-bg-3: #ffffff;
   --s-text: #14213d; /* 14:1 */
   --s-muted: #47536b; /* 7:1 */
-  --s-accent: #15707a; /* 5.4:1 on --s-bg */
+  --s-accent: #4338ca; /* 5.4:1 on --s-bg */
   --s-accent-2: #a4510a; /* 5.1:1 */
   --s-ok: #1d7044;
   --s-bad: #b3261e;
-  --s-grad-from: #15707a;
-  --s-grad-to: #b4560a; /* darker orange, so gradient text stays readable on cream */
+  --s-grad-from: #4338ca;
+  --s-grad-to: #1d4ed8; /* darker orange, so gradient text stays readable on cream */
   --s-glass: rgb(255 255 255 / 0.7);
-  --s-glass-strong: rgb(251 251 248 / 0.82);
+  --s-glass-strong: rgb(255 255 255 / 0.95);
   --s-border: rgb(20 33 61 / 0.1);
   --s-border-strong: rgb(20 33 61 / 0.2);
   --s-grid: rgb(20 33 61 / 0.05);
@@ -402,3 +411,11 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
+
+@media print {
+  body:has(.assessment-paper) *:not(:has(.assessment-paper)):not(.assessment-paper):not(.assessment-paper *) { display:none !important }
+  body:has(.assessment-paper) *:has(.assessment-paper) { display:contents !important }
+  .assessment-paper { display:block !important; color:black; background:white }
+}
+
+.site [id$="-title"] { scroll-margin-top: 7rem; }

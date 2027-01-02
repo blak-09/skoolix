@@ -6,12 +6,12 @@ const PAGES = ["/", "/product", "/for-schools", "/for-coaching", "/security", "/
 test.describe("marketing website", () => {
   test("marketing home to demo form: fill it in and see the thank-you", async ({ page, isMobile }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Teachers get their time back");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("From Daily Homework to Final Exams.");
     if (isMobile) {
       await page.getByRole("button", { name: "Menu" }).click();
-      await page.locator("#mobile-menu").getByRole("link", { name: "Request a demo" }).click();
+      await page.locator("#mobile-menu").getByRole("link", { name: "Book a Demo" }).click();
     } else {
-      await page.getByRole("banner").getByRole("link", { name: "Request a demo" }).click();
+      await page.getByRole("banner").getByRole("link", { name: "Book a Demo" }).click();
     }
     await expect(page).toHaveURL(/\/request-demo$/);
 
@@ -79,25 +79,20 @@ test.describe("marketing website", () => {
     expect(robots).toContain("Disallow: /parent");
   });
 
-  test("theme: dark by default, a keyboard switch to light, remembered, accessible in both", async ({ page }) => {
+  test("theme: light by default, a keyboard switch to dark, remembered, accessible in both", async ({ page }) => {
     await page.goto("/");
     const html = page.locator("html");
-    await expect(html).not.toHaveAttribute("data-site-theme", "light");
+    await expect(html).toHaveAttribute("data-site-theme", "light");
     await expectAccessible(page);
-    const toLight = page.getByRole("button", { name: "Switch to light theme" });
-    await toLight.focus();
+    await page.getByRole("button",{name:"Switch to dark theme"}).focus();
     await page.keyboard.press("Enter");
-    await expect(html).toHaveAttribute("data-site-theme", "light");
-    await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeFocused();
+    await expect(html).not.toHaveAttribute("data-site-theme","light");
+    await expect(page.getByRole("button",{name:"Switch to light theme"})).toBeFocused();
     await expectAccessible(page);
-    // Remembered on the next page, set in <head> before the first paint (no dark flash).
     await page.goto("/pricing");
-    await expect(html).toHaveAttribute("data-site-theme", "light");
-    await expect(page.locator(".site")).toHaveCSS("background-color", "rgb(244, 242, 234)");
-    // And back to dark.
-    await page.getByRole("button", { name: "Switch to dark theme" }).click();
-    await expect(html).not.toHaveAttribute("data-site-theme", "light");
     await expect(page.locator(".site")).toHaveCSS("background-color", "rgb(7, 13, 27)");
+    await page.getByRole("button",{name:"Switch to light theme"}).click();
+    await expect(page.locator(".site")).toHaveCSS("background-color", "rgb(250, 251, 255)");
     // The logged-in app never takes the website theme.
     await page.goto("/sign-in");
     await expect(page.locator(".site")).toHaveCount(0);

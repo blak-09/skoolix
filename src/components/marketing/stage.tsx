@@ -67,7 +67,7 @@ export function pillClass(variant: "primary" | "secondary" = "primary", size: "s
     size === "lg" && "min-h-14 px-7 text-lg",
     size === "sm" && "min-h-11 px-5",
     variant === "primary"
-      ? "bg-[linear-gradient(90deg,#2BB8C4,#F28C28)] text-[#070D1B] shadow-[var(--s-glow-orange)] hover:brightness-110"
+      ? "bg-indigo-700 text-white shadow-sm hover:bg-indigo-800"
       : "border border-s-border-strong bg-s-glass text-s-text backdrop-blur hover:border-s-accent",
   );
 }

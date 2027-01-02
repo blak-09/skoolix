@@ -26,7 +26,7 @@ export function badgeFor(kind: "homework" | "test", c: Pick<CopyView, "status" |
  * One student's copy for the teacher: status, why it needs a look, the photos, the AI's
  * suggestion (teacher only), and marks to change with + and −. Saving is audited.
  */
-export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open: startOpen = false }: { kind: "homework" | "test"; workId: string; copy: CopyView; keyLines: KeyLine[]; path: string; allowDevice: boolean; open?: boolean }) {
+export function CopyCard({ previous, next, kind, workId, copy, keyLines, path, allowDevice, open: startOpen = false }: { previous?:string; next?:string; kind: "homework" | "test"; workId: string; copy: CopyView; keyLines: KeyLine[]; path: string; allowDevice: boolean; open?: boolean }) {
   const t = useTranslations("live.review");
   const router = useRouter();
   const [open, setOpen] = useState(startOpen);
@@ -36,6 +36,10 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
   const [working, setWorking] = useState(false);
   const [notice, setNotice] = useState("");
   const [consent, setConsent] = useState(false);
+  const [zoom,setZoom]=useState(100);
+  const [page,setPage]=useState(0);
+  const [comments,setComments]=useState<Record<string,string>>({});
+  const [corrections,setCorrections]=useState<Record<string,string>>({});
   const suggestion = draft ?? copy.ai;
   const task = useRef<AbortController | null>(null);
   useEffect(() => () => task.current?.abort(), []);
@@ -67,9 +71,13 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
   // Reasons matter only while the copy waits for the teacher.
   const flags = copy.status === "needs_teacher" ? copy.flags.filter((f) => f !== "auto_off") : [];
 
+  const finalFeedback=[feedback,...marks.map(m=>{
+    const parts=[corrections["q:"+m.no]?.trim() && "Answer read as "+corrections["q:"+m.no].trim(),comments["q:"+m.no]?.trim()].filter(Boolean);
+    return parts.length?"Q"+m.no+" · "+parts.join(" · "):"";
+  })].filter(Boolean).join("\n");
   function save() {
     start(async () => {
-      const out = kind === "homework" ? await saveHomeworkMarks(copy.id!, marks, feedback, path) : await saveTestMarks(copy.id!, marks, feedback, path);
+      const out = kind === "homework" ? await saveHomeworkMarks(copy.id!, marks, finalFeedback, path) : await saveTestMarks(copy.id!, marks, finalFeedback, path);
       if (!out.ok) return void toast(t("saveFailed"), { tone: "warning" });
       toast(t("saved"), { tone: "success" });
       setOpen(false);
@@ -85,7 +93,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
   }
 
   return (
-    <li className="rounded-[var(--radius-lg)] border border-line bg-surface">
+    <li id={"copy-"+copy.studentId} className="min-w-0 scroll-mt-24 rounded-[var(--radius-lg)] border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
         <div className="min-w-0 flex-1">
           <p className="text-lg font-semibold text-navy">
@@ -105,7 +113,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
 
       {!handedIn && copy.status !== "excused" && (
         <div className="flex flex-wrap gap-2 border-t border-line p-3">
-          <CopyUpload kind={kind} workId={workId} studentId={copy.studentId} label={t("uploadFor")} variant="secondary" />
+          <CopyUpload student={[copy.rollNo,copy.studentName].filter(Boolean).join(" · ")} kind={kind} workId={workId} studentId={copy.studentId} label={t("uploadFor")} variant="secondary" />
           {kind === "homework" && (
             <Button type="button" variant="ghost" disabled={pending} onClick={() => run(() => excuseHomework(workId, copy.studentId))}>
               {t("excuse")}
@@ -115,16 +123,23 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
       )}
 
       {open && handedIn && (
-        <div className="grid gap-4 border-t border-line p-3">
-          <div className="flex snap-x gap-2 overflow-x-auto" role="region" aria-label={t("pages")} tabIndex={0}>
-            {copy.files.map((f, i) => (
-              <a key={f} href={`/api/copies/file/${f}`} target="_blank" rel="noopener" className="shrink-0 snap-start">
-                {/* eslint-disable-next-line @next/next/no-img-element -- private photo from our own route, never optimised or cached */}
-                <img src={`/api/copies/file/${f}`} alt={t("pageN", { n: i + 1 })} className="h-64 w-auto rounded-[var(--radius-md)] border border-line bg-paper" loading="lazy" />
-              </a>
-            ))}
+        <div className="grid min-w-0 items-start gap-4 border-t border-line p-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div className="min-w-0 rounded-xl bg-slate-100 p-2 lg:sticky lg:top-20">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 text-sm font-semibold">
+              <button type="button" disabled={!page} className="min-h-11 disabled:opacity-40" onClick={()=>setPage(page-1)}>Previous page</button>
+              <span>{page+1} / {copy.files.length}</span>
+              <button type="button" disabled={page>=copy.files.length-1} className="min-h-11 disabled:opacity-40" onClick={()=>setPage(page+1)}>Next page</button>
+              <label>Zoom <select className="rounded-lg bg-white p-2" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>{[75,100,125,150,200,300].map(v=><option key={v} value={v}>{v}%</option>)}</select></label>
+            </div>
+            <div key={page} className="max-h-[58vh] overflow-auto rounded-lg" role="region" aria-label={t("pages")} tabIndex={0}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private page */}
+              <img src={"/api/copies/file/"+copy.files[page]} alt={t("pageN",{n:page+1})} className="mx-auto h-auto max-w-none" style={{width:zoom+"%"}}/>
+            </div>
+            <div className="flex flex-wrap gap-4 px-2 pt-2">{copy.files.map((file,i)=>
+              <a key={file} href={"/api/copies/file/"+file} target="_blank" rel="noopener" className="text-sm font-semibold underline">Open page {i+1}</a>)}</div>
           </div>
-
+          <div className="grid min-w-0 gap-4">
+            <div className="flex flex-wrap justify-between gap-2 font-semibold text-indigo-700">{previous&&<a className="underline" href={"#copy-"+previous}>Previous student</a>}{next&&<a className="underline" href={"#copy-"+next}>Next student</a>}</div>
           {allowDevice && !copy.review && !copy.flags.includes("teacher_only") && !locked && !checking && !draft && (
             <div className="grid gap-2 rounded-lg bg-info-bg p-3">
               <strong>{kind === "homework" ? "Homework · Practice feedback" : "Exam · Marking scheme"}</strong>
@@ -160,6 +175,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
               const k = keyLines.find((x) => x.no === m.no);
               return (
                 <li key={m.no} className="grid gap-1 rounded-[var(--radius-md)] bg-paper p-2">
+                  {k?.topic && <p className="text-sm font-semibold text-indigo-700">{k.topic} · {k.difficulty}</p>}
                   {k?.question && <p>{k.question}</p>}
                   {kind === "test" && k?.rubric && <p className="text-sm text-muted">Marking criteria · {k.rubric}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -173,6 +189,12 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
                       {t("wrote", { w: q.studentWrote || "—" })} · {t(`verdict_${q.verdict}`)} · {q.marks} / {q.max} · <span className={q.confidence < 0.85 ? "font-semibold text-warning" : ""}>{q.reason}</span>
                     </p>
                   )}
+                  {q && <p className={q.confidence<0.85?"text-amber-800":"text-muted"}>Model confidence {Math.round(q.confidence*100)}% {q.confidence<0.85 && " · Review required"}</p>}
+                  {!locked && !checking && <details><summary className="cursor-pointer py-2 text-sm font-semibold text-indigo-700">Add question feedback</summary>
+                    {q && <label>Corrected reading<input className="block w-full rounded-lg border border-line bg-white p-2" maxLength={250} value={corrections["q:"+m.no]??""} onChange={e=>setCorrections({...corrections,["q:"+m.no]:e.target.value})}/></label>}
+                    <label>Comment for Q{m.no}<input className="block w-full rounded-lg border border-line bg-white p-2" maxLength={350} value={comments["q:"+m.no]??""} onChange={e=>setComments({...comments,["q:"+m.no]:e.target.value})}/></label>
+                    <small>Included in feedback when approved.</small>
+                  </details>}
                 </li>
               );
             })}
@@ -181,12 +203,13 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
           <Field label={t("feedback")} hint={t("feedbackHint")}>
             <Textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={1000} rows={2} disabled={locked || checking} />
           </Field>
+          {finalFeedback.length>1000 && <p role="alert">Shorten combined feedback to 1,000 characters before approval.</p>}
           {locked ? (
             <Button type="button" variant="secondary" disabled={pending} onClick={() => run(() => reopenTestCopy(copy.id!, workId))}>
               {t("reopen")}
             </Button>
           ) : (
-            <Button type="button" variant="primary" size="lg" disabled={checking || working || (!!draft && !applied)} loading={pending} onClick={save}>
+            <Button type="button" variant="primary" size="lg" disabled={finalFeedback.length>1000 || checking || working || (!!draft && !applied)} loading={pending} onClick={save}>
               {kind === "homework" ? t("saveHw") : t("approveOne")}
             </Button>
           )}
@@ -198,6 +221,7 @@ export function CopyCard({ kind, workId, copy, keyLines, path, allowDevice, open
               {consent && <a className="font-semibold underline" target="_blank" rel="noopener noreferrer" href={"https://wa.me/?text=" + encodeURIComponent(t("notification"))}>{t("share")}</a>}
             </section>
           )}
+          </div>
         </div>
       )}
     </li>

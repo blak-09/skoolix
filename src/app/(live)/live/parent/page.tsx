@@ -65,6 +65,8 @@ export default async function ParentLive({searchParams}:{searchParams:Promise<{v
         const statsForChild=stats.find(row=>row.student_id===k.studentId);
         const latest=k.tests[0];
         const homework=k.homework.filter(h=>view!=="marks"||(h.status==="checked" && h.checkedByKind==="teacher" && h.total!==null));
+        const practice=[...homework.filter(h=>h.status==="checked" && h.checkedByKind==="teacher" && h.total!==null),...k.tests]
+          .flatMap(item=>(item.marks??[]).filter(q=>q.marks<q.max).map(q=>({title:item.title,subject:item.subjectName,...q})));
         return (
         <section key={k.studentId} className="mt-6" aria-labelledby={`kid-${k.studentId}`}>
           <h2 id={`kid-${k.studentId}`} className="font-display text-2xl font-bold text-navy">
@@ -98,7 +100,8 @@ export default async function ParentLive({searchParams}:{searchParams:Promise<{v
                   <p className="text-base text-muted">
                     {h.subjectName} · {new Date(h.dueAt) < new Date() ? t("wasDue", { date: formatDate(h.dueAt, true) }) : t("due", { date: formatDate(h.dueAt, true) })}
                   </p>
-                  <CopyUpload preview kind="homework" workId={h.id} studentId={k.studentId} label={t("upload")} />
+                  {h.instructions && <p className="whitespace-pre-wrap break-words rounded-lg bg-paper p-3">{h.instructions}</p>}
+                  <CopyUpload kind="homework" workId={h.id} studentId={k.studentId} label={t("upload")} />
                   <p className="text-base text-muted">{t("uploadHint")}</p>
                 </Card>
               ))}
@@ -155,6 +158,11 @@ export default async function ParentLive({searchParams}:{searchParams:Promise<{v
             </ul>
           )}
           </>}
+          {view==="marks" && <section className="my-5 rounded-2xl border border-line bg-white p-5">
+            <h3 className="text-lg font-bold">Student practice</h3>
+            {practice.length ? <><p>Use your checked notebook to redo these questions. Compare your new steps with your teacher’s feedback.</p>
+              {practice.map((item,i)=><div key={i} className="mt-2 border-t border-line py-2">{item.subject} · {item.title} · Question {item.no} · {item.marks} of {item.max} marks</div>)}</>:<p>No questions to revisit in your released results.</p>}
+          </section>}
           {view==="meeting" && <Meetings student={k.studentId}/>}
           {(!view||record||view==="alerts") && <Records area={area} student={k.studentId} kind={record}/> }
         </section>

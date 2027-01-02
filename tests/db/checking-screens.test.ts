@@ -1,3 +1,4 @@
+import {assessmentReport} from "@/server/data/assessment-report";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { homeworkDetail, parentChildren, teacherHomework, teacherTests, teachOptions, testDetail } from "@/server/data/checking";
 import type { Db } from "@/server/db/types";
@@ -75,4 +76,16 @@ describe("parent screen", () => {
   it("a parent whose link is still pending sees no child", async () => {
     expect(await as(db, ID.vikramA, (tx) => parentChildren(tx, ID.orgA))).toEqual([]);
   });
+});
+
+it("staff reports respect school, teaching group and unreleased marks",async()=>{
+  const rows=await as(db,ID.meenaA,tx=>assessmentReport(tx,ID.orgA,"teacher"));
+  expect(rows.length).toBeGreaterThan(0);
+  expect(rows.every(r=>r.status==="Published"||r.total===null)).toBe(true);
+  expect(rows.some(r=>r.studentId===ID.aarav)).toBe(true);
+  for(const id of [ID.ashaA,ID.teacherB,ID.raviA]){
+    expect(await as(db,id,tx=>assessmentReport(tx,ID.orgA,"teacher"))).toEqual([]);
+    expect(await as(db,id,tx=>assessmentReport(tx,ID.orgA,"admin"))).toEqual([]);
+  }
+  expect((await as(db,ID.adminA,tx=>assessmentReport(tx,ID.orgA,"admin"))).length).toBeGreaterThan(0);
 });

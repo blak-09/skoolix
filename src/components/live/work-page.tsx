@@ -1,3 +1,5 @@
+import {BatchCopies} from "./batch-copies";
+import { WorkReport } from "./work-report";
 import { RefreshChecks } from "./refresh-checks";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -22,6 +24,8 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
   const missing = c.filter((x) => x.status === "not_submitted" || x.status === "late");
   const approved = c.filter((x) => x.status === "approved").length;
 
+  const sequence=[...look,...ready,...checking,...missing,...done];
+  const positions=new Map(sequence.map((row,i)=>[row.studentId,i]));
   const section = (title: string, list: typeof c, hint?: string, open = false) =>
     list.length > 0 && (
       <section className="mt-6">
@@ -31,7 +35,7 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
         {hint && <p className="text-base text-muted">{hint}</p>}
         <ul className="mt-3 grid gap-2">
           {list.map((x) => (
-            <CopyCard key={x.studentId + x.status + x.id} kind={kind} workId={work.id} copy={x} keyLines={work.key} path={path} open={open && list.length <= 3} allowDevice={kind === "test" || work.checkMode === "ai_auto"} />
+            <CopyCard previous={sequence[positions.get(x.studentId)!-1]?.studentId} next={sequence[positions.get(x.studentId)!+1]?.studentId} key={x.studentId + x.status + x.id} kind={kind} workId={work.id} copy={x} keyLines={work.key} path={path} open={open && list.length <= 3} allowDevice={kind === "test" || work.checkMode === "ai_auto"} />
           ))}
         </ul>
       </section>
@@ -42,6 +46,8 @@ export async function WorkPage({ kind, work }: { kind: "homework" | "test"; work
       {checking.length > 0 && <RefreshChecks />}
       <Link href="/live/teacher" className="inline-flex min-h-11 items-center font-semibold text-brand-700">← {t("back")}</Link>
       <h1 className="font-display text-3xl font-bold text-navy">{work.title}</h1>
+      <WorkReport work={work}/>
+      {!work.publishedAt && <BatchCopies kind={kind} id={work.id} students={missing.map(c=>({id:c.studentId,name:c.studentName,roll:c.rollNo}))}/>}
       {!!work.matches.length && <details className="my-4 rounded-xl border border-line bg-warning-bg p-4">
         <summary className="cursor-pointer font-semibold">Review identical uploads ({work.matches.length})</summary>
         <p>These files match exactly. Check for shared worksheets or upload mistakes. Marks are unchanged.</p>

@@ -8,7 +8,7 @@ import type { Tx } from "@/server/db/types";
  * ever see their own approved child, a teacher's only the groups they teach.
  */
 
-export type KeyLine = { no: string; question?: string; rubric?: string; answer: string; marks: number };
+export type KeyLine = { chapter?: string; topic?: string; difficulty?: string; duration?:number; examType?:string; no: string; question?: string; rubric?: string; answer: string; marks: number };
 export type MarkLine = { no: string; marks: number; max: number };
 
 export interface TeachOption {
@@ -65,7 +65,7 @@ export async function teacherHomework(tx: Tx, orgId: string): Promise<HomeworkRo
        select distinct on (x.student_id) x.id, x.status, x.flags from public.homework_submissions x
        where x.assignment_id = a.id order by x.student_id, x.attempt_no desc
      ) l on true
-     where a.org_id = $1
+     where a.org_id = $1 and a.group_id in (select public.my_teacher_group_ids())
      group by a.id, g.name, s.name
      order by a.due_at desc limit 50`,
     [orgId],
@@ -100,7 +100,7 @@ export async function teacherTests(tx: Tx, orgId: string): Promise<TestRow[]> {
      join public.groups g on g.id = t.group_id
      join public.subjects s on s.id = t.subject_id
      left join public.test_copies c on c.test_id = t.id
-     where t.org_id = $1
+     where t.org_id = $1 and t.group_id in (select public.my_teacher_group_ids())
      group by t.id, g.name, s.name
      order by t.held_on desc, t.created_at desc limit 50`,
     [orgId],
@@ -127,6 +127,7 @@ export interface WorkDetail {
   groupName: string;
   subjectName: string;
   when: string;
+  instructions?:string;
   key: KeyLine[];
   maxMarks: number;
   checkMode?: "ai_auto" | "teacher_only";
@@ -150,8 +151,8 @@ async function matchingPages(tx: Tx, copies: CopyView[]): Promise<WorkDetail["ma
 
 /** One homework with every student of the group and their latest hand-in. */
 export async function homeworkDetail(tx: Tx, id: string): Promise<WorkDetail | null> {
-  const [a] = await tx.query<{ id: string; title: string; groupId: string; groupName: string; subjectName: string; dueAt: string; key: KeyLine[]; maxMarks: string; checkMode: "ai_auto" | "teacher_only" }>(
-    `select a.id, a.title, a.group_id as "groupId", g.name as "groupName", s.name as "subjectName", a.due_at as "dueAt",
+  const [a] = await tx.query<{ id: string; title: string; groupId: string; groupName: string; subjectName: string; dueAt: string; instructions:string; key: KeyLine[]; maxMarks: string; checkMode: "ai_auto" | "teacher_only" }>(
+    `select a.id, a.title, a.instructions, a.group_id as "groupId", g.name as "groupName", s.name as "subjectName", a.due_at as "dueAt",
             public.teacher_key('homework',a.id) as key, a.max_marks as "maxMarks", a.check_mode as "checkMode"
      from public.homework_assignments a join public.groups g on g.id = a.group_id join public.subjects s on s.id = a.subject_id
      where a.id = $1 and a.group_id in (select public.my_teacher_group_ids())`,
@@ -174,7 +175,7 @@ export async function homeworkDetail(tx: Tx, id: string): Promise<WorkDetail | n
      order by nullif(regexp_replace(st.roll_no, '\\D', '', 'g'), '')::int nulls last, st.full_name`,
     [id, a.groupId],
   );
-  return { id: a.id, title: a.title, groupName: a.groupName, subjectName: a.subjectName, when: a.dueAt, key: a.key, maxMarks: Number(a.maxMarks), checkMode: a.checkMode, copies: copies.map(fixNumbers), matches: await matchingPages(tx, copies) };
+  return { id: a.id, title: a.title, groupName: a.groupName, subjectName: a.subjectName, when: a.dueAt, instructions:a.instructions, key: a.key, maxMarks: Number(a.maxMarks), checkMode: a.checkMode, copies: copies.map(fixNumbers), matches: await matchingPages(tx, copies) };
 }
 
 export async function testDetail(tx: Tx, id: string): Promise<WorkDetail | null> {
@@ -207,7 +208,7 @@ export interface ChildView {
   studentId: string;
   name: string;
   groupName: string;
-  toDo: { id: string; title: string; subjectName: string; dueAt: string; status: string }[];
+  toDo: { instructions?:string; id: string; title: string; subjectName: string; dueAt: string; status: string }[];
   homework: { id: string; title: string; subjectName: string; status: string; checkedByKind: "ai" | "teacher" | null; total: number | null; max: number; feedback: string | null; marks: MarkLine[] | null; files: string[] }[];
   tests: { id: string; title: string; subjectName: string; heldOn: string; total: number; max: number; feedback: string; marks: MarkLine[]; files: string[] }[];
 }
@@ -228,7 +229,7 @@ export async function parentChildren(tx: Tx, orgId: string): Promise<ChildView[]
   const out: ChildView[] = [];
   for (const k of kids) {
     const toDo = await tx.query<ChildView["toDo"][number]>(
-      `select a.id, a.title, s.name as "subjectName", a.due_at as "dueAt", coalesce(l.status, 'not_submitted') as status
+      `select a.id, a.title, a.instructions, s.name as "subjectName", a.due_at as "dueAt", coalesce(l.status, 'not_submitted') as status
        from public.homework_assignments a join public.subjects s on s.id = a.subject_id
        left join lateral (select x.status from public.homework_submissions x where x.assignment_id = a.id and x.student_id = $1 order by x.attempt_no desc limit 1) l on true
        where a.group_id = $2 and a.due_at > now() - interval '14 days' and coalesce(l.status, 'not_submitted') in ('not_submitted', 'late')

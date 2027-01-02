@@ -20,8 +20,8 @@ test("admin sees real school totals", async ({ page }) => {
 
 test("teacher records attendance and the linked family sees the report", async ({ page, browser }, info) => {
   test.skip(info.project.name !== "local");
+  test.setTimeout(180000);
   await login(page, "meena@sunrise.test", "teacher");
-  await test.step("Homework supports private device review without cloud AI", () => checkHomework(page));
   await page.goto("/live/teacher/records");
   const learner=page.locator('select[name="roll:a0000000-0000-4000-8000-0000000000a1"]');
   await learner.selectOption("absent");
@@ -63,6 +63,9 @@ test("teacher records attendance and the linked family sees the report", async (
   await expect(page.locator("article").filter({hasText:"Review learning goals"})).toContainText("accepted");
   await family.reload();
   await expect(family.locator("article").filter({hasText:"Review learning goals"})).toContainText("accepted");
+  await test.step("Homework PDF through approval and family release",()=>checkHomework(page,family));
+  const other = await browser.newPage({baseURL:info.project.use.baseURL});
+  await test.step("Accept and decline meetings with isolated staff access",()=>checkMeetings(family,page,other));
   await family.close();
 });
 
@@ -83,6 +86,12 @@ test("two-page PDF stays private through review and reaches the family only afte
   await expect(row.getByRole("alert")).toContainText("1–6 pages");
   const uploaded=page.waitForResponse(r=>r.url().endsWith("/api/copies/test"),{timeout:20000});
   await row.locator('input[type="file"]').setInputFiles({name:"example.pdf",mimeType:"application/pdf",buffer:syntheticPdf(2)});
+  await expect(row.getByText(/Confirm student.*Aarav Gupta/)).toBeVisible();
+  await row.getByText("Move later").click();
+  await row.getByText("Rotate 90°").first().click();
+  await row.getByText("Crop edges").first().click();
+  await row.getByText("Restore original pages").click();
+  await row.getByRole("button",{name:"Confirm and upload"}).click();
   const response=await uploaded;
   expect(await response.json()).toMatchObject({status:"checking"});
   await expect(async()=>{
@@ -92,8 +101,13 @@ test("two-page PDF stays private through review and reaches the family only afte
   const photos=row.locator('a[href^="/api/copies/file/"]');
   await expect(photos).toHaveCount(2);
   await expect(page.getByText(/Review identical uploads/)).toHaveCount(0);
+  await row.getByRole("button",{name:"Next page"}).click();
+  await row.getByLabel("Zoom").selectOption("150");
+  await expect(row.getByLabel("Zoom")).toHaveValue("150");
+  await row.getByRole("button",{name:"Previous page"}).click();
   const second=page.locator("li").filter({hasText:"Diya Singh"});
   await second.locator('input[type="file"]').setInputFiles({name:"same.pdf",mimeType:"application/pdf",buffer:syntheticPdf(2)});
+  await second.getByRole("button",{name:"Confirm and upload"}).click();
   await expect(page.getByText("Review identical uploads (2)")).toBeVisible();
   await expect(second).toContainText("AI is off");
   await expect(page.getByRole("button",{name:/Publish 1 result/})).toHaveCount(0);
@@ -129,6 +143,8 @@ test("two-page PDF stays private through review and reaches the family only afte
   const family=await browser.newPage({baseURL:info.project.use.baseURL});
   await login(family,"asha@parents.test","parent");
   expect((await family.request.get(file)).status()).toBe(404);
+  await expect(family.getByText("PDF practice")).toHaveCount(0);
+  await expect(family.getByText("Review question two.")).toHaveCount(0);
   await expect(row.locator("textarea")).toHaveValue("Review question two.");
   await row.getByRole("button",{name:"Approve these marks"}).click();
   const publish=page.getByRole("button",{name:/Publish 1 result/});
@@ -148,10 +164,30 @@ test("two-page PDF stays private through review and reaches the family only afte
   await expect(result).toContainText("1 / 2");
   await expect(result).toContainText("Q1 · 1 / 1");
   await expect(result).toContainText("Q2 · 0 / 1");
+  await expect(result).toContainText("Review question two.");
   await expect(family.getByText(/Review identical uploads/)).toHaveCount(0);
   await expect(family.getByText("Subject totals")).toBeVisible();
   expect((await family.request.get(file)).headers()["content-type"]).toBe("image/jpeg");
   await family.close();
+  await page.goto("/live/teacher/tests/new");
+  await page.locator('[name="title"]').fill("Batch check");
+  await page.getByRole("button",{name:"Remove line 3"}).click();
+  await page.getByRole("button",{name:"Remove line 2"}).click();
+  await page.locator('[name="keyQuestion"]').fill("72 times 10");
+  await page.locator('[name="keyAnswer"]').fill("720");
+  await page.getByRole("button",{name:"Create test"}).click();
+  const batch=page.locator("details").filter({hasText:"Batch upload"});
+  await batch.locator("summary").click();
+  await batch.locator('input[type=file]').setInputFiles(["one.pdf","two.pdf"].map(name=>({name,mimeType:"application/pdf",buffer:syntheticPdf(1)})));
+  await batch.locator("select").nth(0).selectOption({index:1});
+  await batch.locator("select").nth(1).selectOption({index:1});
+  await expect(batch.getByRole("checkbox")).toBeDisabled();
+  await batch.locator("select").nth(1).selectOption({index:2});
+  await batch.getByRole("checkbox").check();
+  await batch.getByRole("button",{name:"Upload 2 copies"}).click();
+  const match=page.getByText("Review identical uploads (1)");
+  await match.click();
+  await expect(page.locator("details").filter({has:match}).getByRole("link")).toHaveCount(2);
 });
 
 test("parent sees their child and cannot open admin data", async ({ page }) => {
@@ -415,26 +451,33 @@ test("multiple authorized roles require a dashboard choice and keep the correct 
   await expect(page.getByRole("heading",{name:"No access here"})).toBeVisible();
 });
 
-async function checkHomework(page: Page) {
+async function checkHomework(page:Page,family:Page){
   await page.goto("/live/teacher/homework/new");
   await expect(page.locator('[name="keyRubric"]')).toHaveCount(0);
   await page.locator('[name="title"]').fill("Practice only");
+  await page.locator('[name="instructions"]').fill("Show both steps clearly.");
+  await page.locator('[name="chapter"]').fill("Whole numbers");
   await page.locator('[name="checkMode"]').selectOption("ai_auto");
   await page.getByRole("button",{name:"Remove line 3"}).click();
-  await page.getByRole("button",{name:"Remove line 2"}).click();
-  await page.locator('[name="keyQuestion"]').fill("What is two plus two?");
-  await page.locator('[name="keyAnswer"]').fill("4");
+  await page.locator('[name="keyQuestion"]').nth(0).fill("What is 72 times 10?");
+  await page.locator('[name="keyQuestion"]').nth(1).fill("What is 6 times 4?");
+  await page.locator('[name="keyAnswer"]').nth(0).fill("720");
+  await page.locator('[name="keyAnswer"]').nth(1).fill("24");
   await page.getByRole("button",{name:"Post homework"}).click();
   await expect(page.getByRole("heading",{name:"Practice only"})).toBeVisible();
+  await expect(page.getByText("Show both steps clearly.").filter({visible:true})).toBeVisible();
+  await expect(page.getByText("Whole numbers")).toBeVisible();
   const row=page.locator("li").filter({hasText:"Aarav Gupta"});
   const upload=page.waitForResponse(r=>r.url().endsWith("/api/copies/homework"));
   await row.locator('input[type="file"]').setInputFiles({name:"practice.pdf",mimeType:"application/pdf",buffer:syntheticPdf(1)});
+  await row.getByRole("button",{name:"Confirm and upload"}).click();
   expect((await upload).status()).toBe(200);
   await expect(async()=>{
     await page.reload();
     await expect(row).toContainText("AI is off",{timeout:2000});
   }).toPass({timeout:30000});
-  await expect(row).toContainText("What is two plus two?");
+  await expect(row).toContainText("What is 72 times 10?");
+  await expect(row).toContainText("What is 6 times 4?");
   await page.evaluate(()=>Object.defineProperty(window,"LanguageModel",{configurable:true,value:{availability:async()=>"unavailable"}}));
   await row.getByText("Check with AI on this device").click();
   await expect(row).toContainText("Nothing was downloaded");
@@ -445,16 +488,93 @@ async function checkHomework(page: Page) {
       create:async()=>({destroy(){},prompt:async (messages:{content:{type:string}[]}[])=>{
         if(messages[0].content.filter(item=>item.type==="image").length!==1)throw Error("Missing page");
         return JSON.stringify({pageReadable:true,instructionsOnPage:false,feedback:"Practice reviewed.",
-          questions:[{no:"1",studentWrote:"4",marks:1,verdict:"right",confidence:0.98,reason:"Matches the key"}]});
+          questions:[
+            {no:"1",studentWrote:"720",marks:1,verdict:"right",confidence:0.98,reason:"Matches the key"},
+            {no:"2",studentWrote:"99",marks:0,verdict:"wrong",confidence:0.98,reason:"Check multiplication"},
+          ]});
       }}),
     }});
   });
   await row.getByText("Check with AI on this device").click();
   const approve=row.getByRole("button",{name:"Approve and share marks"});
+  await expect(row.getByText(/720.*Correct.*1 \/ 1/)).toBeVisible();
+  await expect(row.getByText(/99.*Incorrect.*0 \/ 1/)).toBeVisible();
   await expect(approve).toBeDisabled();
   await row.getByRole("button",{name:"Fill in draft marks and feedback"}).click();
   await expect(row.locator("textarea")).toHaveValue("Practice reviewed.");
   await expect(approve).toBeEnabled();
+  {
+    await family.goto("/live/parent?view=marks");
+    const result=family.locator("li").filter({hasText:"Practice only"});
+    await expect(result).toHaveCount(0);
+    await family.goto("/live/parent?view=homework");
+    await expect(result).toContainText("The teacher is checking it.");
+    await expect(result).not.toContainText(/Practice reviewed|Q1|Q2|1 \/ 2/);
+    await row.locator("textarea").fill("Teacher checked this practice. Retry question two.");
+    await approve.click();
+    await expect(approve).toHaveCount(0);
+    await family.reload();
+    await expect(result).toContainText("Teacher checked this practice. Retry question two.");
+    await family.goto("/live/parent?view=marks");
+    await expect(result).toContainText("1 / 2");
+    await expect(result).toContainText("Q1 · 1 / 1");
+    await expect(result).toContainText("Q2 · 0 / 1");
+    await expect(result).toContainText("Teacher checked this practice. Retry question two.");
+    await expect(result).not.toContainText("Practice reviewed.");
+    await expect(family.getByRole("heading",{name:"Student practice"}).first()).toBeVisible();
+    await page.goto("/live/teacher?view=progress");
+    await expect(page.getByRole("heading",{name:"Academic progress"})).toBeVisible();
+    await page.getByLabel("Assessment",{exact:true}).selectOption("Homework");
+    for(const [name,ext] of [["Export CSV","csv"],["Excel XML","xml"]]){
+      const download=page.waitForEvent("download");
+      await page.getByRole("button",{name,exact:true}).click();
+      const file=await download;
+      expect(file.suggestedFilename()).toBe("academic-progress."+ext);
+      expect(await file.failure()).toBeNull();
+    }
+    await page.getByText(/Student records \(/).click();
+    await expect(page.getByText("Aarav Gupta · Practice only",{exact:true})).toBeVisible();
+  }
+}
+
+async function checkMeetings(page:Page,teacher:Page,other:Page){
+  const teacherRoute = "/live/teacher/records?view=meeting";
+  const request = (p: Page, note: string) => p.locator("article").filter({ hasText: note });
+  try {
+    await login(other,"ravi@sunrise.test","teacher");
+    await page.goto("/live/parent?view=meeting");
+    const panel = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Meeting requests", exact: true }),
+    }).last();
+    const send = panel.getByRole("button", { name: "Request class teacher meeting" });
+    for (const [index, decision] of (["accepted", "declined"] as const).entries()) {
+      const note = "Synthetic family discussion " + (index + 1);
+      const day = new Date(Date.now() + (index + 2) * 86400000).toISOString().slice(0, 10);
+      await panel.getByLabel("Preferred date").fill(day);
+      await panel.getByLabel("Reason for meeting").fill(note);
+      await send.click();
+      await expect(request(page, note)).toContainText("pending");
+      await expect(send).toHaveCount(0);
+      await other.goto(teacherRoute);
+      await expect(other.getByRole("heading", { name: "Meeting requests" })).toBeVisible();
+      await expect(other.getByText(note)).toHaveCount(0);
+      await teacher.goto(teacherRoute);
+      const row = request(teacher, note);
+      await expect(row).toContainText(day);
+      await expect(row).toContainText("pending");
+      await row.getByRole("button", { name: decision === "accepted" ? "Accept date" : "Decline" }).click();
+      await expect(row).toContainText(decision);
+      await teacher.reload();
+      await expect(row).toContainText(decision);
+      await expect(row.getByRole("button")).toHaveCount(0);
+      await page.reload();
+      await expect(request(page, note)).toContainText(decision);
+      await expect(send).toBeEnabled();
+    }
+    await expect(request(page, "Synthetic family discussion 1")).toContainText("accepted");
+  } finally {
+    await other.close();
+  }
 }
 
 async function issueFor(page:Page,email:string){

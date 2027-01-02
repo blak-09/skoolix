@@ -43,3 +43,21 @@ test("homepage opens the copy check and shows review before family access",async
     await expect(stage).toHaveText("Family access");
   }
 });
+
+test("homework and exam previews respect approval and publication",async({page},info)=>{
+  test.skip(info.project.name!=="local");
+  await page.goto("/");
+  const demo=page.getByRole("region",{name:"Interactive checking demonstration"});
+  await demo.getByText("Show suggested marks").click();
+  await demo.getByText("Approve and share demo").click();
+  await expect(demo).toContainText("Released score");
+  await demo.getByRole("button",{name:"Exam",exact:true}).click();
+  await demo.getByText("Show suggested marks").click();
+  await demo.getByLabel("Teacher marks for Q2").selectOption("1");
+  await demo.getByText("Approve demo marks").click();
+  await expect(demo).toContainText("Approved score");
+  await expect(demo).not.toContainText("Family can view");
+  await demo.getByText("Publish demo result").click();
+  await expect(demo).toContainText("3 / 4");
+  await expect(demo).toContainText("Family can view");
+});

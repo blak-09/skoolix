@@ -1,6 +1,7 @@
-import { CheckCircle2, PlayCircle } from "lucide-react";
+import { AssessmentDemo } from "./assessment-demo";
+import { PlayCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { PillLink, Stage, StageBadge, StageHeading } from "../stage";
+import { PillLink, Stage } from "../stage";
 import { HeroShowcase, type ShowcaseText } from "./hero-showcase";
 
 export async function Hero() {
@@ -8,29 +9,22 @@ export async function Hero() {
   const ts = await getTranslations("mkt.home");
   return (
     <Stage labelledBy="hero-title" width="max-w-6xl" className="pb-16 sm:pb-24">
-      <div className="text-center">
-        <StageHeading
-          as="h1"
-          id="hero-title"
-          badge={<StageBadge label={t("badgeLabel")}>{t("badgeText")}</StageBadge>}
-          title={t("titleMain")}
-          accent={t("titleAccent")}
-          lead={t("lead")}
-        />
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <PillLink href="/request-demo" size="lg">
-            {t("ctaDemo")}
-          </PillLink>
-          <PillLink href="#copy-check" variant="secondary" size="lg" icon={<PlayCircle aria-hidden className="size-5" />}>
-            {t("ctaSee")}
-          </PillLink>
+      <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.02fr]">
+        <div className="min-w-0 text-left">
+          <p className="mb-5 text-sm font-bold uppercase tracking-widest text-s-accent">Less Checking. More Teaching. Better Learning.</p>
+          <h1 id="hero-title" className="text-balance font-display text-[clamp(2.25rem,4.2vw,3.65rem)] font-bold leading-[1.08] tracking-tight text-s-text">
+            {t("titleMain")} <span className="text-s-accent">{t("titleAccent")}</span>
+          </h1>
+          <p className="mt-4 text-base leading-relaxed sm:text-lg text-s-muted">{t("lead")}</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <PillLink className="max-sm:px-3 max-sm:text-sm" href="/request-demo">{t("ctaDemo")}</PillLink>
+            <PillLink className="max-sm:px-3 max-sm:text-sm" href="#try-checking" variant="secondary" icon={<PlayCircle aria-hidden className="size-5"/>}>Try AI Checking</PillLink>
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-s-muted">{t("note")}</p>
+          <a className="mt-3 inline-block text-sm font-semibold text-s-accent underline underline-offset-4" href="#copy-check">{t("ctaSee")}</a>
         </div>
-        <p className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 text-base text-s-muted">
-          <CheckCircle2 className="size-5 shrink-0 text-s-accent" aria-hidden />
-          {t("note")}
-        </p>
+        <AssessmentDemo/>
       </div>
-
       <div id="copy-check" className="mt-10 motion-reduce:scroll-mt-24 sm:mt-14">
         <HeroShowcase text={ts.raw("showcase") as ShowcaseText} />
       </div>

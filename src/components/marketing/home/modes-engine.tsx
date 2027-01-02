@@ -149,7 +149,7 @@ function Column({ label, children }: { label: string; children: ReactNode }) {
 
 function Node({ icon, title, detail, active, off, highlight }: { icon: ReactNode; title: string; detail: string; active: boolean; off: string; highlight?: boolean }) {
   return (
-    <div className={cn("s-glass flex gap-3 p-4 transition-[border-color,background-color] duration-300 [&_svg]:size-5", active ? (highlight ? "border-[#F28C28]/40" : "border-s-accent/40") : "border-dashed bg-transparent")}>
+    <div className={cn("s-glass flex gap-3 p-4 transition-[border-color] duration-300 [&_svg]:size-5", active ? (highlight ? "border-[#F28C28]/40" : "border-s-accent/40") : "border-dashed bg-transparent")}>
       <span className={cn("mt-0.5 shrink-0", active ? "text-s-accent" : "text-s-muted")}>{icon}</span>
       <div className="min-w-0">
         <p className={cn("font-semibold", active ? "text-s-text" : "text-s-muted")}>

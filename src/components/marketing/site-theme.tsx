@@ -20,7 +20,7 @@ export function ThemeToggle({ labels, className }: { labels: { toLight: string; 
   // If the page was ever redrawn from scratch, put the saved choice back.
   useEffect(() => {
     try {
-      if (localStorage.getItem(SITE_THEME_KEY) === "light" && read() !== "light") {
+      if (localStorage.getItem(SITE_THEME_KEY) !== "dark" && read() !== "light") {
         document.documentElement.setAttribute("data-site-theme", "light");
         window.dispatchEvent(new Event(EVENT));
       }
@@ -35,8 +35,13 @@ export function ThemeToggle({ labels, className }: { labels: { toLight: string; 
     <button
       type="button"
       onClick={() => {
+        const root = document.documentElement;
+        root.setAttribute("data-switching-palette", "");
         if (next === "light") document.documentElement.setAttribute("data-site-theme", "light");
         else document.documentElement.removeAttribute("data-site-theme");
+        // Commit the new colors before restoring hover transitions.
+        void root.offsetWidth;
+        root.removeAttribute("data-switching-palette");
         try {
           localStorage.setItem(SITE_THEME_KEY, next);
         } catch {

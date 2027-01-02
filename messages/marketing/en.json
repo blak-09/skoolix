@@ -8,15 +8,15 @@
     },
     "nav": {
       "label": "Main",
-      "product": "How it works",
+      "product": "Product",
       "schools": "For schools",
       "coaching": "For coaching centres",
       "security": "Security",
       "pricing": "Pricing",
-      "about": "About",
+      "about": "About us",
       "contact": "Contact",
-      "signIn": "Sign in",
-      "demo": "Request a demo",
+      "signIn": "Login",
+      "demo": "Book a Demo",
       "menu": "Menu",
       "close": "Close menu",
       "home": "Skoolix AI home",
@@ -38,19 +38,19 @@
       "noTrackers": "This website uses no advertising or tracking scripts.",
       "email": "Email",
       "phone": "Phone",
-      "bigLine": "Fewer copies. More teaching.",
+      "bigLine": "Less Checking. More Teaching. Better Learning.",
       "whatsapp": "Chat on WhatsApp"
     },
     "home": {
-      "metaTitle": "Skoolix AI: homework checked with AI help, for Indian schools",
-      "metaDescription": "Students write on paper and upload a photo. AI checks it, the teacher sees only what needs a look, and parents stay informed. For schools and coaching centres.",
+      "metaTitle": "Skoolix AI | Homework, exams and student progress",
+      "metaDescription": "Review handwritten homework and exam papers, give feedback and track released marks with Skoolix AI. Teachers approve results before families see them.",
       "hero": {
         "eyebrow": "For schools and coaching centres in India",
         "title": "Teachers get their time back. Parents stay informed.",
-        "lead": "Students do the work on paper and upload a photo. AI checks it and gives feedback. Teachers look only at what needs them, and parents always know where their child stands.",
-        "ctaDemo": "Request a demo",
+        "lead": "Skoolix helps schools evaluate handwritten homework and examination papers, understand every student's learning progress, and keep parents connected — all in one intelligent platform.",
+        "ctaDemo": "Book a Free Demo",
         "ctaSee": "See it check homework",
-        "note": "Teachers approve every test mark. AI never has the last word.",
+        "note": "This preview uses sample answers. Private AI suggestions require a supported browser. Teachers approve every result.",
         "phoneTitle": "Aarav · Maths homework",
         "phoneResult": "Homework checked, 4 / 5",
         "phoneSub": "Checked with AI help",
@@ -63,8 +63,8 @@
         "phoneAlt": "Sample screenshot of the parent app: homework checked with AI help, 5 out of 5.",
         "badgeLabel": "For schools and coaching centres",
         "badgeText": "Homework checked with AI help",
-        "titleMain": "Teachers get their time back.",
-        "titleAccent": "Parents stay informed."
+        "titleMain": "From Daily Homework to Final Exams.",
+        "titleAccent": "Let AI Handle the Checking."
       },
       "trust": {
         "title": "Built for the places where children learn after the bell too",
@@ -114,7 +114,7 @@
           },
           {
             "title": "Parent informed",
-            "text": "A short, calm update. No surprises at the PTM."
+            "text": "Open the released feedback together and choose what to practise next."
           }
         ],
         "badgeText": "Why we built Skoolix",
@@ -242,7 +242,7 @@
       "hand": {
         "eyebrow": "Handwriting and languages",
         "title": "Real notebooks are messy. We plan for that.",
-        "lead": "Neat, joined-up, rushed, equations, and Hindi. Every result carries a confidence score. When the AI is not sure, the copy goes to the teacher instead of guessing.",
+        "lead": "Upload notebook photos or a PDF. On supported devices, teachers can compare recognized answers with the key. Unclear work needs manual marking.",
         "note": "Confidence scores shown here are examples.",
         "badgeText": "Neat, joined-up, rushed, equations, Hindi",
         "titleMain": "Real notebooks are messy.",
@@ -282,16 +282,16 @@
       "parents": {
         "eyebrow": "For parents",
         "title": "Everything about their child, on the phone they already use",
-        "lead": "Attendance, homework done or missing, marks, the checked copy, remarks and meetings. In English or Hindi.",
+        "lead": "Access homework, results, attendance, remarks and meeting requests through the approved family account.",
         "points": [
           "Attendance and late arrivals, the same day",
           "Homework status with feedback",
           "Marks with the teacher-checked copy",
           "Remarks, sports and meeting requests"
         ],
-        "alertTitle": "How a not-done alert reads",
+        "alertTitle": "Student practice",
         "alertText": "Aarav's Maths homework “Fractions practice” was not submitted today. A quick photo tonight is fine.",
-        "alertNote": "One calm message. No repeats, no shaming, and quiet hours at night.",
+        "alertNote": "Use the Marks tab to find questions worth attempting again.",
         "phone": {
           "child": "Aarav · Class 8 B",
           "attendance": "Attendance",
@@ -310,26 +310,26 @@
       "teachers": {
         "eyebrow": "For teachers",
         "title": "Fewer copies tonight. Every decision still yours.",
-        "lead": "Built for a cheap Android phone and a busy day. Most daily tasks take a few taps.",
+        "lead": "Keep assignments, attendance and reviews in one place. Use manual marking on any device and private AI on supported computers.",
         "features": [
           {
-            "title": "Exceptions queue",
-            "text": "Only the copies that need a human: unclear, unsure, or flagged."
+            "title": "Review queue",
+            "text": "Open a submitted page beside its question, answer key and marks."
           },
           {
             "title": "One-tap attendance",
-            "text": "Everyone is present by default. Tap the absent ones and save once."
+            "text": "Mark absences first, fill remaining students as present, then save the register."
           },
           {
             "title": "Bulk photo upload",
-            "text": "Photograph a stack of copies. Pages are split and matched to students."
+            "text": "Choose a photo or PDF per student. Verify each match before uploading."
           },
           {
             "title": "Review with + and −",
             "text": "See the AI's reason for each mark. Change it, then approve."
           }
         ],
-        "reviewTitle": "Unit test 3 · Diya Kapoor",
+        "reviewTitle": "Demo data · Unit test 3",
         "reviewQ": "Q3",
         "reviewReason": "AI: method right, unit missing",
         "reviewApprove": "Approve and notify parent",
@@ -340,27 +340,27 @@
       "admins": {
         "eyebrow": "For principals and centre owners",
         "title": "Run it your way, in your colours",
-        "lead": "Set up in an afternoon. See what is happening without asking anyone.",
+        "lead": "Check homework completion, find missing submissions and review published scores.",
         "features": [
           {
             "title": "Parent approvals",
-            "text": "Parents join with a code and the admission number. You or the class teacher approve."
+            "text": "Parents request access. A school administrator checks the student link."
           },
           {
             "title": "CSV import",
             "text": "Bring students in from a spreadsheet. Every row is checked before anything is saved."
           },
           {
-            "title": "Your branding",
-            "text": "Your logo and colour across the whole portal and app."
+            "title": "Academic filters",
+            "text": "Compare dates, classes, subjects and assessment types."
           },
           {
             "title": "Reports",
             "text": "Parents joined, homework completion by class, attendance trends."
           },
           {
-            "title": "AI usage and cost",
-            "text": "Every check is counted against a monthly limit you set."
+            "title": "Exports",
+            "text": "Download filtered results for spreadsheet analysis."
           },
           {
             "title": "Audit log",
@@ -368,8 +368,8 @@
           }
         ],
         "badgeText": "Set up in an afternoon",
-        "titleMain": "Run it your way,",
-        "titleAccent": "in your colours."
+        "titleMain": "Track school progress",
+        "titleAccent": "by class and subject."
       },
       "orgs": {
         "eyebrow": "Schools and coaching centres",
@@ -471,8 +471,8 @@
             "text": "From a parent's phone, a scan corner at school, or the teacher's bulk upload."
           },
           {
-            "title": "AI checks, parents see",
-            "text": "Feedback for the student, exceptions for the teacher, updates for the parent."
+            "title": "Review and release",
+            "text": "Check the suggested marks, edit feedback and release results to approved families."
           }
         ],
         "link": "See the full walkthrough",
@@ -566,19 +566,19 @@
         "items": [
           {
             "q": "How accurate is the AI?",
-            "a": "Before we switch on automatic checking for a subject, we test it on at least 300 copies already checked by teachers. Auto mode is turned on only if it agrees with teachers at least 90% of the time, and you can see the report."
+            "a": "Accuracy depends on handwriting, image quality and subject. Try the private device checks, then compare suggestions with teacher marking before using them in class."
           },
           {
             "q": "Can it read children's handwriting?",
-            "a": "Mostly, yes, including rushed handwriting and equations. When it cannot read something clearly, it says so and sends the copy to the teacher. It does not guess."
+            "a": "On supported devices the model can read a clear notebook page. If a page is ambiguous or a diagram needs interpretation, the teacher checks the original."
           },
           {
             "q": "Does it work in Hindi?",
-            "a": "The whole app and all parent messages are available in English and Hindi. Checking of Hindi-medium answers will be enabled subject by subject, after the same accuracy test."
+            "a": "A language switch is available for many screens. Some tools and AI feedback are currently in English. Teachers can add their own comments."
           },
           {
             "q": "What happens when the AI is unsure?",
-            "a": "Every result has a confidence score. Below the threshold your school sets, the copy goes to the teacher's queue and nothing reaches the parent until the teacher has looked."
+            "a": "Low confidence and incomplete answers are flagged for review. Teachers check each draft before releasing results."
           },
           {
             "q": "Who sees what?",
@@ -586,7 +586,7 @@
           },
           {
             "q": "What does it cost?",
-            "a": "Pricing is per student, per year, agreed with each school or centre. There is a monthly limit on AI checks, so costs never surprise you. Talk to us for a quote."
+            "a": "Contact us with your student count and expected assessment volume for pricing."
           },
           {
             "q": "Is our data safe?",

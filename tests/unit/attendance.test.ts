@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, vi, beforeEach, describe, expect, it } from "vitest";
 import { configureApi, getAttendanceDay, getNotifications, getParentHome, saveAttendance, type AttendanceStatus, type Role } from "@/lib/api";
 import { ApiError, userIdFor } from "@/lib/api/client";
 import { getDb, setDbForTests } from "@/lib/api/store";
@@ -9,7 +9,12 @@ const TODAY = "2026-12-14";
 let role: Role = "teacher";
 const AARAV = DEMO.childIds[0];
 
+afterEach(() => { vi.useRealTimers(); });
+
 beforeEach(() => {
+  // Parent home reads the current month. Keep it aligned with the fixture.
+  vi.useFakeTimers({toFake:["Date"]});
+  vi.setSystemTime(new Date("2026-12-14T10:00:00+05:30"));
   setDbForTests(createDemoDb({ orgType: "school", today: new Date("2026-12-14T10:00:00+05:30") }));
   role = "teacher";
   configureApi({

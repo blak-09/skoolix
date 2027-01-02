@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { deviceDraft, verifyDevice } from "@/lib/ai/device";
+import { draftQuestions, deviceDraft, verifyDevice } from "@/lib/ai/device";
 
 const run = () => deviceDraft("homework", [{ no: "1", answer: "4", marks: 2 }], ["12345678-1234-4123-8123-123456789012"]);
 const answer = {
@@ -86,4 +86,18 @@ it("stops cancelled checks before model creation", async () => {
   const mock = setup("available", diagnostic);
   await expect(verifyDevice("test",new Blob(),AbortSignal.abort())).rejects.toThrow();
   expect(mock.create).not.toHaveBeenCalled();
+});
+
+it("drafts teacher questions only with an available device model",async()=>{
+  const output={questions:[{question:"2+2",answer:"4",marks:1,rubric:"One mark for 4"}]};
+  const off=setup("downloadable",output);
+  expect(await draftQuestions("homework","Addition",[])).toBeNull();
+  expect(off.create).not.toHaveBeenCalled();
+  const local=setup("available",output);
+  expect(await draftQuestions("test","Addition",[new Blob(["synthetic"])])).toEqual(output.questions);
+  expect(local.destroy).toHaveBeenCalledOnce();
+  expect(local.fetch).not.toHaveBeenCalled();
+  const bad=setup("available",{questions:[{...output.questions[0],marks:-1}]});
+  await expect(draftQuestions("test","Addition",[])).rejects.toThrow();
+  expect(bad.destroy).toHaveBeenCalledOnce();
 });

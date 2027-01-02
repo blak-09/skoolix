@@ -18,12 +18,16 @@ export async function MarketingHeader() {
   const t = await getTranslations("mkt.nav");
   const hasSession = (await cookies()).has("skx_session");
   const locale = await getLocale();
-  const links = MARKETING_LINKS.map((l) => ({ href: l.href, label: t(l.label) }));
+  const links = MARKETING_LINKS.filter(l=>l.href!=="/security").map((l) => ({ href: String(l.href), label: t(l.label) }));
+  links.splice(1,0,{href:"/#how-title",label:"How it works"});
+  links.splice(3,0,{href:"/#teachers-title",label:"For teachers"});
+  links.splice(5,0,{href:"/#parents-title",label:"For parents"});
+  links.push({href:"/about",label:t("about")});
   const themeLabels = { toLight: t("themeToLight"), toDark: t("themeToDark") };
   return (
     <header className="pointer-events-none sticky top-0 z-40 h-0">
       <div className="px-3 pt-3 sm:px-5 sm:pt-4">
-        <div className="pointer-events-auto relative mx-auto flex h-16 max-w-7xl items-center gap-2 rounded-full border border-s-border bg-s-glass-strong pl-4 pr-2 shadow-[0_8px_32px_-12px_rgb(0_0_0/0.45)] backdrop-blur-[24px] sm:pl-5">
+        <div className="pointer-events-auto relative mx-auto flex h-16 max-w-[1440px] items-center gap-2 rounded-full border border-s-border bg-s-glass-strong pl-4 pr-2 shadow-sm backdrop-blur-[24px] sm:pl-5">
           <Link href="/" aria-label={t("home")} className="shrink-0 rounded-full">
             <Logo site />
           </Link>
@@ -37,10 +41,10 @@ export async function MarketingHeader() {
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-            <LanguageSwitch locale={locale} label={t("language")} site className="hidden md:inline-flex" />
+            <LanguageSwitch locale={locale} label={t("language")} site className="hidden 2xl:inline-flex" />
             {hasSession ? <form action={signOut}>
               <button className="min-h-11 px-2 font-semibold text-s-text">Sign out</button>
-            </form> : <Link href="/sign-in" className="hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold text-s-text hover:bg-s-glass 2xl:inline-flex">
+            </form> : <Link href="/sign-in" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-1 text-sm font-semibold text-s-text hover:bg-s-glass">
               {t("signIn")}
             </Link>}
             <ThemeToggle labels={themeLabels} />
@@ -50,7 +54,7 @@ export async function MarketingHeader() {
               </Link>
             </span>
             <MobileMenu
-              links={[...links, { href: "/about", label: t("about") }, { href: "/contact", label: t("contact") }, { href: "/register-school", label: "Register a school" }, hasSession ? {href:"/live",label:"Dashboard"} : { href: "/sign-in", label: t("signIn") }]}
+              links={[...links, { href: "/security", label: t("security") }, { href: "/contact", label: t("contact") }, { href: "/register-school", label: "Register a school" }, hasSession ? {href:"/live",label:"Dashboard"} : { href: "/sign-in", label: t("signIn") }]}
               labels={{ menu: t("menu"), close: t("close") }}
               extra={
                 <>

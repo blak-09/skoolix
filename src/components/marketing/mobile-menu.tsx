@@ -46,7 +46,7 @@ export function MobileMenu({ links, labels, extra }: { links: { href: string; la
           <ul className="space-y-1">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} aria-current={pathname === l.href ? "page" : undefined} className={cn("flex min-h-12 items-center rounded-[var(--radius-md)] px-3 text-lg font-semibold", pathname === l.href ? "bg-s-glass text-s-accent" : "text-s-text hover:bg-s-glass")}>
+                <Link href={l.href} onClick={()=>setOpen(false)} aria-current={pathname === l.href ? "page" : undefined} className={cn("flex min-h-12 items-center rounded-[var(--radius-md)] px-3 text-lg font-semibold", pathname === l.href ? "bg-s-glass text-s-accent" : "text-s-text hover:bg-s-glass")}>
                   {l.label}
                 </Link>
               </li>

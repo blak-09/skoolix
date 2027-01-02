@@ -1,3 +1,5 @@
+import {AcademicReport} from "@/components/live/academic-report";
+import {assessmentReport} from "@/server/data/assessment-report";
 import {AdminTools} from "@/components/live/admin-tools";
 import {PrintButton} from "@/components/live/print-button";
 import {StudentImport} from "@/components/live/school-setup";
@@ -19,6 +21,7 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
   if (!area) return <NoAccess />;
   const params=await searchParams;
   const view=params.view;
+  const stats=view==="reports"?await asViewer(area.viewer,tx=>assessmentReport(tx,area.org.org_id,"admin")):null;
   if(view && ["audit","notifications","letter","requests","reports","import"].includes(view)){
     return <LiveShell role="admin" orgName={area.org.org_name} links={[{href:"/live/directory",label:"Directory"}]}>
       <Link href="/live/admin" className="mb-4 inline-block font-semibold underline print:hidden">School overview</Link>
@@ -28,6 +31,7 @@ export default async function AdminDashboard({searchParams}:{searchParams:Promis
           <h1 className="text-3xl font-bold">{view==="reports"?"School reports":"Access requests"}</h1>
           {params.error && <p role="alert" className="my-3 rounded-xl bg-danger-bg p-4">Unable to save. Check that the request is still pending. Include a reason when declining family access.</p>}
           {params.updated && <p role="status" className="my-3 rounded-xl bg-teal-50 p-4 text-teal-800">Request decision saved.</p>}
+          {stats && <AcademicReport rows={stats}/>}
           <Office area={area} view={view}/>
           {view==="reports" && <><Records area={area}/><PrintButton/></>}
         </>:<AdminTools view={view} saved={params.saved} error={params.error}/>}

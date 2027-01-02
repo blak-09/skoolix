@@ -12,7 +12,7 @@ import { dbErrorKey, type ActionState } from "@/server/action-state";
  * organisation (never one from the form); the database functions check everything again.
  */
 
-const KeyLine = z.object({ question:z.string().trim().max(300), rubric:z.string().trim().max(500).optional(), no: z.string().trim().min(1).max(8), answer: z.string().trim().min(1).max(500), marks: z.coerce.number().positive().max(100).multipleOf(0.5) });
+const KeyLine = z.object({ chapter:z.string().trim().max(100).optional(), topic:z.string().trim().max(100).optional(), difficulty:z.enum(["Basic","Standard","Advanced"]).optional(), duration:z.coerce.number().int().min(1).max(720).optional(), examType:z.enum(["Weekly","Monthly","Term","Final","Practice"]).optional(), question:z.string().trim().max(300), rubric:z.string().trim().max(500).optional(), no: z.string().trim().min(1).max(8), answer: z.string().trim().min(1).max(500), marks: z.coerce.number().positive().max(100).multipleOf(0.5) });
 const Key = z.array(KeyLine).min(1).max(40).refine(lines => {
   const ids = lines.map(line => norm(line.no));
   return ids.every(Boolean) && new Set(ids).size === ids.length;
@@ -20,24 +20,28 @@ const Key = z.array(KeyLine).min(1).max(40).refine(lines => {
 const Uuid = z.string().uuid();
 
 function readKey(form: FormData, exam = false) {
+  if (form.get("generatedKey")==="yes" && form.get("confirmKey")!=="yes") return Key.safeParse([]);
+  const topics = form.getAll("topic").map(String);
+  const levels = form.getAll("difficulty").map(String);
   const questions = form.getAll("keyQuestion").map(String);
   const rubrics = form.getAll("keyRubric").map(String);
   const nos = form.getAll("keyNo").map(String);
   const answers = form.getAll("keyAnswer").map(String);
   const marks = form.getAll("keyMarks").map(String);
-  return Key.safeParse(nos.map((no, i) => ({ no, question: questions[i] ?? "", rubric: exam ? rubrics[i] : undefined, answer: answers[i] ?? "", marks: marks[i] ?? "" })));
+  return Key.safeParse(nos.map((no, i) => ({ no, chapter:form.get("chapter") || undefined, topic:topics[i] || undefined, difficulty:levels[i] || undefined, examType:exam ? form.get("examType") || undefined : undefined, duration:exam ? form.get("duration") || undefined : undefined, question: questions[i] ?? "", rubric: exam ? rubrics[i] : undefined, answer: answers[i] ?? "", marks: marks[i] ?? "" })));
 }
 
 const NewWork = z.object({
   pair: z.string().regex(/^[0-9a-f-]{36}:[0-9a-f-]{36}$/),
   title: z.string().trim().min(1).max(120),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: z.iso.date(),
   time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  instructions: z.string().trim().max(2000).optional(),
   checkMode: z.enum(["ai_auto", "teacher_only"]).optional(),
 });
 
 export async function postHomework(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const base = NewWork.safeParse(Object.fromEntries(["pair", "title", "date", "time", "checkMode"].map((k) => [k, form.get(k) ?? undefined])));
+  const base = NewWork.safeParse(Object.fromEntries(["pair", "title", "date", "time", "checkMode", "instructions"].map((k) => [k, form.get(k) ?? undefined])));
   const key = readKey(form);
   if (!base.success) return { message: "fillAll" };
   if (!key.success) return { message: "keyInvalid" };
@@ -47,9 +51,9 @@ export async function postHomework(_prev: ActionState, form: FormData): Promise<
     id = await inArea("teacher", async (tx, ctx) => {
       // Due time is India time (IST, UTC+05:30).
       const [row] = await tx.query<{ id: string }>(
-        `insert into public.homework_assignments (org_id, group_id, subject_id, title, due_at, answer_key, check_mode, created_by)
-         values ($1, $2, $3, $4, ($5 || ' ' || $6 || ':00+05:30')::timestamptz, $7, $8, auth.uid()) returning id`,
-        [ctx.org.org_id, groupId, subjectId, base.data.title, base.data.date, base.data.time ?? "20:00", JSON.stringify(key.data), base.data.checkMode === "ai_auto" ? "ai_auto" : "teacher_only"],
+        `insert into public.homework_assignments (org_id, group_id, subject_id, title, due_at, answer_key, check_mode, instructions, created_by)
+         values ($1, $2, $3, $4, ($5 || ' ' || $6 || ':00+05:30')::timestamptz, $7, $8, $9, auth.uid()) returning id`,
+        [ctx.org.org_id, groupId, subjectId, base.data.title, base.data.date, base.data.time ?? "20:00", JSON.stringify(key.data), base.data.checkMode === "ai_auto" ? "ai_auto" : "teacher_only", base.data.instructions ?? ""],
       );
       return row.id;
     });

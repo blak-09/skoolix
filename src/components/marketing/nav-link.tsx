@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 export function NavLink({ href, children }: { href: string; children: ReactNode }) {
   const active = usePathname() === href;
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-base font-semibold transition-colors", active ? "text-s-accent underline decoration-2 underline-offset-8" : "text-s-muted hover:bg-s-glass hover:text-s-text")}>
+    <Link href={href} aria-current={active ? "page" : undefined} className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-sm font-semibold transition-colors", active ? "text-s-accent underline decoration-2 underline-offset-8" : "text-s-muted hover:bg-s-glass hover:text-s-text")}>
       {children}
     </Link>
   );

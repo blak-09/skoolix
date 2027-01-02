@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test && playwright test -c playwright.backend.config.ts",
     "test:backend": "playwright test -c playwright.backend.config.ts",
+    "gemini:synthetic": "node --conditions=react-server --import tsx scripts/gemini-synthetic.mts",
     "handwriting:prepare": "node --conditions=react-server --import tsx scripts/handwriting.mts prepare",
     "handwriting:check": "node --conditions=react-server --import tsx scripts/handwriting.mts check",
     "test:handwriting": "node --conditions=react-server --import tsx scripts/handwriting.mts live",

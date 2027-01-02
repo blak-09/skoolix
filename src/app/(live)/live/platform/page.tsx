@@ -77,6 +77,9 @@ export default async function Platform({searchParams}:{searchParams:Promise<Para
     pending:await tx.query<{id:string;email:string;name:string}>("select i.id,i.email,o.name from public.invitations i join public.organizations o on o.id=i.org_id where i.role='admin' and i.status='pending' order by i.created_at desc limit 100"),
     accepting:(await tx.query<{accept_requests:boolean}>("select accept_requests from private.platform_settings where singleton"))[0]?.accept_requests,
     leads:await findLeads(tx,q,status,page),
+    metering:await tx.query<{kind:string;checks:number;cost:string;tokens:string}>(`select kind,count(*)::int as checks,
+      round(sum(cost_paise)/100,2)::text as cost, sum(input_tokens::bigint+output_tokens)::text as tokens
+      from public.ai_usage where created_at>=now()-$1::int*interval '1 day' group by kind order by kind`,[days]),
     totals:(await tx.query<Record<string,number>>(`select count(*)::int as registered,
       count(*) filter(where created_at>=now()-$1::int*interval '1 day')::int as registrations,
       (select count(distinct user_id)::int from private.auth_events where outcome='login_ok' and created_at>=now()-$1::int*interval '1 day') as active,
@@ -110,6 +113,10 @@ export default async function Platform({searchParams}:{searchParams:Promise<Para
     {p.saved && <p role="status">Saved.</p>}
     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{Object.entries(data.totals).map(([key,value])=>
       <div key={key} className="rounded-xl bg-surface p-3 capitalize">{key}<strong className="block text-2xl">{value}</strong></div>)}</div>
+    <details className={panel}><summary>Server AI usage · last {days} days</summary>
+      <p>Estimated cost from recorded checks. Private on-device reviews are excluded.</p>
+      {data.metering.length?data.metering.map(m=><p key={m.kind}>{m.kind==="test"?"Exams":"Homework"} · {m.checks} checks · {m.tokens} tokens · ₹{m.cost}</p>):<p>No server checks recorded in this period.</p>}
+    </details>
     <details className={panel}><summary>Registrations and active users · last {days} days</summary>
       <form><select name="days" aria-label="Date range" defaultValue={days}>{[7,30,90].map(n=><option key={n} value={n}>{n} days</option>)}</select><button className={field}>Apply</button></form>
       {!data.trend.length && <p>No registrations in this period.</p>}

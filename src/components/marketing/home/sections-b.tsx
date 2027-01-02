@@ -33,6 +33,7 @@ export async function ForAdmins() {
           );
         })}
       </ul>
+      <SchoolPreview/>
     </Stage>
   );
 }
@@ -208,4 +209,22 @@ export async function ClosingCta() {
       </div>
     </Stage>
   );
+}
+
+function SchoolPreview(){
+  const sections=[{name:"6 A",assigned:30,submitted:27,reviewed:22},{name:"6 B",assigned:32,submitted:24,reviewed:20}];
+  return <figure className="mx-auto mt-9 max-w-4xl rounded-2xl border border-s-border bg-s-bg-3 p-5 text-s-text sm:p-8">
+    <figcaption className="flex flex-wrap items-center justify-between gap-3 font-bold">Daily homework · Mathematics <span className="text-sm font-semibold text-s-accent">School dashboard · Demo data</span></figcaption>
+    {sections.map(r=><div key={r.name} className="mt-5 border-t border-s-border pt-4">
+      <div className="flex flex-wrap justify-between gap-2 text-sm">
+        <b>Class {r.name}</b><p>{r.submitted} / {r.assigned} submitted · {r.submitted-r.reviewed} to review · {r.assigned-r.submitted} missing</p>
+      </div>
+      <progress className="mt-2 block h-3 w-full accent-indigo-600" aria-label={"Class "+r.name+" submitted"} value={r.submitted} max={r.assigned}/>
+    </div>)}
+    <div className="mt-6 rounded-xl bg-s-bg-2 p-4 text-sm">
+      <strong>Student progress · Fractions</strong>
+      <p className="mt-2">Homework 3 / 5 → Weekly test 8 / 10</p>
+      <p className="mt-1 text-s-muted">Next step · Practise finding a common denominator before adding fractions.</p>
+    </div>
+  </figure>;
 }
